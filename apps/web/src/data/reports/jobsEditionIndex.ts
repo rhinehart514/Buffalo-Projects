@@ -34,4 +34,12 @@ export const JOBS_EDITION_INDEX = [
     rebuiltOn: "2026-12-01",
     openings: 3534,
   },
+  {
+    edition: "2026-12",
+    slug: "buffalo-jobs-december-2026",
+    monthLabel: "December 2026",
+    publishedOn: "2027-01-01",
+    rebuiltOn: "2027-01-01",
+    openings: 5961,
+  },
 ];

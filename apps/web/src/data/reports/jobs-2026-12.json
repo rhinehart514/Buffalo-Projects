@@ -1,0 +1,1461 @@
+{
+  "edition": "2026-12",
+  "slug": "buffalo-jobs-december-2026",
+  "monthLabel": "December 2026",
+  "publishedOn": "2027-01-01",
+  "rebuiltOn": "2027-01-01",
+  "sourceCommit": "d5f53113c3450596d5092acab2cc37acbbc36de1 (snapshot 2026-12-31T12:17:20.966Z)",
+  "snapshotGeneratedAt": "2026-12-31T12:17:20.966Z",
+  "checkedFrom": "2026-12-31",
+  "checkedThrough": "2026-12-31",
+  "openings": 5961,
+  "employerCount": 365,
+  "sourceCount": 311,
+  "carriedForward": 0,
+  "excludedSources": [],
+  "employers": [
+    {
+      "key": "Kaleida Health",
+      "count": 582
+    },
+    {
+      "key": "Catholic Health",
+      "count": 315
+    },
+    {
+      "key": "M&T Bank",
+      "count": 282
+    },
+    {
+      "key": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "count": 134
+    },
+    {
+      "key": "Advance Auto Parts",
+      "count": 131
+    },
+    {
+      "key": "O'Reilly Auto Parts",
+      "count": 111
+    },
+    {
+      "key": "Crosby's",
+      "count": 91
+    },
+    {
+      "key": "Dunkin'",
+      "count": 88
+    },
+    {
+      "key": "Tops Friendly Markets",
+      "count": 83
+    },
+    {
+      "key": "Dollar Tree",
+      "count": 76
+    }
+  ],
+  "sources": [
+    {
+      "key": "Kaleida Health",
+      "count": 582
+    },
+    {
+      "key": "Catholic Health",
+      "count": 315
+    },
+    {
+      "key": "M&T Bank",
+      "count": 282
+    },
+    {
+      "key": "New York State civil-service employers — Region 5",
+      "count": 175
+    },
+    {
+      "key": "WNY school districts (WNYRIC SchoolSpring)",
+      "count": 147
+    },
+    {
+      "key": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "count": 134
+    },
+    {
+      "key": "Advance Auto Parts",
+      "count": 131
+    },
+    {
+      "key": "O'Reilly Auto Parts",
+      "count": 111
+    },
+    {
+      "key": "Western New York school districts (RecruitFront)",
+      "count": 108
+    },
+    {
+      "key": "Crosby's",
+      "count": 91
+    },
+    {
+      "key": "Dunkin'",
+      "count": 88
+    },
+    {
+      "key": "Tops Friendly Markets",
+      "count": 83
+    },
+    {
+      "key": "Dollar Tree",
+      "count": 76
+    },
+    {
+      "key": "Wyoming County",
+      "count": 72
+    },
+    {
+      "key": "Walgreens",
+      "count": 71
+    },
+    {
+      "key": "Family Dollar",
+      "count": 67
+    },
+    {
+      "key": "Valvoline Instant Oil Change",
+      "count": 61
+    },
+    {
+      "key": "Starbucks",
+      "count": 59
+    },
+    {
+      "key": "Buffalo Public Schools",
+      "count": 55
+    },
+    {
+      "key": "Target",
+      "count": 54
+    },
+    {
+      "key": "Chipotle",
+      "count": 53
+    },
+    {
+      "key": "Pizza Hut",
+      "count": 53
+    },
+    {
+      "key": "Brooks-TLC Hospital System",
+      "count": 51
+    },
+    {
+      "key": "Buffalo Biodiesel",
+      "count": 51
+    },
+    {
+      "key": "Delaware North / Patina Group",
+      "count": 51
+    },
+    {
+      "key": "TCC Health",
+      "count": 50
+    },
+    {
+      "key": "Taco Bell",
+      "count": 47
+    },
+    {
+      "key": "Rochester Regional Health",
+      "count": 46
+    },
+    {
+      "key": "Chautauqua County",
+      "count": 45
+    },
+    {
+      "key": "West Herr Automotive Group",
+      "count": 43
+    },
+    {
+      "key": "Daemen University",
+      "count": 39
+    },
+    {
+      "key": "7-Eleven",
+      "count": 38
+    },
+    {
+      "key": "Excellus BCBS",
+      "count": 38
+    },
+    {
+      "key": "Wegmans Food Markets",
+      "count": 38
+    },
+    {
+      "key": "Denny's",
+      "count": 37
+    },
+    {
+      "key": "Healthy Kids Programs",
+      "count": 37
+    },
+    {
+      "key": "Graham Corporation",
+      "count": 36
+    },
+    {
+      "key": "Tractor Supply",
+      "count": 36
+    },
+    {
+      "key": "D'Youville University",
+      "count": 35
+    },
+    {
+      "key": "Rich Products",
+      "count": 35
+    },
+    {
+      "key": "Lactalis USA (Buffalo plant)",
+      "count": 33
+    },
+    {
+      "key": "Texas Roadhouse",
+      "count": 33
+    },
+    {
+      "key": "43North",
+      "count": 32
+    },
+    {
+      "key": "Panera Bread",
+      "count": 32
+    },
+    {
+      "key": "Quest Diagnostics",
+      "count": 32
+    },
+    {
+      "key": "Five Star Bank",
+      "count": 31
+    },
+    {
+      "key": "GTI Fabrication",
+      "count": 31
+    },
+    {
+      "key": "PCB Piezotronics",
+      "count": 31
+    },
+    {
+      "key": "Spectrum Human Services",
+      "count": 30
+    },
+    {
+      "key": "Niagara County",
+      "count": 29
+    },
+    {
+      "key": "Stark Tech",
+      "count": 29
+    },
+    {
+      "key": "Thermo Fisher Scientific",
+      "count": 29
+    },
+    {
+      "key": "Valu Home Centers",
+      "count": 29
+    },
+    {
+      "key": "Allied Universal",
+      "count": 28
+    },
+    {
+      "key": "Aspire of WNY",
+      "count": 27
+    },
+    {
+      "key": "Chautauqua Opportunities",
+      "count": 26
+    },
+    {
+      "key": "New Directions Youth & Family Services",
+      "count": 26
+    },
+    {
+      "key": "Vohra Physicians",
+      "count": 26
+    },
+    {
+      "key": "Genuine Parts Company (NAPA)",
+      "count": 25
+    },
+    {
+      "key": "TJX",
+      "count": 25
+    },
+    {
+      "key": "Dent Neurologic Institute",
+      "count": 24
+    },
+    {
+      "key": "West Seneca Central School District",
+      "count": 24
+    },
+    {
+      "key": "Gateway Longview",
+      "count": 22
+    },
+    {
+      "key": "Sweet Home Central School District",
+      "count": 21
+    },
+    {
+      "key": "CVS Health",
+      "count": 20
+    },
+    {
+      "key": "NBT Bank (formerly Evans Bank)",
+      "count": 20
+    },
+    {
+      "key": "Niagara University",
+      "count": 20
+    },
+    {
+      "key": "Sodexo",
+      "count": 20
+    },
+    {
+      "key": "Arcadis",
+      "count": 19
+    },
+    {
+      "key": "Aspen Dental",
+      "count": 19
+    },
+    {
+      "key": "General Motors (Tonawanda Propulsion and Lockport)",
+      "count": 19
+    },
+    {
+      "key": "Baskin-Robbins",
+      "count": 18
+    },
+    {
+      "key": "JCC Buffalo",
+      "count": 18
+    },
+    {
+      "key": "Jericho Road Community Health Center",
+      "count": 18
+    },
+    {
+      "key": "StaffBuffalo",
+      "count": 18
+    },
+    {
+      "key": "Cintas",
+      "count": 17
+    },
+    {
+      "key": "Dick's Sporting Goods",
+      "count": 17
+    },
+    {
+      "key": "Mohawk Global",
+      "count": 17
+    },
+    {
+      "key": "Petco",
+      "count": 17
+    },
+    {
+      "key": "Sonwil Distribution Center",
+      "count": 17
+    },
+    {
+      "key": "WellNow Urgent Care",
+      "count": 17
+    },
+    {
+      "key": "Erie County",
+      "count": 16
+    },
+    {
+      "key": "Five Below",
+      "count": 16
+    },
+    {
+      "key": "KFC",
+      "count": 16
+    },
+    {
+      "key": "McGard",
+      "count": 16
+    },
+    {
+      "key": "Amherst Central School District",
+      "count": 15
+    },
+    {
+      "key": "CannonDesign",
+      "count": 15
+    },
+    {
+      "key": "Catholic Charities of Buffalo",
+      "count": 15
+    },
+    {
+      "key": "Fisher Associates",
+      "count": 15
+    },
+    {
+      "key": "Oak Orchard Health",
+      "count": 15
+    },
+    {
+      "key": "Power Drives",
+      "count": 15
+    },
+    {
+      "key": "RPCI Oncology",
+      "count": 15
+    },
+    {
+      "key": "Spectrum",
+      "count": 15
+    },
+    {
+      "key": "HP Hood",
+      "count": 14
+    },
+    {
+      "key": "Lowe's",
+      "count": 14
+    },
+    {
+      "key": "maurices",
+      "count": 14
+    },
+    {
+      "key": "Xylem",
+      "count": 14
+    },
+    {
+      "key": "Astronics",
+      "count": 13
+    },
+    {
+      "key": "Cattaraugus County",
+      "count": 13
+    },
+    {
+      "key": "Cheektowaga Central School District",
+      "count": 13
+    },
+    {
+      "key": "Evergreen Health",
+      "count": 13
+    },
+    {
+      "key": "JSC Management Group",
+      "count": 13
+    },
+    {
+      "key": "Medical Health Associates of Western New York",
+      "count": 13
+    },
+    {
+      "key": "Rent-A-Center",
+      "count": 13
+    },
+    {
+      "key": "Ryder System",
+      "count": 13
+    },
+    {
+      "key": "Southwestern Central School District",
+      "count": 13
+    },
+    {
+      "key": "William Mattar Accident Lawyers",
+      "count": 13
+    },
+    {
+      "key": "Bath & Body Works",
+      "count": 12
+    },
+    {
+      "key": "BoxLunch & Hot Topic",
+      "count": 12
+    },
+    {
+      "key": "DuPont",
+      "count": 12
+    },
+    {
+      "key": "Health System Services",
+      "count": 12
+    },
+    {
+      "key": "North Collins Central School District",
+      "count": 12
+    },
+    {
+      "key": "T-Mobile",
+      "count": 12
+    },
+    {
+      "key": "Arby's",
+      "count": 11
+    },
+    {
+      "key": "Colton RV",
+      "count": 11
+    },
+    {
+      "key": "FeedMore WNY",
+      "count": 11
+    },
+    {
+      "key": "First Learning",
+      "count": 11
+    },
+    {
+      "key": "Highmark Health / Highmark Inc.",
+      "count": 11
+    },
+    {
+      "key": "Skechers",
+      "count": 11
+    },
+    {
+      "key": "Alden Central School District",
+      "count": 10
+    },
+    {
+      "key": "Cleveland Hill Union Free School District",
+      "count": 10
+    },
+    {
+      "key": "ConServe",
+      "count": 10
+    },
+    {
+      "key": "Dunkirk City School District",
+      "count": 10
+    },
+    {
+      "key": "EssilorLuxottica",
+      "count": 10
+    },
+    {
+      "key": "Hospice & Palliative Care Buffalo",
+      "count": 10
+    },
+    {
+      "key": "Lawley Insurance",
+      "count": 10
+    },
+    {
+      "key": "Lutheran Social Services Group",
+      "count": 10
+    },
+    {
+      "key": "Modern Disposal Services",
+      "count": 10
+    },
+    {
+      "key": "Orville's Appliance",
+      "count": 10
+    },
+    {
+      "key": "Pinnacle Community Services",
+      "count": 10
+    },
+    {
+      "key": "Pioneer Central School District",
+      "count": 10
+    },
+    {
+      "key": "Universal Stainless",
+      "count": 10
+    },
+    {
+      "key": "Aldi",
+      "count": 9
+    },
+    {
+      "key": "AT&T",
+      "count": 9
+    },
+    {
+      "key": "Audacy",
+      "count": 9
+    },
+    {
+      "key": "C&S Companies",
+      "count": 9
+    },
+    {
+      "key": "Carrier Process Equipment Group",
+      "count": 9
+    },
+    {
+      "key": "Community Care of WNY",
+      "count": 9
+    },
+    {
+      "key": "HoliMont",
+      "count": 9
+    },
+    {
+      "key": "Lancaster Central School District",
+      "count": 9
+    },
+    {
+      "key": "Trocaire College",
+      "count": 9
+    },
+    {
+      "key": "Venture Forthe",
+      "count": 9
+    },
+    {
+      "key": "Buffalo City Mission",
+      "count": 8
+    },
+    {
+      "key": "Citizens Bank",
+      "count": 8
+    },
+    {
+      "key": "ConnectLife",
+      "count": 8
+    },
+    {
+      "key": "CUBRC",
+      "count": 8
+    },
+    {
+      "key": "Dynabrade",
+      "count": 8
+    },
+    {
+      "key": "Excelco",
+      "count": 8
+    },
+    {
+      "key": "Hanes Supply",
+      "count": 8
+    },
+    {
+      "key": "Lake Mariner Data",
+      "count": 8
+    },
+    {
+      "key": "Legal Aid Bureau of Buffalo",
+      "count": 8
+    },
+    {
+      "key": "Michaels",
+      "count": 8
+    },
+    {
+      "key": "Rally House",
+      "count": 8
+    },
+    {
+      "key": "Safelite",
+      "count": 8
+    },
+    {
+      "key": "Snyder Industries",
+      "count": 8
+    },
+    {
+      "key": "Terracon",
+      "count": 8
+    },
+    {
+      "key": "CPL",
+      "count": 7
+    },
+    {
+      "key": "DWC Mechanical",
+      "count": 7
+    },
+    {
+      "key": "Gold Star Feed & Grain",
+      "count": 7
+    },
+    {
+      "key": "HCR Home Care",
+      "count": 7
+    },
+    {
+      "key": "Jazzboline Restaurant & Bar",
+      "count": 7
+    },
+    {
+      "key": "Kreher's Farm Fresh Eggs",
+      "count": 7
+    },
+    {
+      "key": "Love's",
+      "count": 7
+    },
+    {
+      "key": "P.F. Chang's",
+      "count": 7
+    },
+    {
+      "key": "Pfannenberg",
+      "count": 7
+    },
+    {
+      "key": "Stellar Technology",
+      "count": 7
+    },
+    {
+      "key": "UBMD Orthopaedics & Sports Medicine",
+      "count": 7
+    },
+    {
+      "key": "US Foods",
+      "count": 7
+    },
+    {
+      "key": "WGRZ-TV / TEGNA",
+      "count": 7
+    },
+    {
+      "key": "Agri-Business Child Development",
+      "count": 6
+    },
+    {
+      "key": "Allient",
+      "count": 6
+    },
+    {
+      "key": "Canisius University",
+      "count": 6
+    },
+    {
+      "key": "Chapin International",
+      "count": 6
+    },
+    {
+      "key": "Clarity Wellness Community",
+      "count": 6
+    },
+    {
+      "key": "Cornerstone Community Federal Credit Union",
+      "count": 6
+    },
+    {
+      "key": "Ford",
+      "count": 6
+    },
+    {
+      "key": "Hubbell",
+      "count": 6
+    },
+    {
+      "key": "New York Power Authority (NYPA)",
+      "count": 6
+    },
+    {
+      "key": "Sunbelt Rentals",
+      "count": 6
+    },
+    {
+      "key": "TPi Arcade",
+      "count": 6
+    },
+    {
+      "key": "XPO",
+      "count": 6
+    },
+    {
+      "key": "Zehnder Rittling",
+      "count": 6
+    },
+    {
+      "key": "Alcott HR",
+      "count": 5
+    },
+    {
+      "key": "Bass Pro Shops",
+      "count": 5
+    },
+    {
+      "key": "Country Club of Buffalo",
+      "count": 5
+    },
+    {
+      "key": "Frank's Basement Systems",
+      "count": 5
+    },
+    {
+      "key": "Girl Scouts of Western New York",
+      "count": 5
+    },
+    {
+      "key": "Good Carbon Co",
+      "count": 5
+    },
+    {
+      "key": "Irish Industrial Gases",
+      "count": 5
+    },
+    {
+      "key": "Iroquois Central School District",
+      "count": 5
+    },
+    {
+      "key": "LandPro Equipment",
+      "count": 5
+    },
+    {
+      "key": "Neighborhood Legal Services",
+      "count": 5
+    },
+    {
+      "key": "OneBridge Benefits",
+      "count": 5
+    },
+    {
+      "key": "Premium Mortgage",
+      "count": 5
+    },
+    {
+      "key": "Total Wrecking",
+      "count": 5
+    },
+    {
+      "key": "TruGreen",
+      "count": 5
+    },
+    {
+      "key": "Voss Manufacturing",
+      "count": 5
+    },
+    {
+      "key": "Winland Foods",
+      "count": 5
+    },
+    {
+      "key": "Buffalo Pumps (ITT)",
+      "count": 4
+    },
+    {
+      "key": "C-P Flexible Packaging",
+      "count": 4
+    },
+    {
+      "key": "Cheektowaga-Sloan Union Free School District",
+      "count": 4
+    },
+    {
+      "key": "DiVal Safety Equipment",
+      "count": 4
+    },
+    {
+      "key": "Ferguson Electric",
+      "count": 4
+    },
+    {
+      "key": "Floor & Decor",
+      "count": 4
+    },
+    {
+      "key": "Frontier Science & Technology Research Foundation",
+      "count": 4
+    },
+    {
+      "key": "Go! Calendars Toys & Games",
+      "count": 4
+    },
+    {
+      "key": "John W. Danforth",
+      "count": 4
+    },
+    {
+      "key": "New View Alliance",
+      "count": 4
+    },
+    {
+      "key": "O’Connell Electric",
+      "count": 4
+    },
+    {
+      "key": "Orthodent Laboratory",
+      "count": 4
+    },
+    {
+      "key": "Penn Power Group",
+      "count": 4
+    },
+    {
+      "key": "Planned Parenthood of Central & Western New York",
+      "count": 4
+    },
+    {
+      "key": "Popli Design Group",
+      "count": 4
+    },
+    {
+      "key": "Taber Industries",
+      "count": 4
+    },
+    {
+      "key": "TEKsystems",
+      "count": 4
+    },
+    {
+      "key": "Thomann Asphalt",
+      "count": 4
+    },
+    {
+      "key": "Titan Placement Group",
+      "count": 4
+    },
+    {
+      "key": "Tonawanda City School District",
+      "count": 4
+    },
+    {
+      "key": "VIA Visually Impaired Advancement",
+      "count": 4
+    },
+    {
+      "key": "Albion Central School District",
+      "count": 3
+    },
+    {
+      "key": "Anderson Precision",
+      "count": 3
+    },
+    {
+      "key": "Applied Industrial",
+      "count": 3
+    },
+    {
+      "key": "BankOnBuffalo",
+      "count": 3
+    },
+    {
+      "key": "Brighton Securities",
+      "count": 3
+    },
+    {
+      "key": "Brook + Whittle",
+      "count": 3
+    },
+    {
+      "key": "Buffalo Toronto Public Media",
+      "count": 3
+    },
+    {
+      "key": "Canal Bank",
+      "count": 3
+    },
+    {
+      "key": "Citi",
+      "count": 3
+    },
+    {
+      "key": "Creative Food Ingredients",
+      "count": 3
+    },
+    {
+      "key": "Firstsource Advantage",
+      "count": 3
+    },
+    {
+      "key": "Great Lakes Cheese",
+      "count": 3
+    },
+    {
+      "key": "HUNT Mortgage",
+      "count": 3
+    },
+    {
+      "key": "Just for Kids",
+      "count": 3
+    },
+    {
+      "key": "Kee Safety",
+      "count": 3
+    },
+    {
+      "key": "McKesson",
+      "count": 3
+    },
+    {
+      "key": "Mental Health Advocates of Western New York",
+      "count": 3
+    },
+    {
+      "key": "Miller Environmental Group",
+      "count": 3
+    },
+    {
+      "key": "Molina Healthcare",
+      "count": 3
+    },
+    {
+      "key": "Nike",
+      "count": 3
+    },
+    {
+      "key": "Paint of WNY",
+      "count": 3
+    },
+    {
+      "key": "Reid Petroleum",
+      "count": 3
+    },
+    {
+      "key": "Retina Consultants of WNY",
+      "count": 3
+    },
+    {
+      "key": "Runnings",
+      "count": 3
+    },
+    {
+      "key": "Sinatra Management",
+      "count": 3
+    },
+    {
+      "key": "Springville-Griffith Institute Central School District",
+      "count": 3
+    },
+    {
+      "key": "Takeform",
+      "count": 3
+    },
+    {
+      "key": "Window Nation",
+      "count": 3
+    },
+    {
+      "key": "ZeptoMetrix Biological Laboratories",
+      "count": 3
+    },
+    {
+      "key": "Andersen Corporation",
+      "count": 2
+    },
+    {
+      "key": "Asurion",
+      "count": 2
+    },
+    {
+      "key": "Avarint",
+      "count": 2
+    },
+    {
+      "key": "Christa Construction",
+      "count": 2
+    },
+    {
+      "key": "City of Batavia",
+      "count": 2
+    },
+    {
+      "key": "ClearChoice",
+      "count": 2
+    },
+    {
+      "key": "Compass Group",
+      "count": 2
+    },
+    {
+      "key": "Conduent",
+      "count": 2
+    },
+    {
+      "key": "Dimar Manufacturing",
+      "count": 2
+    },
+    {
+      "key": "Employer Services Corporation",
+      "count": 2
+    },
+    {
+      "key": "Flow Safe",
+      "count": 2
+    },
+    {
+      "key": "Gerber Ciano Kelly Brady",
+      "count": 2
+    },
+    {
+      "key": "Hunt Real Estate",
+      "count": 2
+    },
+    {
+      "key": "Jimmy John's",
+      "count": 2
+    },
+    {
+      "key": "Journey's End Refugee Services",
+      "count": 2
+    },
+    {
+      "key": "Kids Empire",
+      "count": 2
+    },
+    {
+      "key": "Maplevale Farms",
+      "count": 2
+    },
+    {
+      "key": "Murphy and Nolan",
+      "count": 2
+    },
+    {
+      "key": "National Air Cargo",
+      "count": 2
+    },
+    {
+      "key": "Park Country Club",
+      "count": 2
+    },
+    {
+      "key": "Pine Woods Animal Hospital",
+      "count": 2
+    },
+    {
+      "key": "Reikart House",
+      "count": 2
+    },
+    {
+      "key": "Shake Shack",
+      "count": 2
+    },
+    {
+      "key": "Shults Nissan",
+      "count": 2
+    },
+    {
+      "key": "Sun Environmental",
+      "count": 2
+    },
+    {
+      "key": "The Summit Federal Credit Union",
+      "count": 2
+    },
+    {
+      "key": "Total Senior Care",
+      "count": 2
+    },
+    {
+      "key": "Tronconi Segarra & Associates",
+      "count": 2
+    },
+    {
+      "key": "Weber Knapp",
+      "count": 2
+    },
+    {
+      "key": "West Side Pet Clinic",
+      "count": 2
+    },
+    {
+      "key": "West Valley Central School District",
+      "count": 2
+    },
+    {
+      "key": "Alzheimer's Association",
+      "count": 1
+    },
+    {
+      "key": "Bank of Holland",
+      "count": 1
+    },
+    {
+      "key": "Baxter",
+      "count": 1
+    },
+    {
+      "key": "Calgon Carbon",
+      "count": 1
+    },
+    {
+      "key": "Capital Management Services",
+      "count": 1
+    },
+    {
+      "key": "CarMax",
+      "count": 1
+    },
+    {
+      "key": "Center for Employment Opportunities",
+      "count": 1
+    },
+    {
+      "key": "Columbus McKinnon",
+      "count": 1
+    },
+    {
+      "key": "Discount Tire",
+      "count": 1
+    },
+    {
+      "key": "Ellicott Street Animal Hospital",
+      "count": 1
+    },
+    {
+      "key": "Extra Space Storage",
+      "count": 1
+    },
+    {
+      "key": "Grainger",
+      "count": 1
+    },
+    {
+      "key": "Hearts for the Homeless",
+      "count": 1
+    },
+    {
+      "key": "JN White",
+      "count": 1
+    },
+    {
+      "key": "Kinsley Power Systems",
+      "count": 1
+    },
+    {
+      "key": "Media Sales Plus",
+      "count": 1
+    },
+    {
+      "key": "Niagara's Choice Federal Credit Union",
+      "count": 1
+    },
+    {
+      "key": "Octapharma Plasma",
+      "count": 1
+    },
+    {
+      "key": "OneMain Financial",
+      "count": 1
+    },
+    {
+      "key": "P&A Administrative Services",
+      "count": 1
+    },
+    {
+      "key": "PharmaCann",
+      "count": 1
+    },
+    {
+      "key": "Pharmacy Innovations",
+      "count": 1
+    },
+    {
+      "key": "Robert Half",
+      "count": 1
+    },
+    {
+      "key": "Say Yes Buffalo",
+      "count": 1
+    },
+    {
+      "key": "Sono Bello",
+      "count": 1
+    },
+    {
+      "key": "Store Space Self Storage",
+      "count": 1
+    },
+    {
+      "key": "Town of Grand Island",
+      "count": 1
+    },
+    {
+      "key": "UPS",
+      "count": 1
+    },
+    {
+      "key": "Wavepoint",
+      "count": 1
+    },
+    {
+      "key": "Westfield Family Physicians",
+      "count": 1
+    },
+    {
+      "key": "Westminster Community Charter School",
+      "count": 1
+    },
+    {
+      "key": "Whole Foods Market",
+      "count": 1
+    }
+  ],
+  "sectors": [
+    {
+      "key": "retail_hospitality_food",
+      "count": 1958
+    },
+    {
+      "key": "healthcare",
+      "count": 1409
+    },
+    {
+      "key": "education",
+      "count": 626
+    },
+    {
+      "key": "finance_insurance",
+      "count": 432
+    },
+    {
+      "key": "manufacturing",
+      "count": 383
+    },
+    {
+      "key": "public_service",
+      "count": 353
+    },
+    {
+      "key": "professional_services",
+      "count": 299
+    },
+    {
+      "key": "nonprofit_community",
+      "count": 142
+    },
+    {
+      "key": "logistics_transportation",
+      "count": 123
+    },
+    {
+      "key": "construction_trades",
+      "count": 64
+    },
+    {
+      "key": "technology",
+      "count": 63
+    },
+    {
+      "key": "unknown",
+      "count": 47
+    },
+    {
+      "key": "arts_culture",
+      "count": 27
+    },
+    {
+      "key": "media",
+      "count": 19
+    },
+    {
+      "key": "energy_utilities",
+      "count": 16
+    }
+  ],
+  "sourceTiers": [
+    {
+      "key": "canonical-employer",
+      "count": 5276
+    },
+    {
+      "key": "secondary",
+      "count": 342
+    },
+    {
+      "key": "official-public",
+      "count": 289
+    },
+    {
+      "key": "local-board",
+      "count": 32
+    },
+    {
+      "key": "staffing-agency",
+      "count": 22
+    }
+  ],
+  "workModes": [
+    {
+      "key": "unknown",
+      "count": 5581
+    },
+    {
+      "key": "onsite",
+      "count": 218
+    },
+    {
+      "key": "remote",
+      "count": 134
+    },
+    {
+      "key": "hybrid",
+      "count": 28
+    }
+  ],
+  "employmentTypes": [
+    {
+      "key": "full_time",
+      "count": 2420
+    },
+    {
+      "key": "unknown",
+      "count": 1987
+    },
+    {
+      "key": "part_time",
+      "count": 1182
+    },
+    {
+      "key": "per_diem",
+      "count": 197
+    },
+    {
+      "key": "temporary",
+      "count": 99
+    },
+    {
+      "key": "internship",
+      "count": 38
+    },
+    {
+      "key": "seasonal",
+      "count": 28
+    },
+    {
+      "key": "contract",
+      "count": 10
+    }
+  ],
+  "listingAge": {
+    "withinWeek": 605,
+    "withinMonth": 1603,
+    "overMonth": 3303,
+    "unknown": 450
+  },
+  "pay": {
+    "listed": 4890,
+    "sources": 282,
+    "salaried": {
+      "count": 1382,
+      "medianLow": 75000,
+      "medianHigh": 103600
+    },
+    "hourly": {
+      "count": 3349,
+      "medianLow": 18.98,
+      "medianHigh": 22.68
+    }
+  },
+  "payBasis": "employer-stated"
+}
