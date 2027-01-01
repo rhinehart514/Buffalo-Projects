@@ -13,18 +13,14 @@ import {
   IndexNote,
 } from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
-import type { BreadcrumbStep } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
-import { PlacePhoto } from "@/places/PlacePhoto";
 import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import { hiringFaqPage } from "@/queries/employerCareers";
 import {
   getJobFacetPage,
-  getTownFacetPage,
   JOB_FACETS,
   type JobFacet,
   type JobFacetPage,
-  type TownFacet,
   jobFacetAnswers,
   jobFacetBasis,
   jobFacetHeading,
@@ -38,9 +34,6 @@ import {
 export const getFacetPage = cache(async (facet: JobFacet) =>
   getJobFacetPage(facet, await readBuffaloNowProjection()),
 );
-export const getTownPage = cache(async (facet: TownFacet, town: string) =>
-  getTownFacetPage(facet, town, await readBuffaloNowProjection()),
-);
 
 /** Required wherever O*NET occupation titles are shown. */
 export function OnetAttribution() {
@@ -51,7 +44,7 @@ export async function indexableFacetLinks(
   except: JobFacet | null = null,
 ): Promise<readonly IndexLink[]> {
   return listIndexableJobFacetPages(await readBuffaloNowProjection())
-    .filter((page) => page.town === null && page.facet !== except)
+    .filter((page) => page.facet !== except)
     .map((page) => ({
       href: page.path,
       label: JOB_FACETS[page.facet].heading,
@@ -77,12 +70,10 @@ export function FacetJobsPage({
   page,
   links,
   linksTitle,
-  trail = [],
 }: {
   page: JobFacetPage;
   links: readonly IndexLink[];
   linksTitle: string;
-  trail?: readonly BreadcrumbStep[];
 }) {
   const answers = jobFacetAnswers(page);
   const heading = jobFacetHeading(page);
@@ -93,8 +84,6 @@ export function FacetJobsPage({
       description={`${jobFacetSummary(page)} ${jobFacetBasis(page.facet)}`}
       projection={page.projection}
       canonicalPath={page.path}
-      photo={page.town ? <PlacePhoto place={page.town.slug} /> : null}
-      trail={trail}
       more={
         <>
           <IndexAnswers

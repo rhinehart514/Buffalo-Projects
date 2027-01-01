@@ -88,13 +88,9 @@ export default async function PublicMapPageRoute() {
           { href: "/events", label: "All Buffalo and WNY events" },
           { href: "/events?when=weekend", label: "This weekend in Buffalo" },
           ...holidayBrowseLinks(eventContext.events, eventContext.today),
-          ...listIndexableJobFacetPages(context.sourceProjection)
-            .filter(
-              (page) =>
-                page.town === null ||
-                ["amherst", "getzville"].includes(page.town.slug),
-            )
-            .map((page) => ({ href: page.path, label: jobFacetHeading(page) })),
+          ...listIndexableJobFacetPages(context.sourceProjection).map(
+            (page) => ({ href: page.path, label: jobFacetHeading(page) }),
+          ),
         ]}
       />
     </>

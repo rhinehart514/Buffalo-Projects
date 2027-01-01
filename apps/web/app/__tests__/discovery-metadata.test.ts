@@ -329,7 +329,7 @@ describe("public discovery metadata", () => {
     );
   });
 
-  it("links the map to job types, the Amherst/Getzville pilot hubs and the events hubs", async () => {
+  it("links the map to job types and the events hubs", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt));
     const homepage = await PublicMapPageRoute();
@@ -348,8 +348,7 @@ describe("public discovery metadata", () => {
       expect.arrayContaining([
         "/jobs",
         "/jobs/part-time",
-        "/jobs/full-time/amherst",
-        "/jobs/full-time/getzville",
+        "/jobs/full-time",
         "/events",
         "/events?when=weekend",
       ]),
@@ -357,7 +356,7 @@ describe("public discovery metadata", () => {
     expect(
       paths.every(
         (path) =>
-          /^\/jobs(?:\/(?:part-time|full-time|remote|no-degree|internships|tech)|\/(?:part-time|full-time)\/(?:amherst|getzville))?$/u.test(
+          /^\/jobs(?:\/(?:part-time|full-time|remote|no-degree|internships|tech))?$/u.test(
             path,
           ) || /^\/events(?:\/[a-z0-9-]+)*(?:\?when=weekend)?$/u.test(path),
       ),

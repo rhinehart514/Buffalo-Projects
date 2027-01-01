@@ -21,7 +21,6 @@ import { findKnownJob, getKnownJobSlugs } from "@/jobs/publicIndex";
 import { employerName, jobSlug } from "@/jobs/publicPresentation";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { organizationMark } from "@/organizations/marks";
-import { getTownFacetPage } from "@/queries/jobFacets";
 import { NextRouterFrame } from "@/test/NextRouterFrame";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { BUNDLED_JOBS, bundledProjection } from "@/test/publishedReads";
@@ -462,15 +461,13 @@ describe("Job detail evidence", () => {
 });
 
 describe("job detail links to the head hubs", () => {
-  it("links a stated part-time opening to its town and regional part-time pages", async () => {
+  it("links a stated part-time opening to its town's and the region's part-time jobs", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SNAPSHOT_AT);
     const projection = bundledProjection();
     const opening = projection.data.jobs.find(
       (job) => job.employmentType === "part_time" && job.locationPath,
     )!;
-    const town = opening.locationPath!.split("/").at(-1)!;
-    expect(getTownFacetPage("part-time", town, projection)).not.toBeNull();
     render(
       await JobDetailPage({
         params: Promise.resolve({
@@ -483,7 +480,7 @@ describe("job detail links to the head hubs", () => {
     ).toHaveAttribute("href", opening.locationPath);
     expect(
       screen.getByRole("link", { name: `Part-time jobs in ${opening.city}` }),
-    ).toHaveAttribute("href", `/jobs/part-time/${town}`);
+    ).toHaveAttribute("href", `${opening.locationPath}?show=part-time`);
     expect(
       screen.getByRole("link", { name: "Part-time jobs in Buffalo & WNY" }),
     ).toHaveAttribute("href", "/jobs/part-time");

@@ -9,12 +9,12 @@ import { type HiringAnswer } from "./employerCareers";
 import {
   jobCollectionEvidence,
   jobCollectionFacts,
-  nearbyJobTownSlugs,
   type JobCollectionLink,
   type JobCollectionProjection,
   type JobCollectionRelatedGroup,
 } from "./jobCollections";
 
+import { isJobsShow, shownAt } from "@/jobs/jobsAddress";
 import { isTechOpening } from "@/jobs/occupations";
 import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
@@ -26,9 +26,9 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /**
  * Job pages cut by one published field instead of by employer, town, field or
- * role: part-time (Buffalo-wide and per town), remote and hybrid, no degree
- * required, tech occupations and internships, plus full-time and part-time town
- * pages. Each page lists only openings whose record
+ * role: full-time, part-time, remote and hybrid, no degree required, tech
+ * occupations and internships, each Buffalo-wide. One town's are a chip on
+ * the town's own page. Each page lists only openings whose record
  * carries the field. A title alone never qualifies a job. A page is
  * indexable only while it has enough openings to be worth a search result,
  * and every answer on it is counted from its own openings.
@@ -42,13 +42,8 @@ export type JobFacet =
   | "no-degree"
   | "internships";
 
-/** The facets that also have a page per town. */
-export type TownFacet = "part-time" | "full-time";
-
 /** Buffalo-wide facet pages need this many openings to be listed in search. */
 export const MIN_INDEXABLE_FACET_JOBS = 8;
-/** Employment-type town pages need five matching openings to be listed in search. */
-export const MIN_INDEXABLE_EMPLOYMENT_TOWN_JOBS = 5;
 /**
  * "No degree required" is a classified attribute; below this confidence the
  * posting is left off, even though it passed the publishing gate.
@@ -248,8 +243,7 @@ export function listIndexableTownHubs(
 
 /**
  * What a projection's facet pages are built from, counted once per
- * projection: every town page asks for the same counts, and counting them
- * per page took a search on /jobs past a second.
+ * projection: counting them per page took a search on /jobs past a second.
  */
 function perProjection<Value>(
   build: (buffaloNow: BuffaloNowProjection) => Value,
@@ -266,52 +260,9 @@ function perProjection<Value>(
   };
 }
 
-export interface EmploymentTown {
-  readonly slug: string;
-  readonly label: string;
-  readonly count: number;
-  readonly path: string;
-  readonly indexable: boolean;
-}
-
-const townsWith = (facet: TownFacet) =>
-  perProjection((buffaloNow): readonly EmploymentTown[] => {
-    const { path, matches } = JOB_FACETS[facet];
-    return townsOf(buffaloNow.data.jobs.filter(matches)).map((town) => ({
-      slug: town.slug,
-      label: town.label,
-      count: town.jobs.length,
-      path: `${path}/${town.slug}`,
-      indexable: town.jobs.length >= MIN_INDEXABLE_EMPLOYMENT_TOWN_JOBS,
-    }));
-  });
-
-const TOWN_FACETS: readonly TownFacet[] = ["full-time", "part-time"];
-
-const FACET_TOWNS = {
-  "part-time": townsWith("part-time"),
-  "full-time": townsWith("full-time"),
-};
-
-/** Every town with such an opening; the indexable ones get a page in search. */
-export function listFacetTowns(
-  facet: TownFacet,
-  buffaloNow: BuffaloNowProjection,
-): readonly EmploymentTown[] {
-  return FACET_TOWNS[facet](buffaloNow);
-}
-
 export interface JobFacetPage {
   readonly facet: JobFacet;
-  /** Null for the Buffalo-wide page. */
-  readonly town: { readonly slug: string; readonly label: string } | null;
   readonly path: string;
-  /** "Amherst, NY", or "Buffalo & WNY" for the Buffalo-wide page. */
-  readonly titlePlace: string;
-  /** Reads after a noun: "in Amherst, NY". */
-  readonly scope: string;
-  /** Every current opening in the town, part-time or not; null Buffalo-wide. */
-  readonly townTotal: number | null;
   readonly projection: JobCollectionProjection;
 }
 
@@ -427,26 +378,15 @@ export function getJobFacetPage(
   const towns = new Set(
     listIndexableTownHubs(buffaloNow).map((town) => town.slug),
   );
-  const bySchedule = facet === "part-time" || facet === "full-time";
-  const scheduleTowns = new Set(
-    (bySchedule ? listFacetTowns(facet, buffaloNow) : [])
-      .filter((town) => town.indexable)
-      .map((town) => town.slug),
-  );
+  // A town's count here is of these openings, so its link opens them.
+  const show = isJobsShow(facet) ? facet : null;
   const groups: JobCollectionRelatedGroup[] = [
     {
-      title: bySchedule ? `${definition.heading} by town` : "Towns",
-      links: townLinks(
-        jobs,
-        (town) =>
-          bySchedule
-            ? scheduleTowns.has(town.slug)
-              ? `${definition.path}/${town.slug}`
-              : null
-            : towns.has(town.slug)
-              ? locationJobsPath(town.slug)
-              : null,
-        bySchedule ? 40 : 12,
+      title: `${definition.heading} by town`,
+      links: townLinks(jobs, (town) =>
+        towns.has(town.slug)
+          ? shownAt(locationJobsPath(town.slug), show)
+          : null,
       ),
     },
     { title: "Employers hiring", links: employerLinks(jobs) },
@@ -454,89 +394,13 @@ export function getJobFacetPage(
   ];
   return {
     facet,
-    town: null,
     path: definition.path,
-    titlePlace: REGION_TITLE_PLACE,
-    scope: REGION_SCOPE,
-    townTotal: null,
     projection: projectionFor(
       buffaloNow,
       facet,
       definition.heading,
       jobs,
       jobs.length >= MIN_INDEXABLE_FACET_JOBS,
-      groups.filter((group) => group.links.length > 0),
-    ),
-  };
-}
-
-/** One town's stated full-time or part-time openings, small pages included. */
-export function getTownFacetPage(
-  facet: TownFacet,
-  townSlug: string,
-  buffaloNow: BuffaloNowProjection,
-): JobFacetPage | null {
-  const definition = JOB_FACETS[facet];
-  const town = townsOf(buffaloNow.data.jobs.filter(definition.matches)).find(
-    (candidate) => candidate.slug === townSlug,
-  );
-  if (!town) {
-    return null;
-  }
-  const place = placeName(town.label, town.jobs);
-  const otherFacet = facet === "part-time" ? "full-time" : "part-time";
-  const alternative = listFacetTowns(otherFacet, buffaloNow).find(
-    (other) => other.slug === townSlug && other.indexable,
-  );
-  const nearby = nearbyJobTownSlugs(town.slug);
-  const otherTowns = listFacetTowns(facet, buffaloNow)
-    .filter(
-      (other) =>
-        other.indexable &&
-        other.slug !== town.slug &&
-        (!nearby.length || nearby.includes(other.slug)),
-    )
-    .slice(0, 8)
-    .map((other) => link(other.path, other.label, other.count));
-  const groups: JobCollectionRelatedGroup[] = [
-    {
-      title: `Employers hiring ${facet} in ${town.label}`,
-      links: employerLinks(town.jobs),
-    },
-    { title: "Roles", links: roleLinks(town.jobs, buffaloNow) },
-    {
-      title: `Other job types in ${town.label}`,
-      links: alternative
-        ? [
-            link(
-              alternative.path,
-              JOB_FACETS[otherFacet].heading,
-              alternative.count,
-            ),
-          ]
-        : [],
-    },
-    {
-      title: `${definition.heading} in ${nearby.length ? "nearby" : "other"} towns`,
-      links: otherTowns,
-    },
-  ];
-  return {
-    facet,
-    town: { slug: town.slug, label: town.label },
-    path: `${definition.path}/${town.slug}`,
-    titlePlace: place,
-    scope: `in ${place}`,
-    townTotal:
-      townsOf(buffaloNow.data.jobs).find(
-        (candidate) => candidate.slug === town.slug,
-      )?.jobs.length ?? null,
-    projection: projectionFor(
-      buffaloNow,
-      `${facet}-${town.slug}`,
-      `${definition.heading} in ${town.label}`,
-      town.jobs,
-      town.jobs.length >= MIN_INDEXABLE_EMPLOYMENT_TOWN_JOBS,
       groups.filter((group) => group.links.length > 0),
     ),
   };
@@ -555,40 +419,22 @@ export const listIndexableJobFacetPages = perProjection(
       "no-degree",
       "internships",
     ];
-    return [
-      ...facets.flatMap((facet) => {
-        const page = getJobFacetPage(facet, buffaloNow);
-        return page ? [page] : [];
-      }),
-      ...TOWN_FACETS.flatMap((facet) =>
-        listFacetTowns(facet, buffaloNow).flatMap((town) => {
-          const page = getTownFacetPage(facet, town.slug, buffaloNow);
-          return page ? [page] : [];
-        }),
-      ),
-    ].filter((page) => page.projection.data.collection.indexable);
+    return facets
+      .flatMap((facet) => getJobFacetPage(facet, buffaloNow) ?? [])
+      .filter((page) => page.projection.data.collection.indexable);
   },
 );
 
 /**
- * "Part-Time Jobs in Amherst, NY: 9 openings", shortened until it fits a
- * search result: the count goes first, then the state.
+ * "Part-Time Jobs in Buffalo & WNY: 9 openings", without the count when it
+ * would not fit a search result.
  */
 export function jobFacetTitle(page: JobFacetPage): string {
   const { titleLead } = JOB_FACETS[page.facet];
   const count = page.projection.data.jobs.length;
-  const openings = counted(count, "opening");
-  const shortPlace = page.titlePlace.replace(/, NY$/u, "");
-  const candidates = [
-    `${titleLead} in ${page.titlePlace}: ${openings}`,
-    `${titleLead} in ${shortPlace}: ${openings}`,
-    `${titleLead} in ${page.titlePlace}`,
-    `${titleLead} in ${shortPlace}`,
-  ];
-  return (
-    candidates.find((candidate) => candidate.length <= TITLE_LIMIT) ??
-    candidates.at(-1)!
-  );
+  const title = `${titleLead} in ${REGION_TITLE_PLACE}`;
+  const counting = `${title}: ${counted(count, "opening")}`;
+  return counting.length <= TITLE_LIMIT ? counting : title;
 }
 
 /**
@@ -623,11 +469,9 @@ export function townJobsTitle(projection: JobCollectionProjection): string {
   );
 }
 
-/** "Part-time jobs in Amherst, NY", for the page heading. */
+/** "Part-time jobs in Buffalo and Western New York", for the page heading. */
 export function jobFacetHeading(page: JobFacetPage): string {
-  const place =
-    page.town === null ? "Buffalo and Western New York" : page.titlePlace;
-  return `${JOB_FACETS[page.facet].heading} in ${place}`;
+  return `${JOB_FACETS[page.facet].heading} ${REGION_SCOPE}`;
 }
 
 /** Opening count, employer count and explicitly dated new postings. */
@@ -639,7 +483,7 @@ export function jobFacetSummary(page: JobFacetPage): string {
 export function jobFacetDescription(page: JobFacetPage): string {
   const { jobs, facts } = page.projection.data;
   const definition = JOB_FACETS[page.facet];
-  return `${counted(jobs.length, `current ${definition.opening[0]}`, `current ${definition.opening[1]}`)} in ${page.titlePlace} from ${counted(facts.employers, "employer")}. Compare employer-posted pay and apply at source.`;
+  return `${counted(jobs.length, `current ${definition.opening[0]}`, `current ${definition.opening[1]}`)} in ${REGION_TITLE_PLACE} from ${counted(facts.employers, "employer")}. Compare employer-posted pay and apply at source.`;
 }
 
 /** How the facet is read, in words the page shows under its heading. */
@@ -667,7 +511,7 @@ export function jobFacetBasis(facet: JobFacet): string {
 export function jobFacetAnswers(page: JobFacetPage): readonly HiringAnswer[] {
   const { jobs, facts } = page.projection.data;
   const definition = JOB_FACETS[page.facet];
-  const scope = page.scope;
+  const scope = REGION_SCOPE;
   const checked = facts.latestCheck
     ? ` Last checked ${formatBuffaloDate(facts.latestCheck)}.`
     : "";
@@ -704,17 +548,7 @@ export function jobFacetAnswers(page: JobFacetPage): readonly HiringAnswer[] {
     });
   }
 
-  if (
-    (page.facet === "part-time" || page.facet === "full-time") &&
-    page.town !== null &&
-    page.townTotal
-  ) {
-    answers.push({
-      question: `How many jobs ${scope} are ${page.facet}?`,
-      answer: `${jobs.length.toLocaleString("en-US")} of the ${counted(page.townTotal, "current opening")} ${scope} ${jobs.length === 1 ? "is" : "are"} ${page.facet}, as each listing states.`,
-    });
-  }
-  if (page.facet === "part-time" && page.town === null) {
+  if (page.facet === "part-time") {
     const towns = townsOf(jobs).slice(0, 3);
     if (towns.length > 1) {
       answers.push({

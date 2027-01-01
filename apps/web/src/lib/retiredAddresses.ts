@@ -284,6 +284,14 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
     query: "keep",
   },
 
+  // One page per town (January 2027): full-time and part-time are its chips.
+  {
+    from: /^\/jobs\/(full-time|part-time)\/([^/]+)$/u,
+    find: ([, show, town]) => `/jobs/location/${town}?show=${show}`,
+    status: 301,
+    query: "keep",
+  },
+
   // Short addresses people type and directory forms ask for.
   { from: "/data", to: "/data/jobs", status: 308, query: "keep" },
   { from: "/terms", to: "/legal/terms", status: 308 },

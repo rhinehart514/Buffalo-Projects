@@ -193,7 +193,6 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
   const facets = listIndexableJobFacetPages(projection).map((facet) => ({
     href: facet.path,
     label: jobFacetHeading(facet),
-    inTown: facet.town !== null,
   }));
   // Every field, town, employer and role page, each group folded closed.
   const collections = listJobBrowseLinks(projection);
@@ -203,10 +202,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
     { title: "Jobs by field", links: under("/jobs/sector/") },
     {
       title: "Jobs by town",
-      links: [
-        ...under("/jobs/location/"),
-        ...facets.filter(({ inTown }) => inTown),
-      ],
+      links: under("/jobs/location/"),
     },
     { title: "Jobs by employer", links: under("/jobs/employer/") },
     { title: "Jobs by role", links: under("/jobs/role/") },
@@ -214,7 +210,7 @@ export async function JobsIndex({ params }: { params: JobsAddress }) {
   const kinds = [
     { href: "/jobs/apprenticeships", label: "Apprenticeships" },
     { href: "/jobs/pay", label: "Pay by role" },
-    ...facets.filter(({ inTown }) => !inTown),
+    ...facets,
   ];
 
   const itemList = {

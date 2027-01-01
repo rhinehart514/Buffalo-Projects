@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getFacetPage, getTownPage } from "../_facets/FacetJobsPage";
+import { getFacetPage } from "../_facets/FacetJobsPage";
 
 import { collectionHeading, getJobCollection } from "./collections";
 
@@ -8,11 +8,10 @@ import type { JobCollectionProjection } from "@/queries/jobCollections";
 import {
   JOB_FACETS,
   type JobFacet,
-  type JobFacetPage,
   jobFacetHeading,
 } from "@/queries/jobFacets";
 
-/** A collection page's list, for the pages after its first. */
+/** A collection page's list, for its chips and the pages after its first. */
 export interface ContinuedCollection {
   readonly title: string;
   readonly projection: JobCollectionProjection;
@@ -26,18 +25,6 @@ function isFacet(value: string): value is JobFacet {
   return Object.hasOwn(JOB_FACETS, value);
 }
 
-async function facetPage(
-  facet: JobFacet,
-  town: string,
-): Promise<JobFacetPage | null> {
-  if (!town) {
-    return getFacetPage(facet);
-  }
-  return facet === "part-time" || facet === "full-time"
-    ? getTownPage(facet, town)
-    : null;
-}
-
 /**
  * The collection an address after `/jobs/` names ("tech", "location/buffalo"), or null when it has no openings.
  */
@@ -46,13 +33,13 @@ export async function continuedCollection(
 ): Promise<ContinuedCollection | null> {
   const [kind = "", slug = ""] = address.split("/");
   if (isFacet(kind)) {
-    const page = await facetPage(kind, slug);
+    const page = slug ? null : await getFacetPage(kind);
     return page
       ? {
           title: jobFacetHeading(page),
           projection: page.projection,
           path: page.path,
-          town: page.town?.slug ?? null,
+          town: null,
         }
       : null;
   }

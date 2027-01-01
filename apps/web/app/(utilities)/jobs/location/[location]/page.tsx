@@ -12,29 +12,18 @@ import {
   jobCollectionMetadata,
 } from "../../_lib/collections";
 
-import {
-  IndexAnswers,
-  type IndexLink,
-  IndexLinks,
-} from "@/components/patterns/IndexPage";
+import { IndexAnswers, IndexLinks } from "@/components/patterns/IndexPage";
 import { locationJobsPath } from "@/lib/pagePaths";
 import { publicPageUrl, publicPageMetadata } from "@/lib/publicPages";
 import { PlacePhoto } from "@/places/PlacePhoto";
-import {
-  type BuffaloNowProjection,
-  readBuffaloNowProjection,
-} from "@/queries/buffaloNow";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   collectionAnswers,
   collectionSummary,
 } from "@/queries/collectionAnswers";
 import { hiringFaqPage, placeName } from "@/queries/employerCareers";
 import { type JobCollectionProjection } from "@/queries/jobCollections";
-import {
-  listIndexableTownHubs,
-  listFacetTowns,
-  townJobsTitle,
-} from "@/queries/jobFacets";
+import { listIndexableTownHubs, townJobsTitle } from "@/queries/jobFacets";
 
 interface Props {
   params: Promise<{ location: string }>;
@@ -96,12 +85,8 @@ export default async function LocationJobsPage({ params }: Props) {
             answers={answers}
           />
           <IndexLinks
-            title={`Hiring in ${collection.label}`}
-            links={await townHubLinks(
-              collection.slug,
-              collection.label,
-              buffaloNow,
-            )}
+            title="Across Buffalo and WNY"
+            links={await indexableFacetLinks()}
           />
           <IndexLinks
             title="Jobs in other towns"
@@ -125,44 +110,4 @@ export default async function LocationJobsPage({ params }: Props) {
       }
     />
   );
-}
-
-/** This town's part-time and full-time pages, when search engines may list them. */
-function scheduleLinks(
-  slug: string,
-  label: string,
-  buffaloNow: BuffaloNowProjection,
-): readonly IndexLink[] {
-  return [
-    { word: "Part-time", towns: listFacetTowns("part-time", buffaloNow) },
-    { word: "Full-time", towns: listFacetTowns("full-time", buffaloNow) },
-  ].flatMap(({ word, towns }) =>
-    towns
-      .filter((town) => town.slug === slug && town.indexable)
-      .map((town) => ({
-        href: town.path,
-        label: `${word} jobs in ${label}`,
-        count: town.count,
-      })),
-  );
-}
-
-/**
- * The narrower pages under this town, and the Buffalo-wide ones. They link
- * back here, so the town page sits above them.
- */
-async function townHubLinks(
-  slug: string,
-  label: string,
-  buffaloNow: BuffaloNowProjection,
-): Promise<readonly IndexLink[]> {
-  return [
-    ...scheduleLinks(slug, label, buffaloNow),
-    ...(await indexableFacetLinks())
-      .filter((link) => !link.href?.endsWith("part-time"))
-      .map((link) => ({
-        ...link,
-        label: `${link.label} across Buffalo & WNY`,
-      })),
-  ];
 }
