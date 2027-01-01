@@ -22,6 +22,25 @@ export function jobIndexPage(): PublicPageDescriptor {
   };
 }
 
+/** Every apprenticeship taking applications here, now or next. */
+export function apprenticeshipsPage(
+  checkedAt: string | null = null,
+): PublicPageDescriptor {
+  return {
+    path: "/jobs/apprenticeships",
+    discovery: {
+      llms: {
+        label: "Apprenticeships in Buffalo and Western New York",
+        description:
+          "Which registered apprenticeships take applications now and which open next, how to apply, how many places and what the trade earns here, from New York State's notices. MCP: find_training, which also has local classes and paid training.",
+      },
+    },
+    lastModified: checkedAt ?? undefined,
+    changeFrequency: "daily",
+    priority: 0.8,
+  };
+}
+
 type JobIdentityRow = {
   id: string | null;
   sourceId: string;

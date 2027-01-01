@@ -51,6 +51,7 @@
   "/jobs/no-degree": "Index",
   "/jobs/part-time": "Index",
   "/jobs/part-time/[town]": "Index",
+  "/jobs/apprenticeships": "Index",
   "/jobs/pay": "Read",
   "/jobs/remote": "Index",
   "/jobs/tech": "Index",

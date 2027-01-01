@@ -36,6 +36,7 @@
     "records:refresh": "tsx scripts/refresh-public-records.ts",
     "funding:check": "tsx scripts/check-funding-sources.ts",
     "selling:check": "tsx scripts/check-selling-sources.ts",
+    "training:check": "tsx scripts/check-training-sources.ts",
     "steps:check": "tsx scripts/check-step-sources.ts",
     "jobs:pull": "tsx scripts/refresh-jobs.ts --dry-run",
     "jobs:refresh": "tsx --max-old-space-size=10240 scripts/refresh-jobs.ts",

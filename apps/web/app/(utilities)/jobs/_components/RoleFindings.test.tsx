@@ -41,7 +41,7 @@ describe("RoleFindings", () => {
     ).toBeTruthy();
     expect(
       screen.getByText(
-        /9 of 12 current tellers openings list pay, as of October 19, 2026/,
+        /9 of 12 current openings list pay, as of October 19, 2026/,
       ),
     ).toBeTruthy();
     const row = screen.getByRole("row", { name: /Hourly/ });

@@ -46,6 +46,11 @@ const ASKED = new Map<string, readonly JsonObject[]>(
       { kind: "bakery" },
       { city: "Buffalo" },
     ],
+    find_training: [
+      { query: "welding" },
+      { kind: "apprenticeship", status: "open" },
+      { trade: "welder" },
+    ],
     search_funding: [{ amount: 5000 }, { query: "food" }, { amount: "lots" }],
     check_funding_fit: [{ heading: "money" }, { heading: "sideways" }],
     search_jobs: [

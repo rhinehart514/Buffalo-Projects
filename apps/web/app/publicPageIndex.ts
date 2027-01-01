@@ -28,7 +28,11 @@ import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { collectionHoldsIndex } from "@/jobs/history/jobHistoryLedger";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
-import { jobIndexPage, newestFirstSeen } from "@/jobs/publicPages";
+import {
+  apprenticeshipsPage,
+  jobIndexPage,
+  newestFirstSeen,
+} from "@/jobs/publicPages";
 import {
   jobPath,
   MIN_INDEXABLE_COLLECTION_JOBS,
@@ -53,6 +57,7 @@ import {
 } from "@/queries/jobListPages";
 import { liveReleases } from "@/releases/releases";
 import { reportPublicPages } from "@/reports/publicPages";
+import { listApprenticeships, trainingCheckedAt } from "@/training/catalog";
 
 function staticPublicPages(
   context: EventReadContext,
@@ -64,6 +69,7 @@ function staticPublicPages(
     mapPage(),
     eventIndexPage(context),
     jobIndexPage(),
+    apprenticeshipsPage(trainingCheckedAt(listApprenticeships(context.today))),
     organizationIndexPage(),
     employersPage(),
     tuesdaysPage,

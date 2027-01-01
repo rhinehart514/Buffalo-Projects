@@ -22,7 +22,7 @@ import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { OPEN_WIDGET_PATHS } from "@/embeds/snippets";
 import { eventIndexPage, weekendPage } from "@/events/publicPages";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
-import { jobIndexPage } from "@/jobs/publicPages";
+import { apprenticeshipsPage, jobIndexPage } from "@/jobs/publicPages";
 import { llmsPageLinks } from "@/lib/publicPages";
 import { SITE_CONTACT_EMAIL, SITE_DISAMBIGUATION } from "@/lib/siteIdentity";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
@@ -100,7 +100,7 @@ ${llmsPageLinks([developersPage])}
 - [Jobs API](${SITE_URL}/api/jobs): Free JSON, no key. Filters, cursor pagination (limit up to 50), and a coverage block; parameters are documented at /developers.
 - [Events API](${SITE_URL}/api/events): Free JSON, no key. Upcoming events soonest first, the same search and response as the MCP's search_events: q, topic, from, to, host, venue, type, newSince, limit up to 50, offset. Parameters are documented at /developers#events-api. Every published event as a calendar to subscribe to: ${SITE_URL}/events/calendar.ics.
 - [Places to sell API](${SITE_URL}/api/places-to-sell): Free JSON, no key. Markets, shops, shared kitchens and studios for makers, the same search and response as the MCP's find_places_to_sell: q, makes, kind, town, status, placeId, limit up to 50.
-${llmsPageLinks([jobIndexPage()])}
+${llmsPageLinks([jobIndexPage(), apprenticeshipsPage()])}
 ${llmsPageLinks(fundingPublicPages().slice(0, 1))}
 ${llmsPageLinks(sellingPublicPages().slice(0, 1))}
 ${llmsPageLinks([artsAwardsPage, addressPage, ...filingsPublicPages()])}

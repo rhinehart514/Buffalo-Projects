@@ -1,0 +1,2519 @@
+[
+  {
+    "id": "suny-erie-nursing-aas",
+    "provider": "SUNY Erie",
+    "name": "Nursing (AAS)",
+    "trades": ["registered-nurses"],
+    "towns": ["Buffalo", "Williamsville"],
+    "url": "https://www.ecc.edu/academics/programs/nursing.html",
+    "windows": [],
+    "facts": [
+      {
+        "field": "leads-to",
+        "text": "An associate degree; graduates can take the NCLEX-RN exam to be licensed as an RN in New York.",
+        "until": null,
+        "quote": "Graduates are eligible to take the NCLEX‐RN exam for Registered Nurse licensure in New York.",
+        "url": "https://www.ecc.edu/academics/programs/nursing.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Needs a high school diploma or equivalency; applicants without college credit need an 86% average.",
+        "until": null,
+        "quote": "High school graduate or HSE (High School Equivalency);academic high school average of 86% minimum or above",
+        "url": "https://www.ecc.edu/academics/programs/nursing.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Fall entry: apply by February 15. Spring entry: apply by September 15.",
+        "until": null,
+        "quote": "Fall admission is February 15 , starting at the North Campus for days",
+        "url": "https://www.ecc.edu/academics/programs/nursing.html",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-niagara-nursing-aas",
+    "provider": "SUNY Niagara",
+    "name": "Nursing (AAS)",
+    "trades": ["registered-nurses"],
+    "towns": [],
+    "url": "https://sunyniagara.edu/courses/nursing-a-a-s/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Students are expected to finish in four semesters.",
+        "until": null,
+        "quote": "Students are expected to complete the program in four semesters.",
+        "url": "https://sunyniagara.edu/courses/nursing-a-a-s/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Graduates can take the NCLEX-RN exam for registered nurses.",
+        "until": null,
+        "quote": "Graduates of the program are eligible to take the National Council License Examination (NCLEX-RN) for registered nurses",
+        "url": "https://sunyniagara.edu/courses/nursing-a-a-s/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "genesee-cc-nursing-aas",
+    "provider": "Genesee Community College",
+    "name": "Nursing (AAS)",
+    "trades": ["registered-nurses"],
+    "towns": ["Batavia"],
+    "url": "https://www.genesee.edu/academics/programs/nursing/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "A two-year, four-semester RN program.",
+        "until": null,
+        "quote": "the traditional 2-year/4-semester RN program",
+        "url": "https://www.genesee.edu/academics/programs/nursing/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Apply by February 1 for fall, or September 1 for spring.",
+        "until": null,
+        "quote": "Deadlines for application are February 1st for Fall term admission and September 1st for Spring term admission.",
+        "url": "https://www.genesee.edu/academics/programs/nursing/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Finish the admission requirements before applying to the nursing program.",
+        "until": null,
+        "quote": "Applications to the Nursing Program should not be submitted until all admission requirements have been successfully completed.",
+        "url": "https://www.genesee.edu/academics/programs/nursing/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "jcc-nursing-aas",
+    "provider": "Jamestown Community College",
+    "name": "Nursing (AAS)",
+    "trades": ["registered-nurses"],
+    "towns": ["Jamestown"],
+    "url": "https://www.sunyjcc.edu/programs/nursing-aas/apply",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "At least two years of full-time study.",
+        "until": null,
+        "quote": "may be completed in a minimum of two academic years of full-time study",
+        "url": "https://www.sunyjcc.edu/programs/nursing-aas/apply",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Nursing courses begin each fall; apply by February 1 for priority.",
+        "until": null,
+        "quote": "The four-semester sequence of nursing courses, which begins each fall semester",
+        "url": "https://www.sunyjcc.edu/programs/nursing-aas/apply",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Applicants need a passing grade in chemistry.",
+        "until": null,
+        "quote": "Completion of and passing grade in high school or college chemistry",
+        "url": "https://www.sunyjcc.edu/programs/nursing-aas/apply",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "New York adult students may be able to study free through SUNY Reconnect.",
+        "until": null,
+        "quote": "NYS adult students may be eligible to study for free as part of SUNY Reconnect",
+        "url": "https://www.sunyjcc.edu/programs/nursing-aas",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Prepares you to take the NCLEX-RN exam.",
+        "until": null,
+        "quote": "you'll be prepared to take the National Council of State Boards for Licensure Examination (NCLEX-RN).",
+        "url": "https://www.sunyjcc.edu/programs/nursing-aas",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "daemen-nursing-121",
+    "provider": "Daemen University",
+    "name": "Nursing B.S. (1+2+1)",
+    "trades": ["registered-nurses"],
+    "towns": [],
+    "url": "https://www.daemen.edu/academics/scott-bieler-college-health-professions/nursing/nursing-bs-121-program",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Four years: one at Daemen, an associate degree at a partner community college, then a final year at Daemen.",
+        "until": null,
+        "quote": "earn both your associate’s and bachelor’s degrees in four years",
+        "url": "https://www.daemen.edu/academics/scott-bieler-college-health-professions/nursing/nursing-bs-121-program",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "Community college tuition in years two and three, then half-price Daemen tuition in the last year.",
+        "until": null,
+        "quote": "Daemen nursing students pay community college tuition in their second and third year and are given a 50 percent tuition discount",
+        "url": "https://www.daemen.edu/academics/scott-bieler-college-health-professions/nursing/nursing-bs-121-program",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Needs an advanced Regents diploma or equivalent and at least an 88% high school average.",
+        "until": null,
+        "quote": "An advanced Regent’s Diploma (or equivalent) Minimum 88% overall high school average",
+        "url": "https://www.daemen.edu/academics/scott-bieler-college-health-professions/nursing/nursing-bs-121-program",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "You can work as a registered nurse after year three, then finish a B.S.",
+        "until": null,
+        "quote": "Students have the advantage of working as a registered nurse after their third year.",
+        "url": "https://www.daemen.edu/academics/scott-bieler-college-health-professions/nursing/nursing-bs-121-program",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "e2ccb-practical-nursing",
+    "provider": "Erie 2-Chautauqua-Cattaraugus BOCES",
+    "name": "Practical Nursing",
+    "trades": ["licensed-practical-and-licensed-vocational-nurses"],
+    "towns": ["Jamestown", "East Aurora"],
+    "url": "https://www.e2ccb.org/programs/adult-education/health-career-program/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "12 months (1,145 clock hours).",
+        "until": null,
+        "quote": "offers a 12-month program (1,145 Clock Hours)",
+        "url": "https://www.e2ccb.org/programs/adult-education/health-career-program/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Needs a high school diploma, equivalency or college transcript, and the TEAS entrance test.",
+        "until": null,
+        "quote": "A high school diploma or high school equivalency (HSE), or official college transcript",
+        "url": "https://www.e2ccb.org/programs/adult-education/health-career-program/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Prepares you to take the NCLEX licensing exam.",
+        "until": null,
+        "quote": "Successful completion of the program will prepare the student to take the National Council Licensure Examination (NCLEX).",
+        "url": "https://www.e2ccb.org/programs/adult-education/health-career-program/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "jcc-practical-nursing",
+    "provider": "Jamestown Community College",
+    "name": "Practical Nursing (LPN) certificate",
+    "trades": ["licensed-practical-and-licensed-vocational-nurses"],
+    "towns": [],
+    "url": "https://www.sunyjcc.edu/programs/career-communities/healthcare-wellness/nursing-pathways",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "One year.",
+        "until": null,
+        "quote": "Practical Nursing (LPN) certificate | 1 year",
+        "url": "https://www.sunyjcc.edu/programs/career-communities/healthcare-wellness/nursing-pathways",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Prepares you to take the NCLEX-PN exam to become an LPN.",
+        "until": null,
+        "quote": "prepares you for the National Council Licensure Examination for Practical Nurses (NCLEX-PN) to become a licensed practical nurse (LPN).",
+        "url": "https://www.sunyjcc.edu/programs/career-communities/healthcare-wellness/nursing-pathways",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "schofield-nurse-aide",
+    "provider": "Schofield Care",
+    "name": "Nurse Aide Training Program",
+    "trades": ["nursing-assistants"],
+    "towns": [],
+    "url": "https://schofieldcare.org/training/cna",
+    "windows": [],
+    "facts": [
+      {
+        "field": "pays",
+        "text": "The training is paid.",
+        "until": null,
+        "quote": "Start a meaningful career in healthcare with paid, state-approved training.",
+        "url": "https://schofieldcare.org/training/cna",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Classes start January 4 and February 22, 2027.",
+        "until": "2027-02-22",
+        "quote": "January 4th, 2027 End Date February 2nd, 2027 Schedule Mon-Fri, 9:00AM - 5:00PM Location UB-EOC & Schofield Residence February 2027 Start Date February 22nd, 2027",
+        "url": "https://schofieldcare.org/training/cna",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "No healthcare experience needed.",
+        "until": null,
+        "quote": "No prior healthcare experience required.",
+        "url": "https://schofieldcare.org/training/cna",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "bps-adult-ed-nurse-aide",
+    "provider": "Buffalo Public Schools Adult Education",
+    "name": "Nurse Aide",
+    "trades": ["nursing-assistants"],
+    "towns": ["Buffalo"],
+    "url": "https://www.upskill.org/nurse-aide",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Eight weeks, 165 hours.",
+        "until": null,
+        "quote": "Our eight (8) week program provide students with the required education and clinical training",
+        "url": "https://www.upskill.org/nurse-aide",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "$1175; you may qualify for a tuition waiver. State physical, licensing and testing fees are extra.",
+        "until": null,
+        "quote": "Nurse Aide - $1175 ( 165 hour program)",
+        "url": "https://www.upskill.org/nurse-aide",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Students enroll on an ongoing basis; you must attend an open house.",
+        "until": null,
+        "quote": "New Students Enrolled on On-going Basis: (Subject to Change)",
+        "url": "https://www.upskill.org/nurse-aide",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Age 17 or older, with a high school or equivalency diploma (some 21+ may be working toward one).",
+        "until": null,
+        "quote": "Applicants must be 17 years of age or older.",
+        "url": "https://www.upskill.org/nurse-aide",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "You take the New York State nurse aide competency exam.",
+        "until": null,
+        "quote": "students will take the New York State Nursing Home Aide Competency Examination.",
+        "url": "https://www.upskill.org/nurse-aide",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-erie-phlebotomy-ecg",
+    "provider": "SUNY Erie",
+    "name": "Phlebotomy and ECG Technician microcredential",
+    "trades": ["phlebotomists"],
+    "towns": [],
+    "url": "https://www.ecc.edu/academics/programs/phlebotomy-ecg-technician.html",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Three courses.",
+        "until": null,
+        "quote": "students must successfully complete all three (3) courses associated with this microcredential",
+        "url": "https://www.ecc.edu/academics/programs/phlebotomy-ecg-technician.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Needs a high school diploma or equivalency, plus required college courses.",
+        "until": null,
+        "quote": "high school degree or HSE (High School Equivalency) completion of all developmental English and math courses",
+        "url": "https://www.ecc.edu/academics/programs/phlebotomy-ecg-technician.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Passing both certification exams gives you phlebotomy and EKG credentials.",
+        "until": null,
+        "quote": "upon passing both certification examinations, students will hold NR-CPT and NRC-EKG credentials",
+        "url": "https://www.ecc.edu/academics/programs/phlebotomy-ecg-technician.html",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-niagara-phlebotomy",
+    "provider": "SUNY Niagara",
+    "name": "Phlebotomist certificate",
+    "trades": ["phlebotomists"],
+    "towns": [],
+    "url": "https://sunyniagara.edu/courses/phlebotomist-certificate/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "A 30-credit certificate.",
+        "until": null,
+        "quote": "SUNY Niagara’s 30-credit Phlebotomist Certificate",
+        "url": "https://sunyniagara.edu/courses/phlebotomist-certificate/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "You can sit for a phlebotomy certification exam, offered at the college.",
+        "until": null,
+        "quote": "students will be eligible to sit for the phlebotomy certification exam, that we offer here at SUNY Niagara.",
+        "url": "https://sunyniagara.edu/courses/phlebotomist-certificate/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "genesee-cc-phlebotomy",
+    "provider": "Genesee Community College",
+    "name": "Phlebotomy Micro-Credential",
+    "trades": ["phlebotomists"],
+    "towns": [],
+    "url": "https://www.genesee.edu/academics/programs/phlebotomy-micro-credential/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "One course (PHB 101).",
+        "until": null,
+        "quote": "The Phlebotomy Micro-credential requires only one course, PHB 101",
+        "url": "https://www.genesee.edu/academics/programs/phlebotomy-micro-credential/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Taken in spring or fall.",
+        "until": null,
+        "quote": "can be taken in either the spring or fall semester",
+        "url": "https://www.genesee.edu/academics/programs/phlebotomy-micro-credential/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Prepares you for the national exam to be a Certified Phlebotomist.",
+        "until": null,
+        "quote": "students will be prepared to take the national exam to become a Certified Phlebotomist",
+        "url": "https://www.genesee.edu/academics/programs/phlebotomy-micro-credential/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "e2ccb-phlebotomy",
+    "provider": "Erie 2-Chautauqua-Cattaraugus BOCES",
+    "name": "Phlebotomy",
+    "trades": ["phlebotomists"],
+    "towns": [],
+    "url": "https://www.e2ccb.org/programs/adult-education/health-career-program/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "Tuition is $1,200.",
+        "until": null,
+        "quote": "paying the full tuition payment of $1,200",
+        "url": "https://www.e2ccb.org/programs/adult-education/health-career-program/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Applicants submit a physical exam form and immunization records.",
+        "until": null,
+        "quote": "Complete the BOCES Physical Exam Form indicating that the applicant is “fit to work” and immunization records",
+        "url": "https://www.e2ccb.org/programs/adult-education/health-career-program/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "caboces-phlebotomy",
+    "provider": "Cattaraugus-Allegany BOCES",
+    "name": "Phlebotomy",
+    "trades": ["phlebotomists"],
+    "towns": ["Olean"],
+    "url": "https://caboces.org/education/adult-education/adult-education-health-careers/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "A ten-week class, then a 32-hour clinical.",
+        "until": null,
+        "quote": "This is a ten-week class held at the CTE Center at Olean.",
+        "url": "https://caboces.org/education/adult-education/adult-education-health-careers/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "You can take an optional certification exam, which costs an extra $119.",
+        "until": null,
+        "quote": "the PTC exam costs an additional $119",
+        "url": "https://caboces.org/education/adult-education/adult-education-health-careers/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-erie-medical-assisting",
+    "provider": "SUNY Erie",
+    "name": "Medical Assisting (AAS)",
+    "trades": ["medical-assistants"],
+    "towns": [],
+    "url": "https://www.ecc.edu/academics/programs/medical-assisting.html",
+    "windows": [],
+    "facts": [
+      {
+        "field": "who",
+        "text": "Needs a high school diploma or equivalency.",
+        "until": null,
+        "quote": "High school degree or HSE (High School Equivalency)",
+        "url": "https://www.ecc.edu/academics/programs/medical-assisting.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree; you can then apply to take the Certified Medical Assistant exam.",
+        "until": null,
+        "quote": "graduates earn an Associate of Applied Science (AAS) degree and apply to take the American Association of Medical Assistants (AAMA) national certification examination",
+        "url": "https://www.ecc.edu/academics/programs/medical-assisting.html",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-niagara-medical-assistant",
+    "provider": "SUNY Niagara",
+    "name": "Medical Assistant (AAS)",
+    "trades": ["medical-assistants"],
+    "towns": [],
+    "url": "https://sunyniagara.edu/courses/medical-assistant-a-a-s/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "A 64-credit associate degree.",
+        "until": null,
+        "quote": "finish the 64-credit A.A.S.",
+        "url": "https://sunyniagara.edu/courses/medical-assistant-a-a-s/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Graduates can apply for national medical assistant certification exams.",
+        "until": null,
+        "quote": "Successful graduates of the program are eligible to apply for the national certification exam",
+        "url": "https://sunyniagara.edu/courses/medical-assistant-a-a-s/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "caboces-medical-assisting",
+    "provider": "Cattaraugus-Allegany BOCES",
+    "name": "Medical Assisting",
+    "trades": ["medical-assistants"],
+    "towns": [],
+    "url": "https://caboces.org/education/adult-education/adult-education-health-careers/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "A fifteen-week class.",
+        "until": null,
+        "quote": "A fifteen-week class that prepares students for work as a Medical Assistant.",
+        "url": "https://caboces.org/education/adult-education/adult-education-health-careers/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-erie-dental-assisting",
+    "provider": "SUNY Erie",
+    "name": "Dental Assisting certificate",
+    "trades": ["dental-assistants"],
+    "towns": ["Williamsville"],
+    "url": "https://www.ecc.edu/academics/programs/dental-assisting.html",
+    "windows": [],
+    "facts": [
+      {
+        "field": "starts",
+        "text": "Entry is in the fall semester only.",
+        "until": null,
+        "quote": "Entrance into the Dental Assisting Program occurs only in the Fall semester",
+        "url": "https://www.ecc.edu/academics/programs/dental-assisting.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "High school graduates need a 90% average; college students a 2.50 GPA.",
+        "until": null,
+        "quote": "high school graduates with a minimum cumulative average of 90 percent; college students/transfer students with a cumulative GPA of 2.50 or above",
+        "url": "https://www.ecc.edu/academics/programs/dental-assisting.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "A certificate; New York licensure also requires exams and CPR certification.",
+        "until": null,
+        "quote": "Graduates who wish to apply for New York State licensure must successfully complete the Dental Assisting National Board (DANB) Radiation Health and Safety Exam",
+        "url": "https://www.ecc.edu/academics/programs/dental-assisting.html",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "caboces-dental-assisting",
+    "provider": "Cattaraugus-Allegany BOCES",
+    "name": "Dental Assisting",
+    "trades": ["dental-assistants"],
+    "towns": [],
+    "url": "https://caboces.org/education/adult-education/adult-education-health-careers/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "One year, part time, including a 200-hour internship.",
+        "until": null,
+        "quote": "A one-year, part-time class consisting of 620 hours of theory, 100 hours of hands-on training, and a 200-hour internship.",
+        "url": "https://caboces.org/education/adult-education/adult-education-health-careers/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "$5,250 for tuition and textbooks; certification exams cost extra.",
+        "until": null,
+        "quote": "Tuition: $5,100, Textbooks: $150, Total = $5,250",
+        "url": "https://caboces.org/education/adult-education/adult-education-health-careers/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-erie-dental-hygiene",
+    "provider": "SUNY Erie",
+    "name": "Dental Hygiene (AAS)",
+    "trades": ["dental-hygienists"],
+    "towns": ["Williamsville"],
+    "url": "https://www.ecc.edu/academics/programs/dental-hygiene.html",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "A two-year program.",
+        "until": null,
+        "quote": "the two-year Dental Hygiene program",
+        "url": "https://www.ecc.edu/academics/programs/dental-hygiene.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Starts in fall only; apply by February 15.",
+        "until": null,
+        "quote": "The Dental Hygiene course sequence begins in the fall semester only.",
+        "url": "https://www.ecc.edu/academics/programs/dental-hygiene.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Competitive, with 60 places; needs college chemistry with a lab, grade C or better.",
+        "until": null,
+        "quote": "All applicants must have a minimum grade of \"C\" in a 4 credit college-level Chemistry course with a lab.",
+        "url": "https://www.ecc.edu/academics/programs/dental-hygiene.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree; graduates can take the New York licensing exams.",
+        "until": null,
+        "quote": "Graduates are eligible to take the exams for Dental Hygiene licensure in New York.",
+        "url": "https://www.ecc.edu/academics/programs/dental-hygiene.html",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "trocaire-surgical-technology",
+    "provider": "Trocaire College",
+    "name": "Surgical Technology (associate degree)",
+    "trades": ["surgical-technologists"],
+    "towns": ["Buffalo"],
+    "url": "https://trocaire.edu/academics/academic-program/surgical-technology/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "who",
+        "text": "High school diploma with an 85% average or better, or a GED score of 165.",
+        "until": null,
+        "quote": "High School Diploma (minimum 85% average) or GED Diploma score of 165 or its equivalent.",
+        "url": "https://trocaire.edu/academics/academic-program/surgical-technology/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "length",
+        "text": "At least 60 credit hours.",
+        "until": null,
+        "quote": "A total of at least 60 semester hours with a GPA of 2.0",
+        "url": "https://trocaire.edu/academics/academic-program/surgical-technology/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-niagara-surgical-technology",
+    "provider": "SUNY Niagara",
+    "name": "Surgical Technology, A.A.S.",
+    "trades": ["surgical-technologists"],
+    "towns": ["Sanborn"],
+    "url": "https://sunyniagara.edu/courses/surgical-technology-a-a-s/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "One semester of required courses, then three semesters of core courses, all full time.",
+        "until": null,
+        "quote": "one full-time pre-requisite semester and three full-time Surgical Technology core course semesters",
+        "url": "https://sunyniagara.edu/courses/surgical-technology-a-a-s/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree in Surgical Technology.",
+        "until": null,
+        "quote": "graduates earn an AAS degree in Surgical Technology.",
+        "url": "https://sunyniagara.edu/courses/surgical-technology-a-a-s/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "trocaire-radiologic-technology",
+    "provider": "Trocaire College",
+    "name": "Radiologic Technology (associate degree)",
+    "trades": ["radiologic-technologists-and-technicians"],
+    "towns": ["Buffalo"],
+    "url": "https://trocaire.edu/academics/academic-program/radiologic-technology/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "who",
+        "text": "High school diploma with an 85% average or better, or a GED score of at least 165.",
+        "until": null,
+        "quote": "High School Diploma (minimum 85% average) or GED Diploma with a minimum score of 165.",
+        "url": "https://trocaire.edu/academics/academic-program/radiologic-technology/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "length",
+        "text": "At least 74 credit hours, including five weeks of summer clinical work.",
+        "until": null,
+        "quote": "A total of at least 74 semester hours with a GPA of 2.0. This includes a five-week summer clinical component",
+        "url": "https://trocaire.edu/academics/academic-program/radiologic-technology/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Graduates can take the ARRT certification exam.",
+        "until": null,
+        "quote": "Our graduates are well equipped to sit for the American Registry of Radiologic Technologists (ARRT) certification exam",
+        "url": "https://trocaire.edu/academics/academic-program/radiologic-technology/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-niagara-radiologic-technology",
+    "provider": "SUNY Niagara",
+    "name": "Radiologic Technology, A.A.S.",
+    "trades": ["radiologic-technologists-and-technicians"],
+    "towns": ["Sanborn"],
+    "url": "https://sunyniagara.edu/courses/radiologic-technology-a-a-s/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two years, including two summer sessions.",
+        "until": null,
+        "quote": "takes two years, including two summer sessions, to complete.",
+        "url": "https://sunyniagara.edu/courses/radiologic-technology-a-a-s/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Applications are open until January 4, 2027 at 5pm.",
+        "until": "2027-01-04",
+        "quote": "The application window will remain open until January 4th, 2027 at 5pm.",
+        "url": "https://sunyniagara.edu/courses/radiologic-technology-a-a-s/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Graduates can apply for the ARRT exam for radiologic technologists.",
+        "until": null,
+        "quote": "graduates are eligible to apply for the American Registry Examination for Radiologic Technologists (ARRT)",
+        "url": "https://sunyniagara.edu/courses/radiologic-technology-a-a-s/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-erie-respiratory-care",
+    "provider": "SUNY Erie",
+    "name": "Respiratory Care, A.A.S.",
+    "trades": ["respiratory-therapists"],
+    "towns": ["Williamsville"],
+    "url": "https://ecc.edu/academics/programs/respiratory-care.html",
+    "windows": [],
+    "facts": [
+      {
+        "field": "starts",
+        "text": "Students are chosen in spring to start the next fall.",
+        "until": null,
+        "quote": "Applicants are selected in the spring semester for the following fall start.",
+        "url": "https://ecc.edu/academics/programs/respiratory-care.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree in Respiratory Care.",
+        "until": null,
+        "quote": "associate in applied science degree (AAS) with a major in Respiratory Care.",
+        "url": "https://ecc.edu/academics/programs/respiratory-care.html",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "genesee-respiratory-care",
+    "provider": "Genesee Community College",
+    "name": "Respiratory Care, A.A.S.",
+    "trades": ["respiratory-therapists"],
+    "towns": ["Batavia"],
+    "url": "https://www.genesee.edu/academics/programs/respiratory-care/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "who",
+        "text": "To be considered for fall, finish the application steps by March 1.",
+        "until": null,
+        "quote": "To be considered for fall acceptance, the following processes must be completed by March 1st",
+        "url": "https://www.genesee.edu/academics/programs/respiratory-care/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "length",
+        "text": "Includes nearly 800 hours of clinical experience.",
+        "until": null,
+        "quote": "You’ll complete nearly 800 hours of clinical experience",
+        "url": "https://www.genesee.edu/academics/programs/respiratory-care/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Graduates can take the national exams for the Registered Respiratory Therapist credential.",
+        "until": null,
+        "quote": "GCC graduates are prepared to take the National Board for Respiratory Care ( NBRC ) exams to earn the Registered Respiratory Therapist (RRT) credentials.",
+        "url": "https://www.genesee.edu/academics/programs/respiratory-care/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "trocaire-pharmacy-technician",
+    "provider": "Trocaire College",
+    "name": "Pharmacy Technician Program",
+    "trades": ["pharmacy-technicians"],
+    "towns": ["Buffalo"],
+    "url": "https://trocaire.edu/academics/workforce-development/pharmacy-technician-program/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "$2,000.",
+        "until": null,
+        "quote": "The cost of the program is $2,000",
+        "url": "https://trocaire.edu/academics/workforce-development/pharmacy-technician-program/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "A class is listed for May 2027.",
+        "until": "2027-05-25",
+        "quote": "May 2027 Cohort",
+        "url": "https://trocaire.edu/academics/workforce-development/pharmacy-technician-program/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Asks for a high school diploma, GED or transcripts.",
+        "until": null,
+        "quote": "High School Transcripts/GED or Diploma",
+        "url": "https://trocaire.edu/academics/workforce-development/pharmacy-technician-program/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-niagara-pharmacy-technician",
+    "provider": "SUNY Niagara",
+    "name": "Pharmacy Technician (short course)",
+    "trades": ["pharmacy-technicians"],
+    "towns": ["Sanborn"],
+    "url": "https://sunyniagara.edu/workforce-programs/pharmacy-technician/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "$975, plus textbooks and exam fees.",
+        "until": null,
+        "quote": "Program Cost: $975 (plus textbooks and exam fees).",
+        "url": "https://sunyniagara.edu/workforce-programs/pharmacy-technician/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "February 1 to April 5, 2027, Monday and Wednesday evenings.",
+        "until": "2027-02-01",
+        "quote": "Schedule: February 1st, 2027 – April 5th, 2027. Mondays and Wednesdays, 5:30pm – 9:30pm.",
+        "url": "https://sunyniagara.edu/workforce-programs/pharmacy-technician/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "At least 18, with a high school diploma or equivalent.",
+        "until": null,
+        "quote": "Applicants must be at least 18 years of age and hold a high school diploma or equivalent.",
+        "url": "https://sunyniagara.edu/workforce-programs/pharmacy-technician/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "bcat-pharmacy-technician",
+    "provider": "Buffalo Center for Arts and Technology",
+    "name": "Pharmacy Technician – Entry Level",
+    "trades": ["pharmacy-technicians"],
+    "towns": ["Buffalo"],
+    "url": "https://buffaloartstechcenter.org/adult-workforce-development/pharmacy-technician-program/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "Free to attend.",
+        "until": null,
+        "quote": "There is no cost to attend this program.",
+        "url": "https://buffaloartstechcenter.org/adult-workforce-development/pharmacy-technician-program/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "length",
+        "text": "17 weeks of classes, Monday to Thursday.",
+        "until": null,
+        "quote": "This program is 17 weeks of classroom instruction.",
+        "url": "https://buffaloartstechcenter.org/adult-workforce-development/pharmacy-technician-program/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Adults 21 and older.",
+        "until": null,
+        "quote": "offers adults ages 21 and older",
+        "url": "https://buffaloartstechcenter.org/adult-workforce-development/pharmacy-technician-program/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Offered twice a year.",
+        "until": null,
+        "quote": "We offer the BCAT’s Pharmacy Technician -Entry Level Program twice a year.",
+        "url": "https://buffaloartstechcenter.org/adult-workforce-development/pharmacy-technician-program/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "trocaire-sterile-processing",
+    "provider": "Trocaire College",
+    "name": "Sterile Processing and Distribution Program",
+    "trades": ["medical-equipment-preparers"],
+    "towns": ["Buffalo"],
+    "url": "https://trocaire.edu/academics/workforce-development/sterile-processing-distribution-program/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "$2,000.",
+        "until": null,
+        "quote": "Cost: $2,000",
+        "url": "https://trocaire.edu/academics/workforce-development/sterile-processing-distribution-program/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "A class is listed for May 2027.",
+        "until": "2027-05-24",
+        "quote": "May 2027 Cohort",
+        "url": "https://trocaire.edu/academics/workforce-development/sterile-processing-distribution-program/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Asks for a high school diploma, GED or transcripts.",
+        "until": null,
+        "quote": "High School Transcripts/GED or Diploma",
+        "url": "https://trocaire.edu/academics/workforce-development/sterile-processing-distribution-program/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-niagara-sterile-processing",
+    "provider": "SUNY Niagara",
+    "name": "Sterile Processing Technician (short course)",
+    "trades": ["medical-equipment-preparers"],
+    "towns": ["Sanborn"],
+    "url": "https://sunyniagara.edu/workforce-programs/sterile-processing-technician/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "$1,350, plus textbooks and exam fees.",
+        "until": null,
+        "quote": "Program Cost: $1,350 (plus textbooks and exam fees).",
+        "url": "https://sunyniagara.edu/workforce-programs/sterile-processing-technician/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "February 22 to May 15, 2027.",
+        "until": "2027-02-22",
+        "quote": "Date: February 22nd – May 15th, 2027",
+        "url": "https://sunyniagara.edu/workforce-programs/sterile-processing-technician/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "At least 18, with a high school diploma or equivalent.",
+        "until": null,
+        "quote": "Applicants must be at least 18 years of age and hold a high school diploma or equivalent.",
+        "url": "https://sunyniagara.edu/workforce-programs/sterile-processing-technician/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "amr-wny-emt-academy",
+    "provider": "AMR Western New York",
+    "name": "EMT Earn While You Learn academy",
+    "trades": ["emergency-medical-technicians"],
+    "towns": [],
+    "url": "https://www.amr.net/locations/new-york/western-new-york/emt-earn-while-you-learn-academy",
+    "windows": [],
+    "facts": [
+      {
+        "field": "pays",
+        "text": "You are hired and attend the full-time class as an employee.",
+        "until": null,
+        "quote": "you are employed to attend our full-time class to obtain your NYS EMT certification.",
+        "url": "https://www.amr.net/locations/new-york/western-new-york/emt-earn-while-you-learn-academy",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Pass the class and you are offered an EMT job with AMR.",
+        "until": null,
+        "quote": "On successful completion of the class, you will be offered a position as an EMT with AMR!",
+        "url": "https://www.amr.net/locations/new-york/western-new-york/emt-earn-while-you-learn-academy",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "twin-city-ems-bootcamp",
+    "provider": "Twin City Ambulance",
+    "name": "EMS Bootcamp",
+    "trades": ["emergency-medical-technicians"],
+    "towns": ["Buffalo"],
+    "url": "https://tcaems.com/training/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "pays",
+        "text": "Qualified applicants are paid full-time from the first day of class.",
+        "until": null,
+        "quote": "Qualified applicants will begin earning a paycheck on the very first day of class. This is a full-time position with full-time pay.",
+        "url": "https://tcaems.com/training/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "New York State EMT certification and a job.",
+        "until": null,
+        "quote": "become a New York State Certified Emergency Medical Technician with a guaranteed job right away",
+        "url": "https://tcaems.com/training/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "erie-county-emt-course",
+    "provider": "Erie County EMS",
+    "name": "Emergency Medical Technician course",
+    "trades": ["emergency-medical-technicians"],
+    "towns": ["Cheektowaga"],
+    "url": "https://www3.erie.gov/ems/emergency-medical-technician-program",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "$1,050 for the first-time EMT course.",
+        "until": null,
+        "quote": "Tuition for the EMT Original course is $1050.00",
+        "url": "https://www3.erie.gov/ems/emergency-medical-technician-program",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "At least 17 by the end of the month the course ends.",
+        "until": null,
+        "quote": "Students must be 17 years old by the last day of the month of the end of course date.",
+        "url": "https://www3.erie.gov/ems/emergency-medical-technician-program",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "You can get New York State EMT certification.",
+        "until": null,
+        "quote": "allow students who successfully complete the course to obtain a NYS EMT certification.",
+        "url": "https://www3.erie.gov/ems/emergency-medical-technician-program",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "first-student-buffalo-school-bus",
+    "provider": "First Student",
+    "name": "Paid school bus driver training",
+    "trades": ["bus-drivers-school"],
+    "towns": ["Buffalo"],
+    "url": "https://jobs.firststudentinc.com/jobs/view/School-Bus-Driver-on-803-Walden-Ave/Buffalo-New-York-US/cd9ea9307350cc6193dea2db1705918877d5a316a2e213bc3b435939",
+    "windows": [],
+    "facts": [
+      {
+        "field": "pays",
+        "text": "Training is paid at $16 an hour.",
+        "until": null,
+        "quote": "Training Hourly Rate: $16.00 per hour.",
+        "url": "https://jobs.firststudentinc.com/jobs/view/School-Bus-Driver-on-803-Walden-Ave/Buffalo-New-York-US/cd9ea9307350cc6193dea2db1705918877d5a316a2e213bc3b435939",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "At least 21.",
+        "until": null,
+        "quote": "Are at least 21 years old.",
+        "url": "https://jobs.firststudentinc.com/jobs/view/School-Bus-Driver-on-803-Walden-Ave/Buffalo-New-York-US/cd9ea9307350cc6193dea2db1705918877d5a316a2e213bc3b435939",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Training for the learner's permit and commercial driver's license is provided.",
+        "until": null,
+        "quote": "License (CDL) training provided!",
+        "url": "https://jobs.firststudentinc.com/jobs/view/School-Bus-Driver-on-803-Walden-Ave/Buffalo-New-York-US/cd9ea9307350cc6193dea2db1705918877d5a316a2e213bc3b435939",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-niagara-class-a-cdl",
+    "provider": "SUNY Niagara",
+    "name": "Class A CDL training with 160 Driving Academy",
+    "trades": ["heavy-and-tractor-trailer-truck-drivers"],
+    "towns": ["Sanborn"],
+    "url": "https://sunyniagara.edu/cdl-training-program-at-suny-niagara/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "leads-to",
+        "text": "Prepares you for a Class A commercial driver's license.",
+        "until": null,
+        "quote": "The program prepares students for a Class A Commercial Driver’s License",
+        "url": "https://sunyniagara.edu/cdl-training-program-at-suny-niagara/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "e2ccb-boces-class-a-cdl",
+    "provider": "Erie 2-Chautauqua-Cattaraugus BOCES",
+    "name": "Adult Education CDL program",
+    "trades": ["heavy-and-tractor-trailer-truck-drivers"],
+    "towns": ["Angola"],
+    "url": "https://www.e2ccb.org/programs/adult-education/cdl/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "leads-to",
+        "text": "Training for a Class A commercial driver's license.",
+        "until": null,
+        "quote": "provides the training and support you need to earn your Class A CDL and get behind the wheel.",
+        "url": "https://www.e2ccb.org/programs/adult-education/cdl/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "all-class-cdl-class-a",
+    "provider": "All Class & CDL Driving Training School",
+    "name": "CDL Class A training",
+    "trades": ["heavy-and-tractor-trailer-truck-drivers"],
+    "towns": ["North Tonawanda"],
+    "url": "https://www.buffalocdlschool.com/class-a-cdl-training-buffalo-ny",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "$6,000 for 40 hours of training and three road tests, if paying by cash or check.",
+        "until": null,
+        "quote": "40 Hours of Training & Three (3) Road Tests - Cost $6,000*",
+        "url": "https://www.buffalocdlschool.com/class-a-cdl-training-buffalo-ny",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "You can enroll at any time.",
+        "until": null,
+        "quote": "Rolling Enrollment – Start your CDL training right away.",
+        "url": "https://www.buffalocdlschool.com/class-a-cdl-training-buffalo-ny",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "length",
+        "text": "Most students finish in 6 to 8 weeks.",
+        "until": null,
+        "quote": "6-8 weeks on average",
+        "url": "https://www.buffalocdlschool.com/faq-cdl-buffalo",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "northland-welding-technology",
+    "provider": "SUNY Alfred State at Northland Workforce Training Center",
+    "name": "Welding Technology (AOS)",
+    "trades": ["welders-cutters-solderers-and-brazers"],
+    "towns": ["Buffalo"],
+    "url": "https://northlandwtc.org/programs/technical-programs/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "leads-to",
+        "text": "A welding degree covering plate and pipe, in all positions.",
+        "until": null,
+        "quote": "The high-tech Welding Technology program focuses on welding processes performed in all positions on both plate and pipe.",
+        "url": "https://northlandwtc.org/programs/technical-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "Depends on financial need; the center expects many students to pay little or nothing.",
+        "until": null,
+        "quote": "The cost for the technical skills training program provided by the SUNY partners is based on financial need and students are expected to complete a financial aid form to identify financial need. It is expected that for many students there will be little to no cost",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "You first attend an in-person information session and tour.",
+        "until": null,
+        "quote": "All prospective students are required to attend an in-person pre-enrollment information session and tour before scheduling an admission or financial aid appointment.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "pays",
+        "text": "The internship after the program is paid.",
+        "until": null,
+        "quote": "All Northland internships are paid.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-niagara-welding-technology",
+    "provider": "SUNY Niagara",
+    "name": "Welding Technology (A.A.S.)",
+    "trades": ["welders-cutters-solderers-and-brazers"],
+    "towns": [],
+    "url": "https://sunyniagara.edu/courses/welding-technology-a-a-s/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "leads-to",
+        "text": "An associate degree that prepares you for welding certification tests.",
+        "until": null,
+        "quote": "You’ll prepare for welding certifications at an American Welding Society Accredited Test Facility.",
+        "url": "https://sunyniagara.edu/courses/welding-technology-a-a-s/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "Certification isn't automatic; the AWS certification card costs extra.",
+        "until": null,
+        "quote": "there’s an extra fee for your AWS certification card.",
+        "url": "https://sunyniagara.edu/courses/welding-technology-a-a-s/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "jcc-welding-certificate",
+    "provider": "Jamestown Community College",
+    "name": "Welding Technology (Certificate)",
+    "trades": ["welders-cutters-solderers-and-brazers"],
+    "towns": ["Jamestown", "Olean"],
+    "url": "https://www.sunyjcc.edu/programs/welding-technology-certificate",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Can take one year; you may need to start in the fall.",
+        "until": null,
+        "quote": "A fall start may be necessary to complete the program in one year.",
+        "url": "https://www.sunyjcc.edu/programs/welding-technology-certificate",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "A welding certificate, for jobs such as entry-level welder.",
+        "until": null,
+        "quote": "Graduates can seek employment after graduation in roles such as entry-level welder",
+        "url": "https://www.sunyjcc.edu/programs/welding-technology-certificate",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "caboces-adult-welding",
+    "provider": "Cattaraugus-Allegany BOCES Adult Education",
+    "name": "Welding (adult class)",
+    "trades": ["welders-cutters-solderers-and-brazers"],
+    "towns": ["Olean"],
+    "url": "https://caboces.org/education/adult-education/adult-education-industrial-classes/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "A 50-hour course.",
+        "until": null,
+        "quote": "Students will learn appropriate welding techniques in this 50-hour course.",
+        "url": "https://caboces.org/education/adult-education/adult-education-industrial-classes/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Prepares you for a basic hands-on welding test that employers give.",
+        "until": null,
+        "quote": "with the purpose of preparing students to pass a basic pre-employment hands-on welding test.",
+        "url": "https://caboces.org/education/adult-education/adult-education-industrial-classes/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "northland-machine-tool-technology",
+    "provider": "SUNY Alfred State at Northland Workforce Training Center",
+    "name": "Machine Tool Technology (AOS)",
+    "trades": ["machinists", "computer-numerically-controlled-tool-operators"],
+    "towns": ["Buffalo"],
+    "url": "https://northlandwtc.org/programs/technical-programs/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "leads-to",
+        "text": "A degree covering setup and running of CNC lathes and milling machines.",
+        "until": null,
+        "quote": "The AOS degree program includes operation of CNC lathes (turning centers), and CNC milling machines",
+        "url": "https://northlandwtc.org/programs/technical-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "Depends on financial need; the center expects many students to pay little or nothing.",
+        "until": null,
+        "quote": "The cost for the technical skills training program provided by the SUNY partners is based on financial need and students are expected to complete a financial aid form to identify financial need. It is expected that for many students there will be little to no cost",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "You first attend an in-person information session and tour.",
+        "until": null,
+        "quote": "All prospective students are required to attend an in-person pre-enrollment information session and tour before scheduling an admission or financial aid appointment.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "pays",
+        "text": "The internship after the program is paid.",
+        "until": null,
+        "quote": "All Northland internships are paid.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "northland-cnc-precision-machining",
+    "provider": "SUNY Erie at Northland Workforce Training Center",
+    "name": "CNC Precision Machining (certificate)",
+    "trades": ["machinists", "computer-numerically-controlled-tool-operators"],
+    "towns": ["Buffalo"],
+    "url": "https://northlandwtc.org/programs/technical-programs/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two semesters to be qualified for entry-level machining.",
+        "until": null,
+        "quote": "enable a student to be qualified to do entry-level machining work after completing just two semesters.",
+        "url": "https://northlandwtc.org/programs/technical-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "Depends on financial need; the center expects many students to pay little or nothing.",
+        "until": null,
+        "quote": "The cost for the technical skills training program provided by the SUNY partners is based on financial need and students are expected to complete a financial aid form to identify financial need. It is expected that for many students there will be little to no cost",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "You first attend an in-person information session and tour.",
+        "until": null,
+        "quote": "All prospective students are required to attend an in-person pre-enrollment information session and tour before scheduling an admission or financial aid appointment.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "pays",
+        "text": "The internship after the program is paid.",
+        "until": null,
+        "quote": "All Northland internships are paid.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "northland-electrical-construction",
+    "provider": "SUNY Alfred State at Northland Workforce Training Center",
+    "name": "Electrical Construction and Maintenance Electrician (AOS)",
+    "trades": ["electricians"],
+    "towns": ["Buffalo"],
+    "url": "https://www.alfredstate.edu/academics/majors-and-programs/electrical-construction-and-maintenance-electrician",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "2 years.",
+        "until": null,
+        "quote": "Length of Program: 2 years",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/electrical-construction-and-maintenance-electrician",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree; about a third of lab time is on real work sites.",
+        "until": null,
+        "quote": "Approximately one-third of lab time is spent on actual work sites",
+        "url": "https://northlandwtc.org/programs/technical-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "Depends on financial need; the center expects many students to pay little or nothing.",
+        "until": null,
+        "quote": "The cost for the technical skills training program provided by the SUNY partners is based on financial need and students are expected to complete a financial aid form to identify financial need. It is expected that for many students there will be little to no cost",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "You first attend an in-person information session and tour.",
+        "until": null,
+        "quote": "All prospective students are required to attend an in-person pre-enrollment information session and tour before scheduling an admission or financial aid appointment.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "pays",
+        "text": "The internship after the program is paid.",
+        "until": null,
+        "quote": "All Northland internships are paid.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "abc-empire-state-apprenticeship",
+    "provider": "ABC Empire State Chapter",
+    "name": "Multiple Employer Apprenticeship Program",
+    "trades": [
+      "electricians",
+      "carpenters",
+      "plumbers-pipefitters-and-steamfitters"
+    ],
+    "towns": ["Tonawanda"],
+    "url": "https://www.abcnys.org/education/mep/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "who",
+        "text": "The program is for the chapter's member companies and their apprentices.",
+        "until": null,
+        "quote": "designed to provide our members with the tools and resources they need to stay competitive and compliant.",
+        "url": "https://www.abcnys.org/education/mep/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "pays",
+        "text": "Apprentices earn wages while training on the job.",
+        "until": null,
+        "quote": "Through on-the-job training, individuals earn wages while acquiring practical, real-world experience.",
+        "url": "https://www.abcnys.org/apprenticeship-info/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "State-registered apprenticeship; trades include electrician, carpenter and plumber.",
+        "until": null,
+        "quote": "Our program supports nine different trades, including Operating Engineer, Electrician, Carpenter, Plumber",
+        "url": "https://www.abcnys.org/education/mep/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "northland-hvac-certificate",
+    "provider": "SUNY Erie at Northland Workforce Training Center",
+    "name": "Heating, Ventilation, Air Conditioning and Refrigeration (certificate)",
+    "trades": [
+      "heating-air-conditioning-and-refrigeration-mechanics-and-installers"
+    ],
+    "towns": ["Buffalo"],
+    "url": "https://northlandwtc.org/programs/technical-programs/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two semesters.",
+        "until": null,
+        "quote": "The Heating, Ventilation, Air Conditioning and Refrigeration certificate program at NWTC is offered through SUNY Erie Community College and is for two semesters.",
+        "url": "https://northlandwtc.org/programs/technical-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "Depends on financial need; the center expects many students to pay little or nothing.",
+        "until": null,
+        "quote": "The cost for the technical skills training program provided by the SUNY partners is based on financial need and students are expected to complete a financial aid form to identify financial need. It is expected that for many students there will be little to no cost",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "You first attend an in-person information session and tour.",
+        "until": null,
+        "quote": "All prospective students are required to attend an in-person pre-enrollment information session and tour before scheduling an admission or financial aid appointment.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "pays",
+        "text": "The internship after the program is paid.",
+        "until": null,
+        "quote": "All Northland internships are paid.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "alfred-state-hvac",
+    "provider": "Alfred State College",
+    "name": "Heating, Ventilation, and Air Conditioning (AOS)",
+    "trades": [
+      "heating-air-conditioning-and-refrigeration-mechanics-and-installers",
+      "plumbers-pipefitters-and-steamfitters"
+    ],
+    "towns": ["Wellsville"],
+    "url": "https://www.alfredstate.edu/academics/majors-and-programs/heating-ventilation-and-air-conditioning",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "2 years.",
+        "until": null,
+        "quote": "Length of Program: 2 years",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/heating-ventilation-and-air-conditioning",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree covering heating, cooling and plumbing systems.",
+        "until": null,
+        "quote": "trains you in residential and commercial installation, maintenance, and repair, including heating, cooling, and plumbing systems.",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/heating-ventilation-and-air-conditioning",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "nasctf-carpenter-apprenticeship",
+    "provider": "North Atlantic States Carpenters Training Fund",
+    "name": "Carpenter",
+    "trades": ["carpenters"],
+    "towns": ["Elma"],
+    "url": "https://dol.ny.gov/ap/north-atlantic-states-carpenters-training-fund-8",
+    "windows": [
+      {
+        "opens": "2026-06-08",
+        "closes": "2027-06-07",
+        "places": "50 carpenters, shared with Rochester, Syracuse and other cities",
+        "how": "Go to an information session first, on the first Monday of the month (the second if that is a holiday): 1000 North Blossom Road, Elma, 6 p.m., or 65 East Main Street, Falconer, 4 p.m.",
+        "quotes": [
+          "will conduct a recruitment from June 8, 2026 through June 7, 2027 for 50 Carpenter apprentices",
+          "Interested candidates must attend an in-person information session prior to submitting an electronic application.",
+          "In person information sessions are given the first Monday of each month at 6:00 p.m.",
+          "1000 N Blossom Rd, Elma, NY 14059",
+          "21 Jetview Drive, Rochester, NY 14624",
+          "Syracuse, NY 13212",
+          "Falconer, NY 14733",
+          "If the first Monday falls on a holiday, the information session will occur at the second Monday of that month"
+        ],
+        "url": "https://dol.ny.gov/ap/north-atlantic-states-carpenters-training-fund-8",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Four years; progress depends on showing skills.",
+        "until": null,
+        "quote": "The Apprenticeship program is a four year, competency-based program that includes classroom and on-the-job training.",
+        "url": "https://www.nasctf.org/about/training-center/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "17 or older, living in Erie, Niagara or another upstate county it covers.",
+        "until": null,
+        "quote": "Must live in the geographical jurisdiction which includes the counties of Allegany, Cattaraugus, Chautauqua, Erie, Niagara",
+        "url": "https://dol.ny.gov/ap/north-atlantic-states-carpenters-training-fund-8",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "alfred-state-building-construction",
+    "provider": "Alfred State College",
+    "name": "Building Trades: Building Construction (AOS)",
+    "trades": ["carpenters"],
+    "towns": ["Wellsville"],
+    "url": "https://www.alfredstate.edu/academics/majors-and-programs/building-trades-building-construction",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "2 years.",
+        "until": null,
+        "quote": "Length of Program: 2 years",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/building-trades-building-construction",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree with hands-on carpentry and masonry.",
+        "until": null,
+        "quote": "hands-on training in the essential skills of carpentry and masonry for residential and light-frame commercial buildings.",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/building-trades-building-construction",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "jcc-construction-technology",
+    "provider": "Jamestown Community College",
+    "name": "Construction Technology (Workforce)",
+    "trades": ["carpenters", "plumbers-pipefitters-and-steamfitters"],
+    "towns": ["Jamestown"],
+    "url": "https://www.sunyjcc.edu/programs/construction-tech-workforce",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "21 weeks, about 240 hours; you can take single modules.",
+        "until": null,
+        "quote": "is a 21-week program offering approximately 240 hours of instruction.",
+        "url": "https://www.sunyjcc.edu/programs/construction-tech-workforce",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "A full run is January 11 to May 27, 2027.",
+        "until": "2027-01-11",
+        "quote": "January 11 - May 27, 2027 (entire program)",
+        "url": "https://www.sunyjcc.edu/programs/construction-tech-workforce",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Preparation for entry-level construction work or more study.",
+        "until": null,
+        "quote": "You'll be prepared for entry-level employment and continued education in the construction trades.",
+        "url": "https://www.sunyjcc.edu/programs/construction-tech-workforce",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "northland-mechatronics",
+    "provider": "SUNY Erie at Northland Workforce Training Center",
+    "name": "Mechatronics (certificate)",
+    "trades": ["industrial-machinery-mechanics"],
+    "towns": ["Buffalo"],
+    "url": "https://northlandwtc.org/programs/technical-programs/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two semesters, 25 credit hours.",
+        "until": null,
+        "quote": "The program lasts two semesters and includes 25 credit hours of training.",
+        "url": "https://www.ecc.edu/academics/programs/mechatronics.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Training to help install, maintain and repair mechatronic systems.",
+        "until": null,
+        "quote": "work closely with others to install, maintain, modify and repair mechatronic systems, equipment and component parts.",
+        "url": "https://northlandwtc.org/programs/technical-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "Depends on financial need; the center expects many students to pay little or nothing.",
+        "until": null,
+        "quote": "The cost for the technical skills training program provided by the SUNY partners is based on financial need and students are expected to complete a financial aid form to identify financial need. It is expected that for many students there will be little to no cost",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "You first attend an in-person information session and tour.",
+        "until": null,
+        "quote": "All prospective students are required to attend an in-person pre-enrollment information session and tour before scheduling an admission or financial aid appointment.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "pays",
+        "text": "The internship after the program is paid.",
+        "until": null,
+        "quote": "All Northland internships are paid.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "jcc-industrial-maintenance",
+    "provider": "Jamestown Community College",
+    "name": "Industrial Maintenance Technician (Workforce)",
+    "trades": ["industrial-machinery-mechanics"],
+    "towns": ["Jamestown"],
+    "url": "https://www.sunyjcc.edu/programs/imt-workforce",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "$2,400 for students after grant funding; more help may be available.",
+        "until": null,
+        "quote": "Due to generous grant funding, the cost for students is $2,400.",
+        "url": "https://www.sunyjcc.edu/programs/imt-workforce",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "January 19 to April 16, 2027, weekdays 9:30 to 1:30.",
+        "until": "2027-01-19",
+        "quote": "January 19-April 16, 2027 | Monday-Friday, 9:30 a.m.-1:30 p.m.",
+        "url": "https://www.sunyjcc.edu/programs/imt-workforce",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Entry-level work installing, troubleshooting and repairing factory equipment.",
+        "until": null,
+        "quote": "necessary skills for entry-level positions installing, troubleshooting, and repairing manufacturing equipment.",
+        "url": "https://www.sunyjcc.edu/programs/imt-workforce",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "alfred-state-truck-diesel",
+    "provider": "Alfred State College",
+    "name": "Heavy Equipment, Truck & Diesel Technician (AOS)",
+    "trades": ["bus-and-truck-mechanics-and-diesel-engine-specialists"],
+    "towns": ["Wellsville"],
+    "url": "https://www.alfredstate.edu/academics/majors-and-programs/heavy-equipment-truck-diesel-technician",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "2 years.",
+        "until": null,
+        "quote": "Length of Program: 2 years",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/heavy-equipment-truck-diesel-technician",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree with 1,800 hours of hands-on truck and equipment repair.",
+        "until": null,
+        "quote": "you’ll gain 1,800 hours of hands-on experience maintaining and repairing trucks, tractors, bulldozers, and earthmovers.",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/heavy-equipment-truck-diesel-technician",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-erie-automotive-certificate",
+    "provider": "SUNY Erie at Northland Workforce Training Center",
+    "name": "Automotive Technology Program (certificate)",
+    "trades": ["automotive-service-technicians-and-mechanics"],
+    "towns": ["Buffalo"],
+    "url": "https://www.ecc.edu/academics/programs/automotive-technology.html",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "One year (two semesters), day or evening.",
+        "until": null,
+        "quote": "This one-year (two semesters) SUNY Erie Certificate at Northland Workforce Training Center offers day and evening scheduling",
+        "url": "https://www.ecc.edu/academics/programs/automotive-technology.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "A certificate that can transfer into a two-year degree.",
+        "until": null,
+        "quote": "The ATP certificate can seamlessly transfer into a traditional two-year Associate of Occupational Studies (AOS) degree",
+        "url": "https://www.ecc.edu/academics/programs/automotive-technology.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "Depends on financial need; the center expects many students to pay little or nothing.",
+        "until": null,
+        "quote": "The cost for the technical skills training program provided by the SUNY partners is based on financial need and students are expected to complete a financial aid form to identify financial need. It is expected that for many students there will be little to no cost",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "You first attend an in-person information session and tour.",
+        "until": null,
+        "quote": "All prospective students are required to attend an in-person pre-enrollment information session and tour before scheduling an admission or financial aid appointment.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "pays",
+        "text": "The internship after the program is paid.",
+        "until": null,
+        "quote": "All Northland internships are paid.",
+        "url": "https://northlandwtc.org/about/faq/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-erie-automotive-maintenance",
+    "provider": "SUNY Erie",
+    "name": "Automotive Maintenance Program (certificate)",
+    "trades": ["automotive-service-technicians-and-mechanics"],
+    "towns": [],
+    "url": "https://www.ecc.edu/academics/programs/automotive-technology.html",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "15 weeks (one semester), with work in a West Herr shop.",
+        "until": null,
+        "quote": "this 15-week (one semester) certificate program combines lab instruction with hands-on experience in a West Herr maintenance facility.",
+        "url": "https://www.ecc.edu/academics/programs/automotive-technology.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Entry-level maintenance and light repair work.",
+        "until": null,
+        "quote": "performing maintenance and light repairs in an entry-level position.",
+        "url": "https://www.ecc.edu/academics/programs/automotive-technology.html",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-erie-automotive-coop",
+    "provider": "SUNY Erie",
+    "name": "Automotive Service Technician Cooperative (AOS)",
+    "trades": ["automotive-service-technicians-and-mechanics"],
+    "towns": [],
+    "url": "https://www.ecc.edu/academics/programs/automotive-technology.html",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two years, switching between classes and shop work every eight weeks.",
+        "until": null,
+        "quote": "This two-year Associate of Occupational Studies (AOS) degree features alternating eight-week cycles of classroom learning and paid, hands-on experience",
+        "url": "https://www.ecc.edu/academics/programs/automotive-technology.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "pays",
+        "text": "The shop work terms are paid.",
+        "until": null,
+        "quote": "Automotive Co-op: Earn While You Learn.",
+        "url": "https://www.ecc.edu/academics/programs/automotive-technology.html",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "electricians-local-41",
+    "provider": "Electricians Local 41",
+    "name": "Electrician",
+    "trades": ["electricians"],
+    "towns": ["Orchard Park"],
+    "url": "https://dol.ny.gov/ap/electricians-jac-buffalo-lu-41-1",
+    "windows": [
+      {
+        "opens": "2026-10-07",
+        "closes": "2027-09-29",
+        "places": "10 electricians and 4 residential electricians",
+        "how": "Pick up an application in person at 3546 California Road, Orchard Park, Wednesdays from 1 to 5 p.m.",
+        "quotes": [
+          "will conduct a recruitment from October 7, 2026 through September 29, 2027 for four Electrician (Housewire or Residential) apprentices and 10 Electrician apprentices",
+          "in person only, at Electricians LU #41, S. 3546 California Road, Orchard Park, NY, from 1:00 p.m. to 5:00 p.m. every Wednesday"
+        ],
+        "url": "https://dol.ny.gov/ap/electricians-jac-buffalo-lu-41-1",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older, with a year of high school algebra and a diploma or equivalency. Covers all of Erie County and nearby towns.",
+        "until": null,
+        "quote": "Applicants must have successfully completed one full year of high school algebra or a post-high school algebra course.",
+        "url": "https://dol.ny.gov/ap/electricians-jac-buffalo-lu-41-1",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "plumbers-local-22",
+    "provider": "Plumbers & Steamfitters Local 22",
+    "name": "Plumber",
+    "trades": ["plumbers-pipefitters-and-steamfitters"],
+    "towns": ["West Seneca"],
+    "url": "https://dol.ny.gov/news/plumbers-steamfitters-lu-22-jac-western-ny-4",
+    "windows": [
+      {
+        "opens": "2027-01-05",
+        "closes": "2028-01-04",
+        "places": "15 plumbers, across the Finger Lakes and Western New York",
+        "how": "Pick up an application in person at 120 Gardenville Parkway, West Seneca, the first Tuesday of each month, 9 a.m. to 5 p.m.",
+        "quotes": [
+          "will conduct a recruitment from January 5, 2027 through January 4, 2028 for 15 Plumber apprentices",
+          "120 Gardenville Parkway, West Seneca, NY, 14224, from 9:00 a.m. to 5:00 p.m. on the first Tuesday of each month"
+        ],
+        "url": "https://dol.ny.gov/news/plumbers-steamfitters-lu-22-jac-western-ny-4",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older, with a diploma or equivalency, living in Erie, Niagara, Cattaraugus, Chautauqua or Wyoming County or listed towns nearby.",
+        "until": null,
+        "quote": "Must have residency in the following counties and/or townships: Cattaraugus, Chautauqua, Erie, Niagara, and Wyoming Counties.",
+        "url": "https://dol.ny.gov/news/plumbers-steamfitters-lu-22-jac-western-ny-4",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "steamfitters-local-22",
+    "provider": "Plumbers & Steamfitters Local 22",
+    "name": "Steamfitter",
+    "trades": ["plumbers-pipefitters-and-steamfitters"],
+    "towns": ["West Seneca"],
+    "url": "https://dol.ny.gov/ap/plumbers-steamfitters-lu-22-jac-western-ny",
+    "windows": [
+      {
+        "opens": "2026-01-13",
+        "closes": "2027-01-12",
+        "places": "15 steamfitters, across the Finger Lakes and Western New York",
+        "how": "Pick up an application in person at 120 Gardenville Parkway, West Seneca, the second Tuesday of each month, 9 a.m. to 5 p.m.",
+        "quotes": [
+          "will conduct a recruitment from January 13, 2026 through January 12, 2027 for 15 Steamfitter apprentices",
+          "120 Gardenville Parkway, West Seneca, NY, 14224, from 9:00 a.m. to 5:00 p.m. on the second Tuesday of each month"
+        ],
+        "url": "https://dol.ny.gov/ap/plumbers-steamfitters-lu-22-jac-western-ny",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "opens": "2027-02-09",
+        "closes": "2028-02-08",
+        "places": "15 steamfitters, across the Finger Lakes and Western New York",
+        "how": "Pick up an application in person at 120 Gardenville Parkway, West Seneca, the second Tuesday of each month, 9 a.m. to 5 p.m.",
+        "quotes": [
+          "will conduct a recruitment from February 9, 2027 through February 8, 2028 for 15 Steamfitter apprentices",
+          "120 Gardenville Parkway, West Seneca, NY, 14224, from 9:00 a.m. to 5:00 p.m. on the second Tuesday of each month"
+        ],
+        "url": "https://dol.ny.gov/news/plumbers-steamfitters-lu-22-jac-western-ny-3",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older, with a diploma or equivalency, living in Erie, Niagara, Cattaraugus, Chautauqua or Wyoming County or listed towns nearby.",
+        "until": null,
+        "quote": "Must have residency in the following counties and/or townships: Cattaraugus, Chautauqua, Erie, Niagara, and Wyoming Counties.",
+        "url": "https://dol.ny.gov/ap/plumbers-steamfitters-lu-22-jac-western-ny",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "hvac-local-22",
+    "provider": "Plumbers & Steamfitters Local 22",
+    "name": "Heating and cooling mechanic",
+    "trades": [
+      "heating-air-conditioning-and-refrigeration-mechanics-and-installers"
+    ],
+    "towns": ["West Seneca"],
+    "url": "https://dol.ny.gov/ap/plumbers-steamfitters-lu-22-jac-western-ny1",
+    "windows": [
+      {
+        "opens": "2026-01-20",
+        "closes": "2027-01-19",
+        "places": "5 mechanics, across the Finger Lakes and Western New York",
+        "how": "Pick up an application in person at 120 Gardenville Parkway, West Seneca, the third Tuesday of each month, 9 a.m. to 5 p.m.",
+        "quotes": [
+          "will conduct a recruitment from January 20, 2026 through January 19, 2027 for five Heating, Ventilation, & Air Conditioning Mechanic apprentices",
+          "120 Gardenville Parkway, West Seneca, NY, 14224, from 9:00 a.m. to 5:00 p.m. on the third Tuesday of each month"
+        ],
+        "url": "https://dol.ny.gov/ap/plumbers-steamfitters-lu-22-jac-western-ny1",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "opens": "2027-02-16",
+        "closes": "2028-02-15",
+        "places": "15 mechanics, across the Finger Lakes and Western New York",
+        "how": "Pick up an application in person at 120 Gardenville Parkway, West Seneca, the third Tuesday of each month, 9 a.m. to 5 p.m.",
+        "quotes": [
+          "will conduct a recruitment from February 16, 2027 through February 15, 2028 for 15 Heating, Ventilation, & Air Conditioning Mechanic apprentices",
+          "120 Gardenville Parkway, West Seneca, NY, 14224, from 9:00 a.m. to 5:00 p.m. on the third Tuesday of each month"
+        ],
+        "url": "https://dol.ny.gov/news/plumbers-steamfitters-lu-22-jac-western-ny-2",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older, with a diploma or equivalency, living in Erie, Niagara, Cattaraugus, Chautauqua or Wyoming County or listed towns nearby.",
+        "until": null,
+        "quote": "Must have residency in the following counties and/or townships: Cattaraugus, Chautauqua, Erie, Niagara, and Wyoming Counties.",
+        "url": "https://dol.ny.gov/ap/plumbers-steamfitters-lu-22-jac-western-ny1",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "ironworkers-local-6",
+    "provider": "Ironworkers Local 6",
+    "name": "Ironworker",
+    "trades": ["structural-iron-and-steel-workers"],
+    "towns": ["Buffalo"],
+    "url": "https://dol.ny.gov/ap/iron-workers-local-union-6",
+    "windows": [
+      {
+        "opens": "2026-08-03",
+        "closes": "2027-07-31",
+        "places": "20 ironworkers, across three regions of the state",
+        "how": "Fill out an application in person at 196 Orchard Park Road, Buffalo, weekdays from 9 a.m. to 3 p.m.",
+        "quotes": [
+          "will conduct a recruitment from August 3, 2026 through July 31, 2027 for 20 Ironworker (outside) apprentices",
+          "196 Orchard Park Road, Buffalo, NY 14224, from 9:00 a.m. to 3:00 p.m. on Monday through Friday"
+        ],
+        "url": "https://dol.ny.gov/ap/iron-workers-local-union-6",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older, with a diploma or equivalency. Covers Erie County, except northern Grand Island, and nearby towns.",
+        "until": null,
+        "quote": "All of Erie County, except the northern half of Grand Island.",
+        "url": "https://dol.ny.gov/ap/iron-workers-local-union-6",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "ironworkers-local-9",
+    "provider": "Ironworkers Local 9",
+    "name": "Ironworker",
+    "trades": ["structural-iron-and-steel-workers"],
+    "towns": ["Niagara Falls"],
+    "url": "https://dol.ny.gov/news/iron-workers-local-union-9-jac-niagara-county",
+    "windows": [
+      {
+        "opens": "2027-05-07",
+        "closes": "2028-04-07",
+        "places": "15 ironworkers",
+        "how": "Apply online at ironworkers9.org, or in person at 412 39th Street, Niagara Falls, the first Friday of each month.",
+        "quotes": [
+          "will conduct a recruitment from May 7, 2027 through April 7, 2028 for 15 Ironworker (Outside) apprentices",
+          "from 7:30 a.m. to 4:30 p.m. on the first Friday of each month",
+          "Applications are also available online during the recruitment period at"
+        ],
+        "url": "https://dol.ny.gov/news/iron-workers-local-union-9-jac-niagara-county",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older, with a diploma or equivalency, living in Niagara or Orleans County or northern Grand Island.",
+        "until": null,
+        "quote": "Must reside within the jurisdiction of Local Union # 9 which includes: The counties of Niagara and Orleans",
+        "url": "https://dol.ny.gov/news/iron-workers-local-union-9-jac-niagara-county",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "ironworkers-local-33",
+    "provider": "Ironworkers Local 33",
+    "name": "Ironworker",
+    "trades": ["structural-iron-and-steel-workers"],
+    "towns": [],
+    "url": "https://dol.ny.gov/ap/ironworkers-lu-33-jac",
+    "windows": [
+      {
+        "opens": "2026-03-01",
+        "closes": "2027-02-28",
+        "places": "10 ironworkers, across three regions of the state",
+        "how": "Apply online at ironworkers33.org any day.",
+        "quotes": [
+          "will conduct a recruitment from March 1, 2026 through February 28, 2027 for 10 Ironworker (Outside) apprentices",
+          "Applications are available and can be completed online Monday through Sunday during the recruitment period"
+        ],
+        "url": "https://dol.ny.gov/ap/ironworkers-lu-33-jac",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "opens": "2027-03-01",
+        "closes": "2028-02-29",
+        "places": "10 ironworkers, across three regions of the state",
+        "how": "Apply online at ironworkers33.org any day.",
+        "quotes": [
+          "will conduct a recruitment from March 1, 2027 through February 29, 2028 for 10 Ironworker (Outside) apprentices",
+          "Applications are available and can be completed online Monday through Sunday during the recruitment period"
+        ],
+        "url": "https://dol.ny.gov/news/ironworkers-lu-33-jac-0",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older, with a diploma or equivalency. Covers Genesee, Orleans, Wyoming and Allegany counties and others to the east.",
+        "until": null,
+        "quote": "jurisdiction includes the counties of Allegheny, Chemung, Genesee, Livingston, Monroe, Ontario, Orleans, Schuyler, Steuben, Wayne, Wyoming, and Yates.",
+        "url": "https://dol.ny.gov/ap/ironworkers-lu-33-jac",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "roofers-local-74",
+    "provider": "Roofers Local 74",
+    "name": "Roofer",
+    "trades": ["roofers"],
+    "towns": ["West Seneca"],
+    "url": "https://dol.ny.gov/news/roofers-jatc-wny-local-74",
+    "windows": [
+      {
+        "opens": "2027-04-01",
+        "closes": "2028-03-31",
+        "places": "20 roofers, across the Finger Lakes and Western New York",
+        "how": "Fill out an application in person at 2800 Clinton Street, West Seneca, weekdays from 9 a.m. to 4 p.m.",
+        "quotes": [
+          "will conduct a recruitment from April 1, 2027 through March 31, 2028 for 20 Roofer apprentices",
+          "2800 Clinton Street, West Seneca, NY 14224, Monday through Friday, from 9:00 a.m. to 4:00 p.m."
+        ],
+        "url": "https://dol.ny.gov/news/roofers-jatc-wny-local-74",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older.",
+        "until": null,
+        "quote": "Must be at least 18 years old.",
+        "url": "https://dol.ny.gov/news/roofers-jatc-wny-local-74",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "plasterers-local-9",
+    "provider": "Plasterers Local 9",
+    "name": "Plasterer",
+    "trades": ["plasterers-and-stucco-masons"],
+    "towns": ["North Tonawanda"],
+    "url": "https://dol.ny.gov/news/plasterers-local-union-9",
+    "windows": [
+      {
+        "opens": "2027-03-03",
+        "closes": "2028-02-02",
+        "places": "5 plasterers",
+        "how": "Pick up an application at 168 Robinson Street, North Tonawanda, the first Wednesday of each month, 10 a.m. to noon.",
+        "quotes": [
+          "will conduct a recruitment from March 3, 2027 through February 2, 2028 for five plasterer apprentices",
+          "168 Robinson Street, North Tonawanda, NY 14120 from 10:00 a.m. to 12:00 p.m. on the first Wednesday of each month"
+        ],
+        "url": "https://dol.ny.gov/news/plasterers-local-union-9",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older, with 9th grade finished.",
+        "until": null,
+        "quote": "Must be at least 18 years old. Must have completed the 9",
+        "url": "https://dol.ny.gov/news/plasterers-local-union-9",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "cement-masons-local-111",
+    "provider": "Cement Masons Local 111",
+    "name": "Cement mason",
+    "trades": ["cement-masons-and-concrete-finishers"],
+    "towns": ["North Tonawanda"],
+    "url": "https://dol.ny.gov/news/cement-masons-local-union-111-jatc",
+    "windows": [
+      {
+        "opens": "2026-12-22",
+        "closes": "2027-12-21",
+        "places": null,
+        "how": "Fill out an application in person at 111 Wales Avenue, Tuesdays from 8 a.m. to noon.",
+        "quotes": [
+          "will conduct a recruitment from December 22, 2026 through December 21, 2027",
+          "111 Wales Avenue, North Tonawanda, NY 14150, from 8:00 a.m. to 12:00 p.m. on every Tuesday"
+        ],
+        "url": "https://dol.ny.gov/news/cement-masons-local-union-111-jatc",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older, with at least a 10th grade education.",
+        "until": null,
+        "quote": "Must be at least 18 years old. Must have a minimum of a 10",
+        "url": "https://dol.ny.gov/news/cement-masons-local-union-111-jatc",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "laborers-local-621",
+    "provider": "Laborers Local 621",
+    "name": "Construction laborer",
+    "trades": ["construction-laborers"],
+    "towns": ["Olean"],
+    "url": "https://dol.ny.gov/news/southern-tier-laborers-local-621-0",
+    "windows": [
+      {
+        "opens": "2027-02-01",
+        "closes": "2027-12-31",
+        "places": "4 laborers",
+        "how": "Fill out an application at 1521 North Union Street, Olean, on weekdays, or print one from laborers621.com and bring it in.",
+        "quotes": [
+          "will conduct a recruitment from February 1, 2027 through December 31, 2027 for four Skilled Construction Craft Laborer apprentices",
+          "Applications can also be downloaded and printed from"
+        ],
+        "url": "https://dol.ny.gov/news/southern-tier-laborers-local-621-0",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older, with a diploma or equivalency. Jobs are in Chautauqua, Cattaraugus and Allegany counties.",
+        "until": null,
+        "quote": "which includes Chautauqua, Cattaraugus, and Allegany counties",
+        "url": "https://dol.ny.gov/news/southern-tier-laborers-local-621-0",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "finishing-trades-painters",
+    "provider": "Finishing Trades Institute",
+    "name": "Painter, drywall finisher or glazier",
+    "trades": ["painters-construction-and-maintenance", "tapers", "glaziers"],
+    "towns": [],
+    "url": "https://dol.ny.gov/ap/finishing-trades-institute-western-central-ny-buffalo",
+    "windows": [
+      {
+        "opens": "2026-01-05",
+        "closes": "2027-01-04",
+        "places": "22 painters, 10 drywall finishers and 12 glaziers, across three regions of the state",
+        "how": "Apply online at dc4.org/apply.",
+        "quotes": [
+          "will conduct a recruitment from January 5, 2026 through January 4, 2027 for 12 Painter and Decorator (Structural Steel & Bridges), 10 Painter, Decorator & Paperhanger apprentices; 10 Dry Wall Taper (Finisher) apprentices; and 12 Glazier apprentices",
+          "Applications are available and must be submitted on-line at"
+        ],
+        "url": "https://dol.ny.gov/ap/finishing-trades-institute-western-central-ny-buffalo",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "opens": "2027-01-05",
+        "closes": "2028-01-04",
+        "places": "30 painters, 10 drywall finishers and 13 glaziers, across three regions of the state",
+        "how": "Apply online at dc4.org/apply.",
+        "quotes": [
+          "will conduct a recruitment from January 5, 2027",
+          "for 15 Painter and Decorator (Structural Steel & Bridges), 15 Painter, Decorator & Paperhanger apprentices; 10 Dry Wall Taper (Finisher) apprentices; and 13 Glazier apprentices",
+          "Applications must be received by midnight on January 4, 2028",
+          "Applications are available and must be submitted on-line at"
+        ],
+        "url": "https://dol.ny.gov/news/finishing-trades-institute-western-central-ny-buffalo",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "17 or older.",
+        "until": null,
+        "quote": "Must be at least 17 years old.",
+        "url": "https://dol.ny.gov/ap/finishing-trades-institute-western-central-ny-buffalo",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "carpenters-training-fund-millwright",
+    "provider": "North Atlantic States Carpenters Training Fund",
+    "name": "Millwright",
+    "trades": ["millwrights"],
+    "towns": [],
+    "url": "https://dol.ny.gov/ap/north-atlantic-state-carpenters-training-fund-0",
+    "windows": [
+      {
+        "opens": "2026-06-01",
+        "closes": "2027-05-30",
+        "places": "15 millwrights, across seven regions of the state",
+        "how": "Apply online at local1163.com.",
+        "quotes": [
+          "will conduct a recruitment from June 1, 2026 through May 30, 2027 for 15 Millwright apprentices",
+          "Applications can be obtained on-line any day and any time during the recruitment period"
+        ],
+        "url": "https://dol.ny.gov/ap/north-atlantic-state-carpenters-training-fund-0",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older. Covers every New York county outside New York City, Long Island and the lower Hudson Valley.",
+        "until": null,
+        "quote": "includes all counties in New York State with the exception of Dutchess, Nassau, Orange, Putnam, Rockland, Suffolk, Westchester, Kings, Queens, Bronx, New York and Richmond",
+        "url": "https://dol.ny.gov/ap/north-atlantic-state-carpenters-training-fund-0",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "carpenters-training-fund-floor-layer",
+    "provider": "North Atlantic States Carpenters Training Fund",
+    "name": "Floor layer",
+    "trades": [
+      "floor-layers-except-carpet-wood-and-hard-tiles",
+      "carpet-installers"
+    ],
+    "towns": ["Elma"],
+    "url": "https://dol.ny.gov/ap/north-atlantic-states-carpenters-training-fund-10",
+    "windows": [
+      {
+        "opens": "2026-07-01",
+        "closes": "2027-06-30",
+        "places": "50 floor layers, shared with Rochester, Syracuse and other cities",
+        "how": "Go to an information session first, on the first Monday of the month (the second if that is a holiday): 1000 North Blossom Road, Elma, 6 p.m., or 65 East Main Street, Falconer, 4 p.m.",
+        "quotes": [
+          "will conduct a recruitment from July 1, 2026 through June 30, 2027 for fifty Linoleum, Resilient Tile and Carpet Layer apprentices",
+          "Interested candidates must attend an in-person information session prior to submitting an electronic application.",
+          "In person information sessions are given the first Monday of each month at 6:00 p.m.",
+          "1000 N. Blossom Road, Elma, NY 14059",
+          "21 Jetview Drive, Rochester, NY 14624",
+          "Syracuse, NY 13212",
+          "Falconer, NY 14733",
+          "If the first Monday falls on a holiday, the information session will occur at the second Monday of that month"
+        ],
+        "url": "https://dol.ny.gov/ap/north-atlantic-states-carpenters-training-fund-10",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "17 or older.",
+        "until": null,
+        "quote": "Must be at least 17 years old.",
+        "url": "https://dol.ny.gov/ap/north-atlantic-states-carpenters-training-fund-10",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "carpenters-training-fund-pile-driver",
+    "provider": "North Atlantic States Carpenters Training Fund",
+    "name": "Pile driver and dock builder",
+    "trades": ["carpenters"],
+    "towns": ["Elma"],
+    "url": "https://dol.ny.gov/ap/north-atlantic-states-carpenters-training-fund-9",
+    "windows": [
+      {
+        "opens": "2026-07-01",
+        "closes": "2027-06-30",
+        "places": "50 pile drivers, shared with Rochester, Syracuse and other cities",
+        "how": "Go to an information session first, on the first Monday of the month (the second if that is a holiday): 1000 North Blossom Road, Elma, 6 p.m., or 65 East Main Street, Falconer, 4 p.m.",
+        "quotes": [
+          "will conduct a recruitment from July 1, 2026 through June 30, 2027 for 50 Carpenter (Pile Driver/Dockbuilder) apprentices",
+          "Interested candidates must attend an in-person information session prior to submitting an electronic application.",
+          "In person information sessions are given the first Monday of each month at 6:00 p.m.",
+          "1000 N. Blossom Road, Elma, NY 14059",
+          "21 Jetview Drive, Rochester, NY 14624",
+          "Syracuse, NY 13212",
+          "Falconer, NY 14733",
+          "If the first Monday falls on a holiday, the information session will occur at the second Monday of that month"
+        ],
+        "url": "https://dol.ny.gov/ap/north-atlantic-states-carpenters-training-fund-9",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "17 or older.",
+        "until": null,
+        "quote": "Must be at least 17 years old.",
+        "url": "https://dol.ny.gov/ap/north-atlantic-states-carpenters-training-fund-9",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "operating-engineers-local-17",
+    "provider": "Operating Engineers Local 17",
+    "name": "Heavy equipment operator",
+    "trades": [
+      "operating-engineers-and-other-construction-equipment-operators"
+    ],
+    "towns": [],
+    "url": "https://dol.ny.gov/news/operating-engineers-jatc-lu-17-0",
+    "windows": [
+      {
+        "opens": "2026-10-19",
+        "closes": "2026-10-23",
+        "places": "10 operators",
+        "how": "Applications were given out in person at 2342 Pleasant Avenue, Lake View.",
+        "quotes": [
+          "will conduct a recruitment from October 19, 2026 through October 23, 2026 for 10 Operating Engineer (Heavy Equipment) apprentices",
+          "2342 Pleasant Avenue, Lake View, New York 14085"
+        ],
+        "url": "https://dol.ny.gov/news/operating-engineers-jatc-lu-17-0",
+        "checkedAt": "2027-01-01"
+      }
+    ],
+    "facts": [
+      {
+        "field": "who",
+        "text": "18 or older, with a diploma or equivalency, living in Erie, Niagara, Cattaraugus, Chautauqua, Orleans, Wyoming or western Genesee County.",
+        "until": null,
+        "quote": "Erie, Niagara, Cattaraugus, Chautauqua, Orleans, Wyoming, and Western part of Genesee County",
+        "url": "https://dol.ny.gov/news/operating-engineers-jatc-lu-17-0",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  }
+]

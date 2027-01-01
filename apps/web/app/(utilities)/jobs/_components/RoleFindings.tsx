@@ -3,7 +3,7 @@ import styles from "./RoleFindings.module.css";
 import { Link } from "@/components/common/Link";
 import { IndexTableScroller } from "@/components/patterns/IndexPage";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
-import { counted, noun } from "@/lib/counted";
+import { counted } from "@/lib/counted";
 import {
   formatPostedAmount,
   MIN_PAY_SAMPLE,
@@ -92,11 +92,11 @@ export function RoleFindings({
         {role.pay.length ? (
           <>
             <p>
-              {role.postingsWithPay} of {role.openings} current{" "}
-              {noun(role.openings, `${role.title.toLowerCase()} opening`)} list
-              pay, as of {asOf}. These are the employers&rsquo; own figures.
-              Hourly and yearly pay are kept apart, and nothing here is
-              estimated.
+              {role.postingsWithPay} of{" "}
+              {counted(role.openings, "current opening")}{" "}
+              {role.postingsWithPay === 1 ? "lists" : "list"} pay, as of {asOf}.
+              These are the employers&rsquo; own figures. Hourly and yearly pay
+              are kept apart, and nothing here is estimated.
             </p>
             <PostedPayTable
               pay={role.pay}

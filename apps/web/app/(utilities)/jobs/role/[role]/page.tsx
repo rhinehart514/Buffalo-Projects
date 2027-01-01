@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import { RoleFindings } from "../../_components/RoleFindings";
+import { StateFigures, WhereToTrain } from "../../_components/TradeFindings";
 import {
   collectionHeading,
   getJobCollection,
@@ -10,23 +11,27 @@ import {
 } from "../../_lib/collections";
 import { getJobRoles, roleSearchName, roleTitle } from "../../_lib/roles";
 
+import { citationKitFor } from "@/citations/live";
 import { roleDaysListed } from "@/jobs/history/jobHistoryLedger";
 import { counted } from "@/lib/counted";
 import { publicPageUrl, publicPageMetadata } from "@/lib/publicPages";
+import { readBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   formatPostedAmount,
   relatedRoleLinks,
   type JobRoleSummary,
 } from "@/queries/jobRoles";
 import { roleTitleWithPay } from "@/queries/roleTitles";
+import { todayIso } from "@/time/buffaloDate";
+import { trainingFor } from "@/training/catalog";
 
 interface Props {
   params: Promise<{ role: string }>;
 }
 
-// A day: jobs come from the deploy's snapshot, and an Organization's edit
-// clears every job page (organizationProjectionPaths).
-export const revalidate = 86400;
+// An hour: an apprenticeship opens and closes by the day. An Organization's
+// edit clears every job page (organizationProjectionPaths).
+export const revalidate = 3600;
 
 /**
  * Nothing is prebuilt: pages render on first request and stay cached (ISR).
@@ -68,7 +73,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const named = searchName
     ? `${searchName} (${role.name.toLowerCase()})`
     : role.name.toLowerCase();
-  const description = `${counted(role.openings, `current ${named} opening`)} at ${counted(role.employers, "Buffalo and WNY employer")}.${payClause(role)} Apply through each original listing.`;
+  const description = `${counted(role.openings, `current ${named} opening`)} at ${counted(role.employers, "Buffalo and WNY employer")}.${payClause(role)}${trainingFor(slug).length ? " Plus where to train for it here." : " Apply through each original listing."}`;
   // Robots follow role.indexable, as the sitemap does: the collection rule
   // (3 openings) would index 3–4 opening roles the sitemap leaves out.
   return publicPageMetadata({
@@ -90,6 +95,9 @@ export default async function RoleJobsPage({ params }: Props) {
   }
   const { roles, checkedAt } = await getJobRoles();
   const related = relatedRoleLinks(role, roles);
+  const today = todayIso();
+  const training = trainingFor(slug, today);
+  const kit = citationKitFor(role.socCode, await readBuffaloNowProjection());
   const withRelated = related.length
     ? {
         ...projection,
@@ -113,7 +121,27 @@ export default async function RoleJobsPage({ params }: Props) {
       canonicalPath={role.path}
       trail={[{ name: "Jobs by role", url: publicPageUrl("/jobs/role") }]}
       daysListed={roleDaysListed(role.code)}
-      more={<RoleFindings role={role} checkedAt={checkedAt} />}
+      jump={[
+        { id: "openings", label: "Open jobs", count: role.openings },
+        ...(training.length
+          ? [
+              {
+                id: "training",
+                label: "Where to train",
+                count: training.length,
+              },
+            ]
+          : []),
+        { id: "posted-pay", label: "Pay" },
+        ...(kit ? [{ id: "outlook", label: "Outlook" }] : []),
+      ]}
+      more={
+        <>
+          <WhereToTrain programs={training} today={today} />
+          <RoleFindings role={role} checkedAt={checkedAt} />
+          {kit ? <StateFigures kit={kit} /> : null}
+        </>
+      }
     />
   );
 }
