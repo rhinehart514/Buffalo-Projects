@@ -35,7 +35,7 @@ function kit(socCode: string): CitationKit | null {
     ? {
         socCode,
         title,
-        path: `/data/jobs/cite/${socCode}`,
+        path: `/data/jobs/cite?occupation=${socCode}`,
         asOf: "2026-11-09T11:00:00.000Z",
         openings: 4,
         paragraph: `${title} today.`,
@@ -69,7 +69,7 @@ describe("citation kit owner workflow", () => {
           {
             socCode: "29-1141",
             title: "Registered Nurses",
-            path: "/data/jobs/cite/29-1141",
+            path: "/data/jobs/cite?occupation=29-1141",
             asOf: "2026-11-09T11:00:00.000Z",
             paragraph: "Registered Nurses today.",
             text: "Registered Nurses today.\n\nSources:\nBuffalo Projects, Registered Nurses.",

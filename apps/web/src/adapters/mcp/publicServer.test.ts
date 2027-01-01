@@ -1128,7 +1128,7 @@ describe("what a person reads that an agent now reaches too (12/15)", () => {
     expect(none.rows).toEqual([]);
   });
 
-  it("returns an occupation's state figures and citations, as /data/jobs/cite/{soc} shows them", async () => {
+  it("returns an occupation's state figures and citations, as /data/jobs/cite?occupation={soc} shows them", async () => {
     const occupation = citationOccupations(bundledProjection())[0]!;
     const body = await call("get_pay_by_role", {
       occupation: occupation.socCode,
@@ -1143,7 +1143,7 @@ describe("what a person reads that an agent now reaches too (12/15)", () => {
     expect(figures).toMatchObject({
       socCode: occupation.socCode,
       title: occupation.title,
-      pageUrl: `https://buffaloprojects.com/data/jobs/cite/${occupation.socCode}?via=mcp`,
+      pageUrl: `https://buffaloprojects.com/data/jobs/cite?occupation=${occupation.socCode}&via=mcp`,
       state: {
         area: "Western New York",
         medianWage: occupation.medianWage,

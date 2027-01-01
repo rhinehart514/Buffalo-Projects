@@ -5,8 +5,8 @@ import { CITATION_KIT_PATH, type CitationKit } from "./kit";
 import {
   citationDiagrams,
   citationKit,
-  citationKitPathFor,
   citationOccupations,
+  stateOccupation,
   type CitationDiagrams,
 } from "./live";
 
@@ -266,14 +266,13 @@ export function readOccupationFigures(
     kit: (code: string) => CitationKit | null;
     diagrams: (code: string) => CitationDiagrams | null;
     occupations: () => readonly { socCode: string; title: string }[];
-    pathFor: (soc: string) => string | null;
+    codeFor: (soc: string) => string | null;
   },
 ): z.infer<typeof occupationResultSchema> {
   const query = occupation.trim();
   // A code the state reports combined (31-1121) is read under its group's line.
   const coded = /^\d{2}-\d{4}(?:\.\d{2})?$/u.test(query)
-    ? (read.pathFor(socCode(query))?.slice(CITATION_KIT_PATH.length + 1) ??
-      null)
+    ? read.codeFor(socCode(query))
     : null;
   const codes = coded
     ? [coded]
@@ -338,7 +337,7 @@ export function publishedPayByRole(
         kit: (code) => citationKit(code, projection),
         diagrams: citationDiagrams,
         occupations: () => citationOccupations(projection),
-        pathFor: citationKitPathFor,
+        codeFor: stateOccupation,
       }),
   );
 }

@@ -276,6 +276,14 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
     query: "keep",
   },
 
+  // One Cite page (January 2027). Published citations print the old address.
+  {
+    from: /^\/data\/jobs\/cite\/(\d{2}-\d{4})$/u,
+    find: ([, soc]) => (soc ? `/data/jobs/cite?occupation=${soc}` : null),
+    status: 301,
+    query: "keep",
+  },
+
   // Short addresses people type and directory forms ask for.
   { from: "/data", to: "/data/jobs", status: 308, query: "keep" },
   { from: "/terms", to: "/legal/terms", status: 308 },

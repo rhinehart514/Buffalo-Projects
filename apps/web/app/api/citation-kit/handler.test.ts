@@ -13,7 +13,7 @@ function kit(socCode: string): CitationKit | null {
     ? {
         socCode,
         title: "Registered Nurses",
-        path: `/data/jobs/cite/${socCode}`,
+        path: `/data/jobs/cite?occupation=${socCode}`,
         asOf: "2026-11-09T11:00:00.000Z",
         openings: 4,
         postingsWithPay: 2,

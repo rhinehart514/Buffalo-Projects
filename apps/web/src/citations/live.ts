@@ -6,7 +6,7 @@ import {
   type JobUnits,
   type WageLadder,
 } from "./diagramSeries";
-import { citationKitPath, composeCitationKit, type CitationKit } from "./kit";
+import { composeCitationKit, type CitationKit } from "./kit";
 
 import occupationBenchmarks from "@/data/occupation-benchmarks.json";
 import { occupationDaysListed } from "@/jobs/history/jobHistoryLedger";
@@ -32,7 +32,7 @@ function benchmarks(): OccupationBenchmarks {
  * reports a few occupations combined (home health aides, 31-1121, sit under
  * 31-1120), so a code with no line of its own falls back to its group.
  */
-function stateOccupation(soc: string): string | null {
+export function stateOccupation(soc: string): string | null {
   const { occupations } = benchmarks();
   if (Object.hasOwn(occupations, soc)) {
     return soc;
@@ -110,12 +110,6 @@ export function citationOccupations(
       employment,
     }))
     .sort((left, right) => left.title.localeCompare(right.title));
-}
-
-/** Where a posting's SOC occupation is cited; null when the state has no line. */
-export function citationKitPathFor(soc: string): string | null {
-  const code = stateOccupation(soc);
-  return code ? citationKitPath(code) : null;
 }
 
 /**
