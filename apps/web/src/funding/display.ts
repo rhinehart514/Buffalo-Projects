@@ -11,6 +11,14 @@ export function fundingAward(program: FundingProgram): string | null {
   return program.facts.find((fact) => fact.field === "award")?.text ?? null;
 }
 
+/** Who can apply, as its page says it, in our restatement; null when it doesn't say. */
+export function fundingWho(program: FundingProgram): string | null {
+  const said = program.facts
+    .filter((fact) => fact.field === "eligibility")
+    .map((fact) => fact.text);
+  return said.length > 0 ? said.join(" ") : null;
+}
+
 /** When to apply, said short: "Dec 15", "Rolling", "Opens Jan 15". */
 export function fundingWhen(program: FundingProgram): string {
   const short = { month: "short", year: undefined } as const;

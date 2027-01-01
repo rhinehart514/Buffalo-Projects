@@ -28,6 +28,7 @@ const item = (
   kind: "Loan",
   group: "money",
   award: null,
+  who: null,
   when: "Rolling",
   whenSort: "1",
   dueSoon: false,
@@ -89,6 +90,19 @@ const programs = () =>
   within(screen.getByRole("table", { name: "Open programs" }))
     .queryAllByRole("link")
     .map((link) => link.textContent);
+
+describe("who a program is for", () => {
+  it("is on its card, and nothing stands in for a page that doesn't say", () => {
+    renderAt("", [
+      item("east", { who: "A business on Buffalo's East Side." }),
+      item("quiet"),
+    ]);
+    const table = screen.getByRole("table", { name: "Open programs" });
+    expect(
+      within(table).getByText("A business on Buffalo's East Side."),
+    ).toBeInTheDocument();
+  });
+});
 
 describe("the funding list's address", () => {
   beforeEach(() => window.localStorage.clear());

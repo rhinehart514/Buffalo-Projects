@@ -76,6 +76,8 @@ export interface FundingIndexItem {
   readonly kind: string;
   readonly group: Group;
   readonly award: string | null;
+  /** Who can apply, as its own page says it; null when it doesn't. */
+  readonly who: string | null;
   /** "27 days" to a deadline, else "Rolling" or "Opens Jan 15". */
   readonly when: string;
   /** Sorts deadlines first, soonest first; rolling, then upcoming, after. */
@@ -112,7 +114,7 @@ const FILTERS: readonly (readonly [Filter, string])[] = [
   ["no-equity", "No equity"],
 ];
 
-type Column = "name" | "when" | "organizer" | "kind" | "award" | "fit";
+type Column = "name" | "when" | "organizer" | "kind" | "award" | "who" | "fit";
 
 const FIT_TONE: Record<FundingFitState, TelemetryTone> = {
   open: "done",
@@ -287,6 +289,7 @@ function columns(personal: boolean): readonly GridColumn<Column>[] {
       width: "lg",
       phone: "side",
     },
+    { key: "who", header: "Who it’s for", width: "lg", phone: "line" },
   ];
 }
 
@@ -318,10 +321,11 @@ function fundingRow(
           ) : null}
         </>
       ),
+      who: item.who,
       organizer: <span className={styles["runBy"]}>{item.organizer}</span>,
       kind: item.kind,
       award: item.award ?? (
-        <span className={styles["unstated"]}>Not stated</span>
+        <span className={styles["unstated"]}>Amount not stated</span>
       ),
       fit: fit ? (
         <StatusWord status={FIT_TONE[fit]}>
