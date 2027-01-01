@@ -120,14 +120,18 @@ export function citationKitPathFor(soc: string): string | null {
 
 /**
  * What the state says everyone in a trade here earns, at the middle, by the
- * trade's role-page slug. Null when it publishes no wage under that name.
+ * trade's role-page slug, with the occupation it counted: a figure is never
+ * shown without that name. Null when it publishes no wage under that name.
  */
-export function tradeMedianWage(slug: string): number | null {
-  return (
-    Object.values(benchmarks().occupations).find(
-      ({ title }) => roleSlug(title) === slug,
-    )?.medianWage ?? null
+export function tradePay(
+  slug: string,
+): { readonly title: string; readonly medianWage: number } | null {
+  const occupation = Object.values(benchmarks().occupations).find(
+    ({ title }) => roleSlug(title) === slug,
   );
+  return occupation?.medianWage
+    ? { title: occupation.title, medianWage: occupation.medianWage }
+    : null;
 }
 
 /** The kit for the occupation a role page lists; null when the state has no line. */
