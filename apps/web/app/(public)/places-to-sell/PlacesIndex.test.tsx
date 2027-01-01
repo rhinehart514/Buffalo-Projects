@@ -23,6 +23,7 @@ const item = (
   makes: ["crafts"],
   status: "doesnt-say",
   date: null,
+  cost: null,
   fields: [id],
   ...over,
 });
@@ -31,6 +32,7 @@ const items = [
   item("Maple Market", {
     status: "taking",
     date: "by Jan 31",
+    cost: "$35 a day.",
     fields: ["Maple Market", "jewelry and candles"],
   }),
   item("Birch Kitchen", {
@@ -65,8 +67,24 @@ describe("the places to sell list", () => {
     const table = screen.getByRole("table", { name: "Places to sell" });
     expect(within(table).getAllByText("Taking makers")).toHaveLength(1);
     expect(within(table).getByText(/by Jan 31/u)).toBeInTheDocument();
+    expect(within(table).getByText("$35 a day.")).toBeInTheDocument();
     expect(within(table).getAllByText("Ask them")).toHaveLength(2);
-    expect(within(table).getByText("Not stated")).toBeInTheDocument();
+    // On a card it would read as the price, so the record says it instead.
+    expect(within(table).queryByText("Not stated")).toBeNull();
+  });
+
+  it("says the day a place opens once", () => {
+    render(
+      <NuqsTestingAdapter>
+        <PlacesIndex
+          items={[item("Elm Fair", { status: "later", date: "opens Aug 1" })]}
+          towns={[]}
+        />
+      </NuqsTestingAdapter>,
+    );
+    const table = screen.getByRole("table", { name: "Places to sell" });
+    expect(within(table).getByText("Opens Aug 1")).toBeInTheDocument();
+    expect(within(table).queryByText("Opens later")).toBeNull();
   });
 
   it("opens narrowed from its address", () => {

@@ -49,6 +49,35 @@ export function townsLine(towns: readonly string[]): string {
     : [first, ...rest].join(" and ");
 }
 
+/** Words that state a price, so a row can be compared with the next one. */
+const PRICE = /\$\d|\bfree\b/iu;
+
+/**
+ * What it costs, in one line. When nothing said about today states a price,
+ * the last season's follows, named for its season: a price it once charged is
+ * worth knowing and is never passed off as today's.
+ */
+export function costLine(
+  place: Pick<PlaceToday, "facts" | "earlier">,
+): string | null {
+  const now = place.facts.filter(({ field }) => field === "cost");
+  const before = now.some(({ text }) => PRICE.test(text))
+    ? []
+    : place.earlier.flatMap((said) =>
+        "field" in said && said.field === "cost" && PRICE.test(said.text)
+          ? [said]
+          : [],
+      );
+  const lines = [
+    ...now.map(({ text }) => text),
+    ...before.map((said) => {
+      const when = said.season?.label.replace(/^the /u, "") ?? aboutLine(said);
+      return said.text.includes(when) ? said.text : `${when}: ${said.text}`;
+    }),
+  ];
+  return lines.length > 0 ? lines.join(" ") : null;
+}
+
 export function makesLine(makes: readonly SellingMake[]): string | null {
   return makes.length > 0
     ? makes.map((make) => SELLING_MAKE_LABELS[make]).join(", ")

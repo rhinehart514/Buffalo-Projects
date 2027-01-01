@@ -20,6 +20,7 @@ export function placeItem(place: AnswerPlace): PlacesIndexItem {
     makes: place.makes,
     status: place.status,
     date: statusDate({ answer: place }),
+    cost: place.cost,
     fields: sellingSearchFields(place),
   };
 }

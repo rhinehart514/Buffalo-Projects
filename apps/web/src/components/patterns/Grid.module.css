@@ -508,6 +508,22 @@
     color: var(--color-ink-2);
     font-size: var(--text-meta);
   }
+  /* A sentence, such as what a place costs: under the facts, two lines at most. */
+  .cell[data-phone="line"] {
+    order: 5;
+    flex: 1 1 100%;
+    min-width: 0;
+    font-size: var(--text-meta);
+  }
+  .cell[data-phone="line"] .text {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .cell[data-phone="line"][data-empty] {
+    display: none;
+  }
   /* The fold is a fingertip tall; its row stays the height of the others. */
   .fold {
     margin-block: calc(var(--spacing) * -3);
@@ -680,6 +696,20 @@
     max-width: 100%;
     font-size: var(--text-control);
   }
+  /* A sentence stands right under the figure it goes with. */
+  .table[data-look="tiles"] .cell[data-phone="line"] {
+    order: 4;
+    flex: 1 1 100%;
+    min-width: 0;
+    font-size: var(--text-control);
+  }
+  .table[data-look="tiles"] .cell[data-phone="line"] .text {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .table[data-look="tiles"] .cell[data-phone="line"][data-empty],
   .table[data-look="tiles"] .cell[data-phone="meta"][data-empty],
   .table[data-look="tiles"] .cell[data-phone="hide"],
   .table[data-look="tiles"] .number,

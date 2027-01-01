@@ -49,10 +49,10 @@ export interface GridColumn<Key extends string> {
   readonly hideBelow?: "md" | "lg";
   /**
    * Where the cell goes on a phone, where each row is two lines: `title`
-   * leads line one, `side` ends it, `meta` cells share line two, `hide`
-   * leaves it out. Defaults to `meta`.
+   * leads line one, `side` ends it, `meta` cells share line two, `line`
+   * is a sentence with lines of its own, `hide` leaves it out. Defaults to `meta`.
    */
-  readonly phone?: "title" | "side" | "meta" | "hide";
+  readonly phone?: "title" | "side" | "meta" | "line" | "hide";
 }
 
 /** An action on one row. Blue (`primary`) only when it is that row's job. */

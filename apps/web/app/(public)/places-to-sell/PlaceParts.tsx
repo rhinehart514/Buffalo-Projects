@@ -23,6 +23,14 @@ export function PlaceStatus({
   /** In a list row, where a phone puts the date on its own line. */
   inRow?: boolean;
 }) {
+  // "Opens Aug 1" says it all; "Opens later opens Aug 1" says it twice.
+  if (status === "later" && date) {
+    return (
+      <StatusWord status={STATUS_TONE[status]}>
+        {date.charAt(0).toUpperCase() + date.slice(1)}
+      </StatusWord>
+    );
+  }
   return (
     <>
       <StatusWord status={STATUS_TONE[status]}>
