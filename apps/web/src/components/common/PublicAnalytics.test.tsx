@@ -92,7 +92,7 @@ describe("public source actions", () => {
     (_kind, linkKind, goPath) => {
       const track = prepare();
       render(
-        <NextRouterFrame pathname="/guides/buffalo-jobs">
+        <NextRouterFrame pathname="/guides/learn-ai-buffalo">
           <PublicAnalytics />
           <OutboundLink
             url="https://example.org/listing?private=token"
@@ -108,7 +108,7 @@ describe("public source actions", () => {
       expect(track).toHaveBeenCalledWith("source_opened", {
         destination_host: "example.org",
         link_kind: linkKind,
-        source_path: "/guides/buffalo-jobs",
+        source_path: "/guides/learn-ai-buffalo",
         source_id: goPath.includes("geico")
           ? "geico-claims"
           : "buffalo-build-day",

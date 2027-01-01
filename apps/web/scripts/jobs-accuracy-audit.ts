@@ -69,7 +69,7 @@ const REPORT_FILE = /^jobs-accuracy-(\d{4}-W\d{2})\.json$/u;
 
 /** Identifies the audit to the employers whose pages it reads. */
 const USER_AGENT =
-  "BuffaloProjectsAccuracyAudit/1.0 (+https://buffaloprojects.com/methodology/jobs-and-events)";
+  "BuffaloProjectsAccuracyAudit/1.0 (+https://buffaloprojects.com/about)";
 /** One request at a time per host, at least this far apart. */
 const HOST_GAP_MS = 1_500;
 const TIMEOUT_MS = 15_000;

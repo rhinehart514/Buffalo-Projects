@@ -106,7 +106,7 @@ export default async function PlacesToSellPage() {
             through the{" "}
             <Link href="/developers">Buffalo Projects MCP server</Link>, with no
             account. Run a place that belongs here, or see a line that&rsquo;s
-            wrong? <Link href="/support">Tell us</Link>.
+            wrong? <Link href="/about#contact">Tell us</Link>.
           </p>
         </section>
       }

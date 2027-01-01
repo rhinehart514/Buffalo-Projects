@@ -153,10 +153,7 @@ export function SourceQualityTable({
           {SOURCE_SCORECARD_PATH}
         </a>
         . How the check works:{" "}
-        <Link
-          className="underline underline-offset-4"
-          href="/methodology/jobs-and-events#accuracy"
-        >
+        <Link className="underline underline-offset-4" href="/about#accuracy">
           accuracy log
         </Link>
         .

@@ -53,7 +53,7 @@ describe("PostJob", () => {
     expect(job).toHaveTextContent("$19–21/hr");
     expect(screen.getByRole("link", { name: "write to us" })).toHaveAttribute(
       "href",
-      "/support",
+      "/about#contact",
     );
   });
 

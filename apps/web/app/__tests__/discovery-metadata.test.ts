@@ -88,11 +88,7 @@ describe("public discovery metadata", () => {
     expect(entries.some((entry) => entry.path.includes("buffalo-jobs-"))).toBe(
       false,
     );
-    expect(
-      entries.some((entry) =>
-        entry.path.endsWith("/methodology/jobs-and-events"),
-      ),
-    ).toBe(true);
+    expect(entries.some((entry) => entry.path.endsWith("/about"))).toBe(true);
     expect(
       entries.some((entry) => /\/jobs\/[a-z0-9-]+$/.test(entry.path)),
     ).toBe(true);

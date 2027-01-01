@@ -1,4 +1,5 @@
 import { Link } from "@/components/common/Link";
+import { DetailSection } from "@/components/patterns/Detail";
 import type { AccuracyErrorType } from "@/jobs/accuracy/schema";
 import {
   latestPublishedWeek,
@@ -46,31 +47,21 @@ function weekResult(week: JobsAccuracyWeek): string {
 export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
   const latest = latestPublishedWeek(history);
   return (
-    <section
-      id="accuracy"
-      aria-labelledby="accuracy-heading"
-      className="mt-16 text-ink-2"
-    >
-      <h2
-        id="accuracy-heading"
-        className="text-title leading-snug font-medium text-ink"
-      >
-        Accuracy
-      </h2>
-      <p className="mt-4">
-        Every week we take a sample of listings and compare each one with the
-        employer’s live posting: whether it is still open, the title, location,
-        pay, full-time or part-time, posted date, description, and apply link. A
-        job counts as exactly right only if nothing we checked disagrees with
-        the source.
+    <DetailSection id="accuracy" title="Accuracy">
+      <p>
+        We take a sample of listings and compare each one with the employer’s
+        live posting: whether it is still open, the title, location, pay,
+        full-time or part-time, posted date, description, and apply link. A job
+        counts as exactly right only if nothing we checked disagrees with the
+        source.
       </p>
       {latest ? (
         <>
-          <p className="mt-6 text-title leading-snug font-medium text-ink">
+          <p className="font-medium text-ink">
             Last check {longDate(latest.checkedOn)}: {latest.counts.exact} of{" "}
             {latest.counts.verified} jobs exactly right.
           </p>
-          <p className="mt-2">
+          <p>
             {latest.counts.withError} had at least one error.
             {latest.counts.unverifiable > 0
               ? ` ${latest.counts.unverifiable} more could not be read at their source and are not counted.`
@@ -79,7 +70,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
               ? " This first check was done by hand and is the baseline later weeks are measured against."
               : ""}
           </p>
-          <ul className="mt-4 border-t border-line">
+          <ul className="max-w-(--page-measure) border-t border-line">
             {latest.errorTypes
               .filter((total) => total.count > 0)
               .sort((left, right) => right.count - left.count)
@@ -96,7 +87,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
                 </li>
               ))}
           </ul>
-          <p className="mt-3 text-control">
+          <p className="text-control">
             One job can have more than one error.{" "}
             <a
               className="focus-blue text-ink underline underline-offset-4"
@@ -107,11 +98,11 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
           </p>
         </>
       ) : (
-        <p className="mt-5">No accuracy check has been published yet.</p>
+        <p>No accuracy check has been published yet.</p>
       )}
 
       {history.weeks.length > 0 ? (
-        <table className="mt-8 w-full border-collapse text-left text-body">
+        <table className="mt-4 w-full max-w-(--page-measure) border-collapse text-left text-body">
           <caption className="mb-2 text-left text-body font-medium text-ink">
             Past checks
           </caption>
@@ -140,10 +131,10 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
         </table>
       ) : null}
 
-      <h3 id="accuracy-method" className="mt-8 text-read font-medium text-ink">
+      <h3 id="accuracy-method" className="mt-4 font-medium text-ink">
         How the check works
       </h3>
-      <p className="mt-3">
+      <p>
         The sample is drawn from the published listings using the week as the
         random seed, so anyone with the same snapshot gets the same jobs: one
         job from each smaller source, two from each larger one, up to seven from
@@ -153,7 +144,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
         cannot read, is not counted either way. If more than a quarter of the
         sample cannot be read, that week publishes no rate.
       </p>
-      <p className="mt-3">
+      <p>
         Each source’s last result, and how completely its postings state pay,
         work mode, employment type, and a posted date, is in the{" "}
         <Link
@@ -164,6 +155,6 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
         </Link>
         . Sources added since the last check are marked not yet audited.
       </p>
-    </section>
+    </DetailSection>
   );
 }

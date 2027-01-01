@@ -86,7 +86,7 @@ describe("robotsProductToken", () => {
     ).toBe("BuffaloProjectsJobsCollector");
     expect(
       robotsProductToken(
-        "BuffaloProjectsAccuracyAudit/1.0 (+https://buffaloprojects.com/methodology/jobs-and-events)",
+        "BuffaloProjectsAccuracyAudit/1.0 (+https://buffaloprojects.com/about)",
       ),
     ).toBe("BuffaloProjectsAccuracyAudit");
     expect(robotsProductToken("PlainBot")).toBe("PlainBot");

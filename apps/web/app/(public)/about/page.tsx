@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 
 import styles from "./About.module.css";
+import { AccuracySection } from "./AccuracySection";
+import { ContactSection } from "./ContactSection";
+import { CorrectionsSection } from "./CorrectionsSection";
+import { CoverageSection } from "./CoverageSection";
+import { CreditsSection } from "./CreditsSection";
 import { publicPage } from "./publicPage";
 
-import { Link } from "@/components/common/Link";
-import { DetailPage } from "@/components/patterns/Detail";
+import { DetailPage, DetailSection } from "@/components/patterns/Detail";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { PROJECTS_PATH } from "@/lib/pagePaths";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
@@ -17,6 +20,8 @@ import {
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
 import { PUBLIC_SITE_URL } from "@/lib/siteOrigin";
+import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
+import { correctionLog } from "@/reports/corrections";
 
 const SITE_URL = PUBLIC_SITE_URL;
 const ABOUT_DESCRIPTION = SITE_SUMMARY;
@@ -36,6 +41,35 @@ export const metadata: Metadata = publicPageMetadata({
     type: "website",
   },
 });
+
+/** Where each part of the page is; the footer and the data pages link them. */
+const PARTS = [
+  { href: "#contact", label: "Write to us" },
+  { href: "#how-we-check", label: "How we check" },
+  { href: "#coverage", label: "Which jobs" },
+  { href: "#accuracy", label: "Accuracy" },
+  { href: "#corrections", label: "Corrections" },
+  { href: "#credits", label: "Credits" },
+] as const;
+
+const CHECKS = [
+  {
+    name: "Where they come from",
+    how: "Jobs come from employers’ own career pages, official public sources, programs, staffing agencies and local boards. Events come from the organizer or a public organizer listing, and need a date, a place and the organizer’s own page. Large calendars such as universities and the library also carry internal meetings and class sessions, so AI keeps only the events the public can attend, and uncertain ones wait for a person.",
+  },
+  {
+    name: "We don’t guess",
+    how: "Titles, locations, pay, hours, dates and links are shown only when the source gives them. If it doesn’t say, neither do we.",
+  },
+  {
+    name: "When we last looked",
+    how: "Every job records when it was checked and how. The day on a job page is the day we first saw it, never the employer’s post date. Employer pages show how long closed postings stayed listed once at least ten have come down. An event page shows the last time we read its source, and says so when that isn’t recorded.",
+  },
+  {
+    name: "The source has the last word",
+    how: "You apply or register at the source, and we don’t represent the employer or organizer. They can change a listing after we check it, and we don’t have every job or event.",
+  },
+] as const;
 
 export default function AboutPage() {
   const schema = {
@@ -60,56 +94,50 @@ export default function AboutPage() {
       head={{
         title: "About Buffalo Projects",
         lede: "Buffalo Projects is for building things in Buffalo. Keep your project here, private to you and checked every night, next to the jobs, events, organizations and funding open in Buffalo and WNY. Every listing links to its source. On Tuesday nights, people building things meet at 469 Franklin, which is independently operated.",
+        more: (
+          <nav className={styles["jump"]} aria-label="On this page">
+            {PARTS.map(({ href, label }) => (
+              <a key={href} href={href}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        ),
       }}
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
-      <article>
-        <div className={styles["story"]}>
-          <section id="free">
-            <h2>Free for the person</h2>
-            <p className="mt-4">
-              Everything Buffalo Projects provides to an individual is free.
-              Employers, organizers and programs keep control of applications,
-              registration and who gets in.
-            </p>
-          </section>
-          <section id="responsible">
-            <h2>Who is responsible</h2>
-            <p className="mt-4">
-              Buffalo Projects was founded by Jacob Rhinehart in Buffalo, New
-              York. It publishes only what a source said, and links the source.
-            </p>
-          </section>
-          <nav className="flex flex-wrap gap-5 pt-4 text-control text-ink">
-            <Link
-              className="focus-blue underline underline-offset-4"
-              href={PROJECTS_PATH}
-            >
-              Start a project
-            </Link>
-            <Link
-              className="focus-blue underline underline-offset-4"
-              href="/tuesdays"
-            >
-              Tuesday nights
-            </Link>
-            <Link
-              className="focus-blue underline underline-offset-4"
-              href="/methodology/jobs-and-events"
-            >
-              How we check jobs and events
-            </Link>
-            <Link
-              className="focus-blue underline underline-offset-4"
-              href="/reports/buffalo-jobs"
-            >
-              The latest jobs report
-            </Link>
-          </nav>
-        </div>
+      <article className={styles["story"]}>
+        <DetailSection id="free" title="Free for the person">
+          <p>
+            Everything Buffalo Projects provides to an individual is free.
+            Employers, organizers and programs keep control of applications,
+            registration and who gets in.
+          </p>
+        </DetailSection>
+        <DetailSection id="responsible" title="Who is responsible">
+          <p>
+            Buffalo Projects was founded by Jacob Rhinehart in Buffalo, New
+            York. It publishes only what a source said, and links the source.
+          </p>
+        </DetailSection>
+        <ContactSection />
+        <DetailSection id="how-we-check" title="How we check jobs and events">
+          <dl className="grid gap-4">
+            {CHECKS.map(({ name, how }) => (
+              <div key={name} className="max-w-(--page-measure)">
+                <dt className="font-medium text-ink">{name}</dt>
+                <dd>{how}</dd>
+              </div>
+            ))}
+          </dl>
+        </DetailSection>
+        <CoverageSection />
+        <AccuracySection history={JOBS_ACCURACY_HISTORY} />
+        <CorrectionsSection entries={correctionLog()} />
+        <CreditsSection />
       </article>
     </DetailPage>
   );

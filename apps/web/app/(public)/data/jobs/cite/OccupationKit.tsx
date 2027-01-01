@@ -92,7 +92,7 @@ export function OccupationKit({
             creator: BUFFALO_PROJECTS_ORGANIZATION,
             publisher: BUFFALO_PROJECTS_ORGANIZATION,
             isBasedOn: kit.sources.map((source) => source.url),
-            measurementTechnique: publicPageUrl("/methodology/jobs-and-events"),
+            measurementTechnique: publicPageUrl("/about#how-we-check"),
           }),
         }}
       />
@@ -362,7 +362,7 @@ export function OccupationKit({
                   here is estimated.{" "}
                   <Link
                     className="underline underline-offset-4"
-                    href="/methodology/jobs-and-events"
+                    href="/about#how-we-check"
                   >
                     How the index works
                   </Link>

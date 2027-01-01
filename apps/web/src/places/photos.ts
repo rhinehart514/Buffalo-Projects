@@ -2,7 +2,7 @@
  * One photo per town, and a few for the venues and districts records happen
  * in. Each is a Wikimedia Commons or Library of Congress photo under an open
  * license (CC BY, CC BY-SA or public domain), cropped to 1600 × 640 and kept
- * in `public/places/`, and its credit is on /legal/credits. A town whose
+ * in `public/places/`, and its credit is on /about#credits. A town whose
  * photos were weak has none here and its pages show no photo. Buildings and
  * streets only, never a person. After adding one, run `images:fit`, which
  * writes the smaller files a page loads.

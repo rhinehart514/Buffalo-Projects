@@ -172,8 +172,9 @@ export function Waiting({ job }: { readonly job: SentJob | null }) {
         </article>
       ) : null}
       <p className={styles["change"]}>
-        To change it or take it back, <Link href="/support">write to us</Link>.
-        Until a person has checked it, nothing is public.
+        To change it or take it back,{" "}
+        <Link href="/about#contact">write to us</Link>. Until a person has
+        checked it, nothing is public.
       </p>
       <div className={styles["moves"]}>
         <ButtonLink href="/jobs">See Buffalo jobs</ButtonLink>

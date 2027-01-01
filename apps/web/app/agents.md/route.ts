@@ -5,7 +5,6 @@ import { filingsPublicPages } from "../(public)/data/filings/publicPage";
 import { publicPage as artsAwardsPage } from "../(public)/funding/arts/publicPage";
 import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
-import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
 import { sellingPublicPages } from "../(public)/places-to-sell/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
@@ -94,7 +93,6 @@ ${agentPageLinks([artsAwardsPage, addressPage, ...filingsPublicPages()])}
 - Your projects: ${SITE_URL}/projects
 - Jobs widget: ${SITE_URL}${OPEN_WIDGET_PATHS.jobs}?org={slug}
 ${agentPageLinks([...guidePublicPages(), ...reportDiscoveryPages()])}
-${agentPageLinks([methodologyPage])}
 ${agentPageLinks([aboutPage])}
 ${agentPageLinks([mapIndexPage()])}
 

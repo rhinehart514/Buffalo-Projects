@@ -53,7 +53,7 @@ export interface CorrectionLogEntry {
   text: string;
 }
 
-/** Every correction, newest first: what /methodology/jobs-and-events#corrections lists. */
+/** Every correction, newest first: what /about#corrections lists. */
 export function correctionLog(
   reports: readonly ReportCorrection[] = REPORT_CORRECTIONS,
   data: readonly DataCorrection[] = DATA_CORRECTIONS,

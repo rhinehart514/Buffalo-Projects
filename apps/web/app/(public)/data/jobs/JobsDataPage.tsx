@@ -556,20 +556,14 @@ function Notes({
           {accuracy && accuracy.status === "published"
             ? `Each week we compare a sample of postings with the employer’s site. In the latest check, ${accuracy.counts.exact} of ${accuracy.counts.verified} matched exactly. `
             : "Each week we compare a sample of postings with the employer’s site. "}
-          <Link
-            className={underline}
-            href="/methodology/jobs-and-events#accuracy"
-          >
+          <Link className={underline} href="/about#accuracy">
             Accuracy log
           </Link>
         </li>
         <li>Employers who ask to be left out are removed from every file.</li>
         <li>
           When we fix something already published, we date it in the{" "}
-          <Link
-            className={underline}
-            href="/methodology/jobs-and-events#corrections"
-          >
+          <Link className={underline} href="/about#corrections">
             corrections log
           </Link>
           .
@@ -577,7 +571,7 @@ function Notes({
       </ul>
       <p className={cn("mt-4", prose)}>
         Full rules:{" "}
-        <Link className={underline} href="/methodology/jobs-and-events">
+        <Link className={underline} href="/about#how-we-check">
           methodology
         </Link>
         .

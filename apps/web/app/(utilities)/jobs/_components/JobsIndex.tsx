@@ -90,7 +90,7 @@ const DATASET = {
   spatialCoverage: WESTERN_NEW_YORK,
   dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
   creator: BUFFALO_PROJECTS_ORGANIZATION,
-  measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
+  measurementTechnique: `${SITE_URL}/about#how-we-check`,
   distribution: {
     "@type": "DataDownload",
     encodingFormat: "application/json",

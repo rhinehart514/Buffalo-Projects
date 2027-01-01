@@ -534,10 +534,7 @@ function DataQuality() {
           the region, so this is a fraction of all Western New York openings.{" "}
           <Code>coverage.sourceCount</Code> says how many sources today&apos;s
           data came from.{" "}
-          <Link
-            className={inlineLink}
-            href="/methodology/jobs-and-events#coverage"
-          >
+          <Link className={inlineLink} href="/about#coverage">
             Which jobs we cover
           </Link>{" "}
           lists the rules and every change to them.
@@ -574,10 +571,7 @@ function DataQuality() {
         <Limit title="Accuracy is checked every week">
           Each week we compare a sample of postings with the employer&apos;s
           site and publish the result.{" "}
-          <Link
-            className={inlineLink}
-            href="/methodology/jobs-and-events#accuracy"
-          >
+          <Link className={inlineLink} href="/about#accuracy">
             Accuracy log
           </Link>
         </Limit>

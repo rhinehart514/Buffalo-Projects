@@ -42,7 +42,7 @@ const artifactPath = join(appRoot, bundledSnapshotFile("events"));
 
 /** Identifies the audit to the organizers whose pages it reads. */
 const USER_AGENT =
-  "BuffaloProjectsAccuracyAudit/1.0 (+https://buffaloprojects.com/methodology/jobs-and-events)";
+  "BuffaloProjectsAccuracyAudit/1.0 (+https://buffaloprojects.com/about)";
 
 function flag(name: string): boolean {
   return process.argv.includes(`--${name}`);

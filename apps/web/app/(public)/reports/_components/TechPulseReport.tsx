@@ -632,7 +632,7 @@ function Methodology({
         See also the{" "}
         <Link
           className="focus-blue text-ink underline underline-offset-4"
-          href="/methodology/jobs-and-events"
+          href="/about#how-we-check"
         >
           jobs and events methodology
         </Link>{" "}

@@ -51,28 +51,6 @@ test.describe("Buffalo jobs programmatic search pages", () => {
     );
   });
 
-  test("the Buffalo jobs guide is the crawlable collection hub", async ({
-    page,
-  }) => {
-    await page.goto("/guides/buffalo-jobs", {
-      waitUntil: "domcontentloaded",
-    });
-
-    await expect(
-      page.getByRole("heading", { name: "By employer" }),
-    ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "By place" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "By field" })).toBeVisible();
-    await expect(page.getByRole("link", { name: /^Moog/ })).toHaveAttribute(
-      "href",
-      "/jobs/employer/moog",
-    );
-    await expect(
-      page.getByRole("link", { name: "Manufacturing", exact: true }),
-    ).toHaveAttribute("href", "/jobs/sector/manufacturing");
-    await expect(page.getByText(/free ledger/i)).toHaveCount(0);
-  });
-
   test("an employer's jobs address leads to that employer's one page", async ({
     page,
   }) => {

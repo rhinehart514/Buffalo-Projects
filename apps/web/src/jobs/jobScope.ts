@@ -18,7 +18,7 @@ interface ListingPlace {
 /**
  * Which postings Buffalo Projects lists, and which of them count as Western
  * New York's labor market. The rule is written for people on
- * /methodology/jobs-and-events; change both together.
+ * /about#coverage; change both together.
  *
  * - "wny": the posting names a WNY place (or, for an employer's own WNY
  *   source, names no place outside New York). Listed and counted.

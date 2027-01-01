@@ -5,7 +5,7 @@ import { ResolvingImage } from "@/components/ui/ResolvingImage";
 
 /**
  * A town's photo across the top of its page; its credit is on
- * /legal/credits. Nothing for a town without one.
+ * /about#credits. Nothing for a town without one.
  */
 export function PlacePhoto({ place }: { place: string }) {
   const photo = placePhoto(place);

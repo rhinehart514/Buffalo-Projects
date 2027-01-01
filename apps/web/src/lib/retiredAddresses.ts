@@ -132,7 +132,7 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
   // Never a page: agents guessed it and read the 404 as the methodology.
   {
     from: "/methodology",
-    to: "/methodology/jobs-and-events",
+    to: "/about#how-we-check",
     status: 301,
     query: "keep",
   },
@@ -291,6 +291,20 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
     status: 301,
     query: "keep",
   },
+
+  // One About page (January 2027). The methodology's own parts (#accuracy,
+  // #corrections, #coverage) kept their names, and a browser carries the one
+  // it was given, so this row names none.
+  {
+    from: "/methodology/jobs-and-events",
+    to: "/about",
+    status: 301,
+    query: "keep",
+  },
+  { from: "/support", to: "/about#contact", status: 301, query: "keep" },
+  { from: "/legal/credits", to: "/about#credits", status: 301, query: "keep" },
+  // The jobs guide listed what /jobs lists.
+  { from: "/guides/buffalo-jobs", to: "/jobs", status: 301, query: "keep" },
 
   // Short addresses people type and directory forms ask for.
   { from: "/data", to: "/data/jobs", status: 308, query: "keep" },
