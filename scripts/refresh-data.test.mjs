@@ -441,6 +441,46 @@ test("a published snapshot deploys the main checkout's source to App Hosting", (
   assert.doesNotMatch(result.stderr, /--git-branch/);
 });
 
+test("a deploy refused while another rollout runs is tried again", () => {
+  const script = `
+    set -euo pipefail
+    REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
+    APPHOSTING_BACKEND=web; REPO_ROOT="$PWD"; DEPLOY_RETRY_WAIT=0
+    calls="$TMPDIR/deploy-calls-$$"; : > "$calls"
+    npx() { echo x >> "$calls"; [[ "$(wc -l < "$calls")" -ge 3 ]]; }
+    deploy_snapshot
+    echo "calls $(wc -l < "$calls" | tr -d ' ')"
+  `;
+  const result = spawnSync(
+    "bash",
+    ["-c", script, "test", join(scripts, "refresh-data.sh")],
+    { encoding: "utf8", env: { PATH: process.env.PATH, TMPDIR: home } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Deploy attempt 2 failed; trying again in 0s\./);
+  assert.match(result.stdout, /calls 3/);
+});
+
+test("a deploy that keeps failing stops the refresh after four tries", () => {
+  const script = `
+    set -uo pipefail
+    REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
+    APPHOSTING_BACKEND=web; REPO_ROOT="$PWD"; DEPLOY_RETRY_WAIT=0
+    calls="$TMPDIR/deploy-calls-$$"; : > "$calls"
+    npx() { echo x >> "$calls"; return 1; }
+    status=0; deploy_snapshot || status=$?
+    echo "calls $(wc -l < "$calls" | tr -d ' ')"
+    exit $status
+  `;
+  const result = spawnSync(
+    "bash",
+    ["-c", script, "test", join(scripts, "refresh-data.sh")],
+    { encoding: "utf8", env: { PATH: process.env.PATH, TMPDIR: home } },
+  );
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /calls 4/);
+});
+
 test("the entry refuses to run without naming its runner", () => {
   const result = spawnSync("bash", [join(scripts, "refresh-data.sh")], {
     encoding: "utf8",
