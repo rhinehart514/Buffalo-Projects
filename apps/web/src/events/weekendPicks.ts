@@ -1,10 +1,12 @@
 import type { DatedEvent } from "./datedEvents";
 import { eventStartMinutes, eventTimeLabel } from "./eventLabels";
 import { isRestrictedEvent } from "./eventStructuredData";
-import { weekendEvents } from "./hubPages";
+import { weekendEvents, weekendRange } from "./hubPages";
 import type { PublishedEvent } from "./schema";
 import { eventTopicsFor } from "./topics";
 import { venueName } from "./venuePages";
+
+import { localWallMinutes, todayIso } from "@/time/buffaloDate";
 
 /**
  * The few things worth leaving the house for this weekend, chosen by rule from
@@ -196,13 +198,42 @@ function candidates(
   });
 }
 
+/** Every day this weekend each event runs: a show on both nights is two rows. */
+function weekendShowings(
+  events: readonly PublishedEvent[],
+  today: string,
+): DatedEvent[] {
+  const { sunday } = weekendRange(today);
+  return weekendEvents(events, today)
+    .flatMap(({ event, date }) =>
+      [
+        date,
+        ...event.occurrenceDates.filter((day) => day > date && day <= sunday),
+      ].map((day) => ({ event, date: day })),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** What's still to come: an hour that has passed today is left out. */
+export function weekendPicksNow(
+  events: readonly PublishedEvent[],
+  today: string,
+): WeekendPicks {
+  const now = new Date();
+  return weekendPicks(
+    events,
+    today,
+    todayIso(now) === today ? localWallMinutes(now) : 0,
+  );
+}
+
 export function weekendPicks(
   events: readonly PublishedEvent[],
   today: string,
   /** Minutes into today, to leave out what has already started. */
   nowMinutes = 0,
 ): WeekendPicks {
-  const dated = weekendEvents(events, today).filter(
+  const dated = weekendShowings(events, today).filter(
     ({ event, date }) =>
       date !== today ||
       (eventStartMinutes(event.dateOrCadence, date) ?? Infinity) >= nowMinutes,
@@ -256,6 +287,6 @@ export function weekendPicks(
   return {
     days: chosen,
     count: chosen.reduce((sum, day) => sum + day.picks.length, 0),
-    posted: dated.length,
+    posted: new Set(dated.map(({ event }) => event.id)).size,
   };
 }

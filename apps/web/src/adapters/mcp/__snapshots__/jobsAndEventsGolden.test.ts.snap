@@ -259,7 +259,7 @@ exports[`jobs and events > offers agents the same tools 1`] = `
   {
     "name": "search_events",
     "reads": true,
-    "takes": "query from to host venue type topic newSince offset limit detail",
+    "takes": "query from to host venue type topic picks newSince offset limit detail",
     "title": "Search Buffalo and Western New York events",
   },
   {

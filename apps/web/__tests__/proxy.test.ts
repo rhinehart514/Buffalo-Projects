@@ -193,7 +193,7 @@ describe("proxy", () => {
   });
   it.each([
     ["/events/this-week", "/events"],
-    ["/events/this-weekend", "/events?when=weekend"],
+    ["/events/this-weekend", "/weekend"],
     ["/tonight", "/events?when=today"],
     ["/field", "/"],
     ["/check?address=example.com", "/projects?start=example.com"],

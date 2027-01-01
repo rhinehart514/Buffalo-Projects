@@ -151,6 +151,19 @@ describe("weekendPicks", () => {
     ).toEqual(["Saturday Show"]);
   });
 
+  it("keeps a two-night show for the second night once the first has started", () => {
+    const show = event("Two Nights", `${FRIDAY} 7:00 PM`, "A Hall", {
+      occurrenceDates: [FRIDAY, SATURDAY],
+      dateOrCadence: "7:00 PM",
+    });
+    expect(
+      weekendPicks([show], FRIDAY).days[0]?.picks[0]?.showings,
+    ).toMatchObject([{ date: FRIDAY }, { date: SATURDAY }]);
+    expect(weekendPicks([show], FRIDAY, 20 * 60).days).toMatchObject([
+      { date: SATURDAY, picks: [{ name: "Two Nights" }] },
+    ]);
+  });
+
   it("leaves out what already started today", () => {
     const events = [
       event("Breakfast", `${FRIDAY} 7:30 AM`, "Cafe"),

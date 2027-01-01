@@ -26,14 +26,13 @@ import {
   MIN_WEEKEND_PICKS,
   WEEKEND_PATH,
   type WeekendPick,
-  weekendPicks,
+  weekendPicksNow,
 } from "@/events/weekendPicks";
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import { counted } from "@/lib/counted";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { eventPath } from "@/lib/pagePaths";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
-import { localWallMinutes } from "@/time/buffaloDate";
 
 /** An hour, as /events: what's on changes with the day and the daily read. */
 export const revalidate = 3600;
@@ -49,7 +48,7 @@ function weekendDates({ today }: EventReadContext): string {
 
 export async function generateMetadata(): Promise<Metadata> {
   const context = await readEventContext();
-  const { days, count } = picksNow(context);
+  const { days, count } = weekendPicksNow(context.events, context.today);
   const names = days
     .flatMap(({ picks }) => picks.slice(0, 2).map(({ name }) => name))
     .slice(0, 3);
@@ -63,11 +62,6 @@ export async function generateMetadata(): Promise<Metadata> {
     path: WEEKEND_PATH,
     indexable: count >= MIN_WEEKEND_PICKS,
   });
-}
-
-/** What's still to come: the page is made again every hour. */
-function picksNow({ events, today }: EventReadContext) {
-  return weekendPicks(events, today, localWallMinutes(new Date()));
 }
 
 /** "7:00 PM and 9:15 PM", and "also Sat at 7:00 PM" when it runs again. */
@@ -105,7 +99,10 @@ export default async function WeekendPage() {
     readJobsSnapshot(),
     readEventContext(),
   ]);
-  const { days, count, posted } = picksNow(context);
+  const { days, count, posted } = weekendPicksNow(
+    context.events,
+    context.today,
+  );
   const hostSlug = hostSlugLookup(jobs, context);
   return (
     <>

@@ -11,6 +11,7 @@ import { eventsCapabilities } from "@/events/capability";
 import { todayIso } from "@/time/buffaloDate";
 import { publicJsonSchema } from "@/composition/publicSchemas";
 import { EVENT_FEEDS } from "@/events/feeds";
+import { weekendPicksNow } from "@/events/weekendPicks";
 import {
   getEventMcpOutputSchema,
   requestedVenueSlug,
@@ -158,6 +159,39 @@ describe("events MCP over the live snapshot", () => {
         .parse(result.structuredContent)
         .feeds.map((feed) => feed.id),
     ).toEqual(EVENT_FEEDS.map((feed) => feed.id));
+  });
+});
+
+describe("search_events with picks", () => {
+  it("answers the same short list as /weekend", async () => {
+    const { snapshot: bundled } = bundledEventContext();
+    const day = "2027-01-04";
+    const on = (id: string, venue: string, dateOrCadence: string) => ({
+      ...bundled.events[0]!,
+      id,
+      name: id,
+      venue,
+      description: "A band plays.",
+      isRecurring: false,
+      dateOrCadence,
+      occurrenceDates: ["2027-01-08"],
+    });
+    const snapshot = {
+      ...bundled,
+      events: [
+        on("show", "A Hall", "2027-01-08 7:00 PM"),
+        on("no-time", "B Hall", "2027-01-08"),
+      ],
+    };
+    const picked = weekendPicksNow(snapshot.events, day).days.flatMap(
+      ({ picks }) => picks.map(({ event }) => event.id),
+    );
+    expect(picked).toEqual(["show"]);
+    const answer = await searchAgentEvents(
+      searchEventsMcpInputSchema.parse({ picks: "weekend", limit: 20 }),
+      { snapshot, today: () => day },
+    );
+    expect(answer.events.map(({ id }) => id).sort()).toEqual(picked.sort());
   });
 });
 

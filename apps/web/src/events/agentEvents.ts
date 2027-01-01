@@ -6,6 +6,7 @@ import type { FirstSeenEntries } from "@/changes/firstSeen";
 import { localEventTimes, type LocalEventTimes } from "@/events/eventTiming";
 import { EventFeedSchema, EVENT_FEEDS } from "@/events/feeds";
 import { hostHistory, historySentence } from "@/events/hostHistory";
+import { weekendRange } from "@/events/hubPages";
 import { seriesSlug } from "@/events/identity";
 import { calendarOccurrenceTiming } from "@/events/occurrence";
 import {
@@ -24,6 +25,7 @@ import { eventTopicsFor } from "@/events/topics";
 import { topicsNamedIn } from "@/events/topicWords";
 import { eventVenue, venuePath, venueSlug } from "@/events/venuePages";
 import { findKnownVenue } from "@/events/venues";
+import { weekendPicksNow } from "@/events/weekendPicks";
 import { eventPath } from "@/lib/pagePaths";
 import { agentPageUrl } from "@/lib/publicPages";
 import { closestWords } from "@/lib/wordMatch";
@@ -546,8 +548,9 @@ export async function searchAgentEvents(
 ): Promise<SearchEventsResult> {
   const { readSnapshot, today, listedAfter } = eventsReaders(options);
   const snapshot = await readSnapshot();
-  const from = input.from ?? today();
-  const to = input.to ?? null;
+  const weekend = input.picks === "weekend" ? weekendRange(today()) : null;
+  const from = input.from ?? weekend?.from ?? today();
+  const to = input.to ?? weekend?.sunday ?? null;
   const series = sameEventDates(snapshot.events, from);
   const venue = input.venue?.trim() || null;
   const venueSlugWanted = venue === null ? null : requestedVenueSlug(venue);
@@ -557,9 +560,19 @@ export async function searchAgentEvents(
       : snapshot.events.filter((event) =>
           isAtVenue(event, venue, venueSlugWanted),
         );
-  const candidates = input.newSince
+  const listed = input.newSince
     ? await listedAfter(atVenue, input.newSince)
     : atVenue;
+  const picked = weekend
+    ? new Set(
+        weekendPicksNow(snapshot.events, today()).days.flatMap(({ picks }) =>
+          picks.map(({ event }) => event.id),
+        ),
+      )
+    : null;
+  const candidates = picked
+    ? listed.filter(({ id }) => picked.has(id))
+    : listed;
   const query: EventSearchQuery = {
     text: input.query?.trim() || null,
     from,
