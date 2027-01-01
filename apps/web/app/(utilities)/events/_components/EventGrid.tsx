@@ -55,6 +55,21 @@ const DAY_COLUMNS: readonly GridColumn<EventColumn>[] = EVENT_COLUMNS.filter(
   (column) => column.key !== "date",
 );
 
+/** One program's dates: the page above says its name and host once. */
+const PROGRAM_COLUMNS: readonly GridColumn<EventColumn>[] = [
+  {
+    key: "date",
+    header: "Date",
+    width: "fill",
+    phone: "title",
+  },
+  { key: "time", header: "Time", width: "md", phone: "side" },
+];
+const PROGRAM_PLACES_COLUMNS: readonly GridColumn<EventColumn>[] = [
+  ...PROGRAM_COLUMNS,
+  { key: "venue", header: "Venue", width: "md", phone: "meta" },
+];
+
 const ADMISSION = { free: "Free", paid: "Paid" } as const;
 
 function eventRow(
@@ -143,6 +158,38 @@ export function EventGrid({
       columns={oneDay ? DAY_COLUMNS : EVENT_COLUMNS}
       rows={foldRepeats(rows)}
       empty={empty}
+      peek={peekEvent}
+    />
+  );
+}
+
+/** Every date of one program, each opening that date beside the list. */
+export function ProgramDates({
+  name,
+  rows,
+  places,
+}: {
+  name: string;
+  rows: readonly EventListRow[];
+  /** More than one, and each date says which. */
+  places: number;
+}) {
+  return (
+    <FoldedGrid
+      look="table"
+      visible={24}
+      label={`Dates of ${name}`}
+      columns={places > 1 ? PROGRAM_PLACES_COLUMNS : PROGRAM_COLUMNS}
+      rows={rows.map((row) => {
+        const dated = eventRow(row);
+        return {
+          ...dated,
+          cells: {
+            ...dated.cells,
+            date: <Link href={row.path}>{row.dateLabel}</Link>,
+          },
+        };
+      })}
       peek={peekEvent}
     />
   );

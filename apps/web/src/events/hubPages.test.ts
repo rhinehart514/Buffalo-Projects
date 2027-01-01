@@ -143,7 +143,7 @@ const run = [
 const today = "2026-10-30";
 
 describe("series pages", () => {
-  it("answers when, where, and who from the listings", () => {
+  it("says when and where from the listings", () => {
     const series = findSeries("mean-girls", run, today)!;
     const page = buildSeriesPage(series, run, today, [], noHosts);
     expect(page.title).toBe("Mean Girls at Shea's Buffalo: 3 upcoming dates");
@@ -154,11 +154,7 @@ describe("series pages", () => {
         path: "/events/venue/shea-s-buffalo",
       },
     ]);
-    expect(page.answers[0]).toEqual({
-      question: "When is the next Mean Girls?",
-      answer:
-        "Tuesday, November 3, 7:30 PM, at Shea's Buffalo. 2 more dates are listed after that, through November 5, 2026.",
-    });
+    expect(page.next?.date).toBe("2026-11-03");
     expect(page.rows.map((row) => row.id)).toEqual([
       "mean-girls-2026-11-03:2026-11-03",
       "mean-girls-2026-11-04:2026-11-04",
@@ -169,6 +165,34 @@ describe("series pages", () => {
       "@type": "Event",
       "@id": "https://buffaloprojects.com/events/mean-girls-2026-11-03#event",
     });
+  });
+
+  it("says what the host says only when every date says the same", () => {
+    const night = (
+      date: string,
+      description: string,
+      admission: "free" | "paid",
+    ) => event(`mean-girls-${date}`, date, { description, admission });
+    const pageOf = (events: readonly ReturnType<typeof event>[]) =>
+      buildSeriesPage(
+        findSeries("mean-girls", events, today)!,
+        events,
+        today,
+        [],
+        noHosts,
+      );
+    const same = pageOf([
+      night("2026-11-03", "A new girl joins  the Plastics.", "paid"),
+      night("2026-11-04", "A new girl joins the Plastics.", "paid"),
+    ]);
+    expect(same.says).toBe("A new girl joins the Plastics.");
+    expect(same.admission).toBe("paid");
+    const differs = pageOf([
+      night("2026-11-03", "Opening night.", "paid"),
+      night("2026-11-04", "With a talk after.", "free"),
+    ]);
+    expect(differs.says).toBeNull();
+    expect(differs.admission).toBeNull();
   });
 
   it("keeps long titles within 60 characters", () => {
