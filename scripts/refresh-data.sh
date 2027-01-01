@@ -581,11 +581,23 @@ deploy_snapshot() {
     rollout_from_github
     return
   fi
-  (cd "$REPO_ROOT" && git rev-parse HEAD > .build-sha &&
-    npx -y firebase-tools@15.37.0 deploy \
-      --only "apphosting:$APPHOSTING_BACKEND" \
-      --project buffalo-projects-4ca32 --non-interactive --force;
-    status=$?; rm -f .build-sha; exit $status)
+  # App Hosting runs one rollout at a time and answers 409 while a merge's
+  # rollout is still going, which stopped the refresh on 12/21 and 1/1. The
+  # snapshot is already published, so wait for the other rollout and try again.
+  local attempt
+  for attempt in 1 2 3 4; do
+    if (cd "$REPO_ROOT" && git rev-parse HEAD > .build-sha &&
+      npx -y firebase-tools@15.37.0 deploy \
+        --only "apphosting:$APPHOSTING_BACKEND" \
+        --project buffalo-projects-4ca32 --non-interactive --force;
+      status=$?; rm -f .build-sha; exit $status); then
+      return 0
+    fi
+    [[ "$attempt" == 4 ]] && break
+    echo "Deploy attempt $attempt failed; trying again in ${DEPLOY_RETRY_WAIT:-300}s."
+    sleep "${DEPLOY_RETRY_WAIT:-300}"
+  done
+  return 1
 }
 
 # A server has no Firebase login to upload source with. It asks App Hosting to
