@@ -37,6 +37,7 @@ import {
   fundingTown,
   organizerShortName,
   fundingWhenCounted,
+  fundingWho,
 } from "@/funding/display";
 import { BUFFALO_PROJECTS_ORGANIZATION, breadcrumbList } from "@/lib/jsonLd";
 import { FUNDING_CALENDAR_PATH, FUNDING_FEED_PATH } from "@/lib/pagePaths";
@@ -89,6 +90,7 @@ function indexItem(program: FundingProgram, today: string): FundingIndexItem {
     // The stated amount when its page gives one ("Up to $5,000"), so the
     // column reads at a glance; the whole sentence is in the peek.
     award: fundingAmount(program) ?? fundingAward(program),
+    who: fundingWho(program),
     when: fundingWhenCounted(program, today),
     whenSort:
       program.status === "deadline"
@@ -157,7 +159,7 @@ export default function FundingPage() {
           calendarUrl={FUNDING_WATCH.calendarUrl}
         />
       }
-      summary="Grants, loans, investment and programs you can apply to from WNY, soonest deadline first."
+      summary="Grants, loans, investment and programs you can apply to from WNY: how much, who each is for and by when, soonest deadline first."
       stamp={{
         from: "each organizer’s own page",
         checkedAt: checkedAt ?? null,

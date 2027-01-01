@@ -10,6 +10,7 @@ import {
   fundingPlace,
   fundingTown,
   fundingWhenCounted,
+  fundingWho,
   organizerShortName,
 } from "./display";
 
@@ -59,6 +60,11 @@ function award(text: string): FundingProgram {
 }
 
 describe("funding display", () => {
+  it("says who can apply from eligibility facts alone", () => {
+    expect(fundingWho(program())).toBe("Two people full-time.");
+    expect(fundingWho(program({ facts: [] }))).toBeNull();
+  });
+
   it("counts whole days to the program's own deadline", () => {
     expect(fundingDaysLeft(program(), "2026-12-10")).toBe(32);
     expect(fundingDaysLeft(program(), "2027-01-11")).toBe(0);
