@@ -7,6 +7,7 @@ import { eventsRoute } from "@/events/eventsAddress";
 import { jobsRoute } from "@/jobs/jobsAddress";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
+import { googleRobotsTag } from "@/lib/googlePages";
 import { retiredAddress } from "@/lib/retiredAddresses";
 import { mapMoveRedirect } from "@/map/mapMove";
 import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
@@ -55,7 +56,17 @@ function hasAuthCookie(incoming: NextRequest): boolean {
   return Boolean(session && session.length > 20);
 }
 
-export function proxy(request: NextRequest) {
+/** Google is offered the pages in lib/googlePages.ts and no others. */
+export function proxy(request: NextRequest): NextResponse {
+  const response = answer(request);
+  const robots = googleRobotsTag(request.nextUrl.pathname);
+  if (robots && !response.headers.has("location")) {
+    response.headers.set("X-Robots-Tag", robots);
+  }
+  return response;
+}
+
+function answer(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
 
   // Dedicated embed handlers construct a resource-specific CSP from the

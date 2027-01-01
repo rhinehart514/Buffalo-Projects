@@ -152,7 +152,7 @@ A Cloud Run job, `daily-refresh`, runs the same `scripts/refresh-data.sh` with `
 
 The job runs at 3:00 AM Buffalo time. Live, it has published before the Mac's 7:17 run, which then stands down (a success in the last 6 hours); if the server failed, the Mac publishes. Its task timeout (150 minutes) is under the lease (3 hours), and a lease it leaves behind has expired before 7:17.
 
-What differs on the server: no Google Indexing unless its key is added to Secret Manager (IndexNow still runs); the monthly jobs edition is committed only with `REFRESH_GITHUB_TOKEN` (without it the Mac does it); saved-search digests only with `REFRESH_DIGESTS=1`; the data-triage GitHub issue is not filed. A run killed by the platform sends no email: the next run reports it as abandoned, and the data-freshness check reports stale data.
+What differs on the server: the monthly jobs edition is committed only with `REFRESH_GITHUB_TOKEN` (without it the Mac does it); saved-search digests only with `REFRESH_DIGESTS=1`; the data-triage GitHub issue is not filed. A run killed by the platform sends no email: the next run reports it as abandoned, and the data-freshness check reports stale data.
 
 The size follows the jobs refresh's memory limit (`--max-old-space-size` in `apps/web/package.json`, 10 GB since 12/29) plus room for the files a run writes, which Cloud Run counts as memory; more than 8 GiB needs 4 vCPU. `scripts/refresh-cloud.test.mjs` fails if the job below is too small for that limit. When shadow runs show a lower peak, lower both.
 
@@ -302,17 +302,12 @@ A person stays connected while the nightly read runs. Square's access lasts 30 d
 
 After the live API serves the new snapshot, the refresh runs `pnpm --filter @buffalo/web search:notify`, against the snapshot production served before (`--base-dir` in storage mode, `--base=HEAD~1` when bundled). It diffs previous and new data the way the sitemap does.
 
-- Google's Indexing API gets `URL_DELETED` for closed job pages, then `URL_UPDATED` for job pages with JobPosting data: pages Google has not been told are live first (newest posting first), re-sends of changed pages last. At most 200 per run; the rest wait in the queue. It is never sent other page types.
+- Google is told of nothing. It is offered the pages named in `apps/web/src/lib/googlePages.ts` through `/sitemap.xml`, and `proxy.ts` asks Googlebot alone to leave every other page out. Until 1/1/2027 each refresh pushed up to 200 copied job pages at it.
 - IndexNow (Bing, Yandex, others) gets one batch of every changed job, collection and event page.
-- A missing credential skips that engine. A failed notification never fails the refresh.
-- `--dry-run` prints what would be sent. `--backfill` announces every current page once; run it on consecutive days to work through the Google quota.
+- A missing key skips the send. A failed notification never fails the refresh; its pages wait for the next run.
+- `--dry-run` prints what would be sent. `--backfill` announces every current page once.
 
-One-time setup, env names in `refresh.env`: `GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64` (service account key JSON, base64) and `INDEXNOW_KEY` (8 to 128 letters, digits, dashes; also set in production so `/indexnow-key.txt` serves it).
-
-1. In Google Cloud, enable the Web Search Indexing API and create a service account with no project roles.
-2. In Search Console, add its `client_email` as an **Owner** of the `sc-domain:buffaloprojects.com` property. Without Owner the API returns 403.
-3. Add the `INDEXNOW_KEY` to production (Secret Manager, named in `apphosting.yaml`), roll out, and confirm `/indexnow-key.txt` returns it.
-4. Check with `pnpm --filter @buffalo/web search:notify --dry-run`, then a first real run.
+One-time setup: put `INDEXNOW_KEY` (8 to 128 letters, digits, dashes) in `refresh.env` and in production (Secret Manager, named in `apphosting.yaml`), roll out, and confirm `/indexnow-key.txt` returns it. Check with `pnpm --filter @buffalo/web search:notify --dry-run`, then a first real run.
 
 ## Status
 

@@ -9,11 +9,11 @@
 #   UNSUBSCRIBE_SECRET, RESEND_API_KEY, RESEND_FROM,         (alert emails;
 #   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM,    SMTP is the fallback)
 #   ADMIN_EMAILS                                            (failure alerts)
-#   GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64, INDEXNOW_KEY    (search engines)
+#   INDEXNOW_KEY                                            (search engines)
 #   SNAPSHOT_SOURCE=storage, SNAPSHOT_BUCKET,                (publish through the
 #   APPHOSTING_BACKEND                                        snapshot store)
-# Without the mail variables the digest renders but nothing is sent; without a
-# search-engine variable that engine is skipped.
+# Without the mail variables the digest renders but nothing is sent; without
+# INDEXNOW_KEY no search engine is told.
 #
 # Usage: scripts/refresh-data-local.sh [--accept-growth] [--accept-drop] [--no-push] [--force]
 # --accept-drop publishes source drops a person reviewed (see SOURCE_DROP_LIMITS).

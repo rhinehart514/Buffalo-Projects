@@ -49,7 +49,7 @@ function job(id: string, overrides: Partial<PublishedJob> = {}): PublishedJob {
 
 const url = (record: PublishedJob) => `${SITE}${jobPath(record)}`;
 
-/** Jobs with full text (`described`) emit JobPosting data. */
+/** Only jobs with their full text (`described`) have a page of their own. */
 function state(
   jobs: PublishedJob[],
   described: PublishedJob[] = jobs,
@@ -68,7 +68,7 @@ function state(
 }
 
 describe("planSearchNotifications", () => {
-  it("turns added, changed and closed job pages into Google notifications", () => {
+  it("announces added, changed and closed job pages and leaves the rest", () => {
     const kept = job("kept");
     const edited = job("edited");
     const closed = job("closed");
@@ -88,18 +88,6 @@ describe("planSearchNotifications", () => {
 
     const plan = planSearchNotifications(before, after);
 
-    expect(
-      plan.google.notifications.map(({ url: page, type, reason }) => [
-        page,
-        type,
-        reason,
-      ]),
-    ).toEqual([
-      [url(added), "URL_UPDATED", "new"],
-      [url(edited), "URL_UPDATED", "changed"],
-      [url(closed), "URL_DELETED", "gone"],
-    ]);
-    expect(plan.google.deferred).toEqual([]);
     expect(plan.indexNow).toEqual(
       expect.arrayContaining([
         url(added),
@@ -133,18 +121,16 @@ describe("planSearchNotifications", () => {
     expect(plan.indexNow).toContain(`${SITE}/jobs/entry-level-it`);
   });
 
-  it("deletes a listed job whose evidence aged out of the public window", () => {
+  it("announces a listed job whose evidence aged out of the public window", () => {
     const listed = job("aging");
     const aged = { ...listed, checkedAt: "2026-09-01T00:00:00.000Z" };
 
     const plan = planSearchNotifications(state([listed]), state([aged]));
 
-    expect(plan.google.notifications).toMatchObject([
-      { url: url(listed), type: "URL_DELETED", reason: "no-longer-indexable" },
-    ]);
+    expect(plan.indexNow).toContain(url(listed));
   });
 
-  it("sends Google only indexable job pages that carry JobPosting data", () => {
+  it("announces only current job pages", () => {
     const posting = job("posting");
     const noDescription = job("no-description", {
       compensation: null,
@@ -164,15 +150,10 @@ describe("planSearchNotifications", () => {
       ),
     );
 
-    expect(plan.google.notifications.map((item) => item.url)).toEqual([
-      url(posting),
-    ]);
-    // The undated page is indexable through its full text, just not a
-    // JobPosting, so IndexNow still hears about it.
+    expect(plan.indexNow).toContain(url(posting));
     expect(plan.indexNow).toContain(url(undated));
     expect(plan.indexNow).not.toContain(url(stale));
     expect(plan.indexNow).not.toContain(url(closedToday));
-    expect(plan.counts.googleEligibleAfter).toBe(1);
   });
 
   it("does not announce a page whose only change is a newer source check", () => {
@@ -183,56 +164,7 @@ describe("planSearchNotifications", () => {
 
     const plan = planSearchNotifications(state([original]), state([rechecked]));
 
-    expect(plan.google.notifications).toEqual([]);
     expect(plan.indexNow).toEqual([]);
-  });
-
-  it("caps Google at the daily limit, newest updates first, then deletions", () => {
-    const day = (index: number) =>
-      `2026-${String(9 + Math.floor(index / 28)).padStart(2, "0")}-${String((index % 28) + 1).padStart(2, "0")}`;
-    const closed = Array.from({ length: 5 }, (_, index) =>
-      job(`closed-${index}`),
-    );
-    const opened = Array.from({ length: 210 }, (_, index) =>
-      job(`opened-${index}`, { postedAt: day(index % 40) }),
-    );
-
-    const plan = planSearchNotifications(state(closed), state(opened));
-    const { notifications, deferred } = plan.google;
-
-    expect(notifications).toHaveLength(200);
-    expect(notifications.every((item) => item.type === "URL_UPDATED")).toBe(
-      true,
-    );
-    const posted = notifications.map((item) => item.postedAt ?? "");
-    expect(posted).toEqual([...posted].sort().reverse());
-    expect(deferred).toHaveLength(15);
-    expect(deferred.slice(-5).map((item) => item.type)).toEqual(
-      Array(5).fill("URL_DELETED"),
-    );
-    expect(deferred[0]!.postedAt! <= posted.at(-1)!).toBe(true);
-  });
-
-  it("orders new pages before changed pages before deletions under a small limit", () => {
-    const changedOld = job("changed-old", { postedAt: "2026-09-01" });
-    const gone = job("gone", { postedAt: "2026-10-10" });
-    const freshNew = job("fresh-new", { postedAt: "2026-10-12" });
-    const olderNew = job("older-new", { postedAt: "2026-09-15" });
-
-    const plan = planSearchNotifications(
-      state([changedOld, gone], [changedOld, gone], "Old text."),
-      state([changedOld, freshNew, olderNew], undefined, "New text."),
-      { googleLimit: 3 },
-    );
-
-    expect(plan.google.notifications.map((item) => item.url)).toEqual([
-      url(freshNew),
-      url(olderNew),
-      url(changedOld),
-    ]);
-    expect(plan.google.deferred).toMatchObject([
-      { url: url(gone), type: "URL_DELETED" },
-    ]);
   });
 
   it("announces collection pages whose openings changed to IndexNow", () => {
@@ -289,8 +221,13 @@ describe("planSearchNotifications", () => {
 
     const plan = planSearchNotifications(EMPTY_SITE_STATE, state(records));
 
-    expect(plan.google.notifications).toHaveLength(2);
-    expect(plan.counts.googleEligibleBefore).toBe(0);
+    expect(plan.indexNow).toEqual(
+      expect.arrayContaining(records.map((record) => url(record))),
+    );
+    expect(plan.counts).toEqual({
+      indexableJobsBefore: 0,
+      indexableJobsAfter: 2,
+    });
   });
 });
 

@@ -15,7 +15,7 @@ import { GET as getServerCard } from "../.well-known/mcp.json/route";
 import { GET as getAgentsGuide } from "../agents.md/route";
 import { GET as getFilings } from "../api/records/filings/route";
 import { GET as getLlmsText } from "../llms.txt/route";
-import sitemap from "../sitemap";
+import { publicPageIndex } from "../publicPageIndex";
 
 import { createPublicMcpServer } from "@/adapters/mcp/publicServer";
 import { readBundledSnapshot } from "@/data/bundledSnapshots";
@@ -78,7 +78,7 @@ async function surfaces(): Promise<Record<string, string>> {
   return {
     "/data/jobs, JSON-LD included": renderToStaticMarkup(await DataPage()),
     "public-records.csv": await (await getCsv()).text(),
-    "sitemap.xml": JSON.stringify(await sitemap()),
+    "page index": JSON.stringify(await publicPageIndex()),
     "llms.txt": await (await getLlmsText()).text(),
     "agents.md": await getAgentsGuide().text(),
     "buffalo.json": await getPublicFacts().text(),
@@ -142,7 +142,7 @@ describe("public records by name, behind PUBLIC_RECORDS_NAMED_OPEN", () => {
     for (const surface of ["tools/list", "mcp.json", "llms.txt", "agents.md"]) {
       expect(found[surface], surface).toContain(FILINGS_TOOL);
     }
-    expect(found["sitemap.xml"]).toContain(FILINGS_PATH);
+    expect(found["page index"]).toContain(FILINGS_PATH);
     expect(found["/data/jobs, JSON-LD included"]).toContain(FILINGS_PATH);
   });
 

@@ -6,7 +6,7 @@ import { metadata as admin } from "../(authenticated)/admin/page";
 import { metadata as app } from "../(authenticated)/app/layout";
 import { metadata as cli } from "../cli/layout";
 import { metadata as about } from "../(public)/about/page";
-import sitemap from "../sitemap";
+import { publicPageIndex } from "../publicPageIndex";
 
 const NOINDEX = { index: false, follow: false };
 
@@ -29,7 +29,7 @@ describe("internal pages", () => {
   });
 
   it("lists neither /asks, which was cut, nor the retired Build-area and vision URLs", async () => {
-    const urls = (await sitemap()).map((entry) => new URL(entry.url).pathname);
+    const urls = (await publicPageIndex()).map(({ path }) => path);
     for (const path of [
       "/asks",
       "/shipped",

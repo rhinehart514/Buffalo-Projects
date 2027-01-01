@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { WEEKLY_MEETING_TIME } from "../src/incubator/weeklyNight";
+import { MOST_GOOGLE_PAGES } from "../src/lib/googlePages";
 import { eventPath } from "@/lib/pagePaths";
 
 import { openMap } from "./support/openMap";
@@ -171,7 +172,7 @@ test.describe("Searchable public inventory", () => {
     ).toContain("BreadcrumbList");
   });
 
-  test("publishes direct-answer guides and a quality-controlled sitemap", async ({
+  test("publishes direct-answer guides and a short sitemap", async ({
     page,
   }) => {
     await page.goto("/guides/learn-ai-buffalo", {
@@ -191,10 +192,15 @@ test.describe("Searchable public inventory", () => {
     expect(sitemapResponse.ok()).toBe(true);
     const sitemap = await sitemapResponse.text();
     expect(sitemap).toContain("/guides/learn-ai-buffalo");
-    expect(sitemap).toMatch(/\/jobs\/[a-z0-9-]+/);
-    expect(sitemap).toMatch(/\/events\/[a-z0-9-]+/);
-    expect(sitemap).not.toContain("/jobs/hiring-beta");
-    expect((sitemap.match(/<loc>/g) ?? []).length).toBeGreaterThan(500);
+    expect(sitemap).toContain("/jobs</loc>");
+    expect((sitemap.match(/<loc>/g) ?? []).length).toBeLessThanOrEqual(
+      MOST_GOOGLE_PAGES,
+    );
+    // Listed pages are Google's to keep; everything else asks it alone to go.
+    const jobs = await page.request.get("/jobs");
+    expect(jobs.headers()["x-robots-tag"]).toBeUndefined();
+    const town = await page.request.get("/jobs/location/buffalo");
+    expect(town.headers()["x-robots-tag"]).toBe("googlebot: noindex");
   });
 
   test("dynamic Job and Event misses keep the public 404 boundary", async ({
@@ -231,17 +237,8 @@ test.describe("Searchable public inventory", () => {
 
   test("opens a current location collection and continues to its Job", async ({
     page,
-    request,
   }) => {
-    const sitemapResponse = await request.get("/sitemap.xml");
-    expect(sitemapResponse.ok()).toBe(true);
-    const sitemap = await sitemapResponse.text();
-    const locationUrl = sitemap.match(
-      /<loc>(https?:\/\/[^<]+\/jobs\/location\/[a-z0-9-]+)<\/loc>/,
-    )?.[1];
-    expect(locationUrl).toBeTruthy();
-    const locationPath = new URL(locationUrl!).pathname;
-
+    const locationPath = "/jobs/location/buffalo";
     await page.goto(locationPath, { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", { level: 1, name: /^Jobs in / }),

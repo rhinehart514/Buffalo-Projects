@@ -21,7 +21,7 @@ import HomePage from "../(map)/(home)/page";
 import PublicMapPageRoute from "../(map)/map/page";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import sitemap from "../sitemap";
+import { publicPageIndex } from "../publicPageIndex";
 import { BUNDLED_JOBS, bundledProjection } from "@/test/publishedReads";
 
 const llmsText = await (await getLlmsText()).text();
@@ -58,54 +58,54 @@ describe("public discovery metadata", () => {
   it("indexes current public discovery without noindex routes", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt));
-    const entries = await sitemap();
+    const entries = await publicPageIndex();
 
-    expect(entries.some((entry) => entry.url.endsWith("/events"))).toBe(true);
-    expect(entries.some((entry) => entry.url.endsWith("/jobs"))).toBe(true);
-    expect(entries.some((entry) => entry.url.endsWith("/tuesdays"))).toBe(true);
+    expect(entries.some((entry) => entry.path.endsWith("/events"))).toBe(true);
+    expect(entries.some((entry) => entry.path.endsWith("/jobs"))).toBe(true);
+    expect(entries.some((entry) => entry.path.endsWith("/tuesdays"))).toBe(
+      true,
+    );
     expect(
-      entries.find((entry) => entry.url.endsWith("/tuesdays"))?.lastModified,
+      entries.find((entry) => entry.path.endsWith("/tuesdays"))?.lastModified,
     ).toBe("2026-12-07");
     expect(
       entries.some((entry) =>
-        /\/(?:spaces|cohorts|open-cohort)(?:\/|$)/u.test(
-          new URL(entry.url).pathname,
-        ),
+        /\/(?:spaces|cohorts|open-cohort)(?:\/|$)/u.test(entry.path),
       ),
     ).toBe(false);
     expect(
-      entries.some((entry) => entry.url.endsWith("/jobs/hiring-beta")),
+      entries.some((entry) => entry.path.endsWith("/jobs/hiring-beta")),
     ).toBe(false);
     expect(
-      entries.some((entry) => entry.url.endsWith("/guides/learn-ai-buffalo")),
+      entries.some((entry) => entry.path.endsWith("/guides/learn-ai-buffalo")),
     ).toBe(true);
     for (const path of [
       "/reports/buffalo-jobs",
       "/reports/buffalo-jobs/2026-08",
       "/reports/buffalo-jobs/2026-09",
     ]) {
-      expect(entries.some((entry) => entry.url.endsWith(path))).toBe(true);
+      expect(entries.some((entry) => entry.path.endsWith(path))).toBe(true);
     }
-    expect(entries.some((entry) => entry.url.includes("buffalo-jobs-"))).toBe(
+    expect(entries.some((entry) => entry.path.includes("buffalo-jobs-"))).toBe(
       false,
     );
     expect(
       entries.some((entry) =>
-        entry.url.endsWith("/methodology/jobs-and-events"),
+        entry.path.endsWith("/methodology/jobs-and-events"),
       ),
     ).toBe(true);
-    expect(entries.some((entry) => /\/jobs\/[a-z0-9-]+$/.test(entry.url))).toBe(
-      true,
-    );
+    expect(
+      entries.some((entry) => /\/jobs\/[a-z0-9-]+$/.test(entry.path)),
+    ).toBe(true);
     expect(
       entries.some(
         (entry) =>
-          /\/jobs\/(employer|location|sector)\/[a-z0-9-]+$/.test(entry.url) &&
+          /\/jobs\/(employer|location|sector)\/[a-z0-9-]+$/.test(entry.path) &&
           entry.lastModified !== undefined,
       ),
     ).toBe(true);
     const eventEntries = entries.filter((entry) =>
-      /\/events\/[a-z0-9-]+$/.test(entry.url),
+      /\/events\/[a-z0-9-]+$/.test(entry.path),
     );
     expect(eventEntries.length).toBeGreaterThan(0);
     expect(
@@ -117,7 +117,7 @@ describe("public discovery metadata", () => {
     ).toBe(true);
     // Role pages are listed only once they have five openings.
     const rolePaths = entries
-      .map((entry) => new URL(entry.url).pathname)
+      .map((entry) => entry.path)
       .filter((path) => path.startsWith("/jobs/role/"));
     expect(rolePaths.length).toBeGreaterThan(0);
     expect(rolePaths).toEqual(
@@ -125,10 +125,12 @@ describe("public discovery metadata", () => {
         .filter((role) => role.indexable)
         .map((role) => role.path),
     );
-    expect(entries.some((entry) => entry.url.endsWith("/jobs/pay"))).toBe(true);
+    expect(entries.some((entry) => entry.path.endsWith("/jobs/pay"))).toBe(
+      true,
+    );
     // Every WNY town with enough current openings, not a fixed list.
     const locationSlugs = entries
-      .map((entry) => /\/jobs\/location\/([a-z0-9-]+)$/.exec(entry.url)?.[1])
+      .map((entry) => /\/jobs\/location\/([a-z0-9-]+)$/.exec(entry.path)?.[1])
       .filter((slug): slug is string => Boolean(slug));
     expect(locationSlugs).toEqual(
       readJobCollections(new Date(), BUNDLED_JOBS).indexableCities.map(
@@ -139,7 +141,7 @@ describe("public discovery metadata", () => {
     const employerTowns = entries
       .map(
         (entry) =>
-          /\/jobs\/employer\/([a-z0-9-]+\/[a-z0-9-]+)$/.exec(entry.url)?.[1],
+          /\/jobs\/employer\/([a-z0-9-]+\/[a-z0-9-]+)$/.exec(entry.path)?.[1],
       )
       .filter((path): path is string => Boolean(path));
     expect(employerTowns.length).toBeGreaterThan(0);
@@ -153,8 +155,10 @@ describe("public discovery metadata", () => {
     );
     // No Builder is public, so no profile is listed; the builder door is,
     // since it takes an idea or an address from anyone.
-    expect(entries.some((entry) => entry.url.includes("/b/"))).toBe(false);
-    expect(entries.some((entry) => entry.url.endsWith("/projects"))).toBe(true);
+    expect(entries.some((entry) => entry.path.includes("/b/"))).toBe(false);
+    expect(entries.some((entry) => entry.path.endsWith("/projects"))).toBe(
+      true,
+    );
 
     // The footer's account slot is the email door when signed out, so no
     // public link points at a private account route, and none belongs in the
@@ -166,17 +170,15 @@ describe("public discovery metadata", () => {
     const inheritedRoute =
       /^\/(?:app|join|b(?:\/|$)|api(?:\/|$)|mcp(?:\/|$)|targets(?:\/|$)|opportunities(?:\/|$))/;
     expect(publicHrefs.filter((href) => inheritedRoute.test(href))).toEqual([]);
-    expect(
-      entries.some((entry) => inheritedRoute.test(new URL(entry.url).pathname)),
-    ).toBe(false);
+    expect(entries.some((entry) => inheritedRoute.test(entry.path))).toBe(
+      false,
+    );
     // The public API documentation is a discovery page, not an account route.
-    expect(
-      entries.some((entry) => new URL(entry.url).pathname === "/developers"),
-    ).toBe(true);
+    expect(entries.some((entry) => entry.path === "/developers")).toBe(true);
   });
 
   it("lists the builder door and no builder or project pages", async () => {
-    const paths = (await sitemap()).map(({ url }) => new URL(url).pathname);
+    const paths = (await publicPageIndex()).map(({ path }) => path);
     expect(paths).toContain("/projects");
     expect(paths.some((path) => path.startsWith("/b/"))).toBe(false);
   });

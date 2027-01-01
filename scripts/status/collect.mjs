@@ -56,7 +56,6 @@ export const OWED_ENV_KEYS = [
   { keys: ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"], why: "saved-search digests only render, never send" },
   { keys: ["UNSUBSCRIBE_SECRET"], why: "digests cannot carry unsubscribe links, so they are not sent" },
   { keys: ["JOB_REPORT_IP_SALT"], why: "repeat job reports only group within one server process (a production variable)" },
-  { keys: ["GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64"], why: "Google Indexing API notifications are skipped" },
   { keys: ["INDEXNOW_KEY"], why: "IndexNow (Bing and others) notifications are skipped" },
 ];
 

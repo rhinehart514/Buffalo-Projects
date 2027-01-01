@@ -1,135 +1,14 @@
 import type { MetadataRoute } from "next";
 
-import { publicPage as aboutPage } from "./(public)/about/publicPage";
-import { publicPage as changelogPage } from "./(public)/changelog/publicPage";
-import { publicPage as addressPage } from "./(public)/data/address/publicPage";
-import { filingsPublicPages } from "./(public)/data/filings/publicPage";
-import { citationKitPublicPages } from "./(public)/data/jobs/cite/publicPage";
-import { dataPublicPage } from "./(public)/data/jobs/publicPage";
-import { publicPage as developersPage } from "./(public)/developers/publicPage";
-import { publicPage as artsAwardsPage } from "./(public)/funding/arts/publicPage";
-import { fundingPublicPages } from "./(public)/funding/publicPage";
-import { guidePublicPages } from "./(public)/guides/publicPages";
-import { publicPage as privacyPage } from "./(public)/legal/privacy/publicPage";
-import { publicPage as termsPage } from "./(public)/legal/terms/publicPage";
-import { publicPage as methodologyPage } from "./(public)/methodology/jobs-and-events/publicPage";
-import { sellingPublicPages } from "./(public)/places-to-sell/publicPage";
-import { sellPublicPages } from "./(public)/sell/publicPage";
-import { publicPage as supportPage } from "./(public)/support/publicPage";
-import { publicPage as tuesdaysPage } from "./(public)/tuesdays/publicPage";
+import { publicPageIndex } from "./publicPageIndex";
 
-import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
-import { mapIndexPage, mapPage } from "@/composition/publicMapPages";
-import { eventIndexPage, eventPublicPages } from "@/events/publicPages";
-import { readEventContext, type EventReadContext } from "@/events/readContext";
-import { collectionHoldsIndex } from "@/jobs/history/jobHistoryLedger";
-import { hasJobDescription } from "@/jobs/jobDescriptionText";
-import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
-import { jobIndexPage, newestFirstSeen } from "@/jobs/publicPages";
-import {
-  jobPath,
-  MIN_INDEXABLE_COLLECTION_JOBS,
-} from "@/jobs/publicPresentation";
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import { PROJECTS_PATH } from "@/lib/pagePaths";
-import { sitemapEntries, type PublicPageDescriptor } from "@/lib/publicPages";
-import {
-  employersPage,
-  organizationIndexPage,
-  organizationPublicPages,
-} from "@/organizations/publicPages";
-import {
-  buffaloNowProjection,
-  type BuffaloNowProjection,
-} from "@/queries/buffaloNow";
-import {
-  ENTRY_LEVEL_IT_PATH,
-  type JobPagesState,
-  listJobDetailPages,
-  listJobListPages,
-} from "@/queries/jobListPages";
-import { liveReleases } from "@/releases/releases";
-import { reportPublicPages } from "@/reports/publicPages";
+import { isGooglePage } from "@/lib/googlePages";
+import { sitemapEntries } from "@/lib/publicPages";
 
 export const revalidate = 3600;
 
-function staticPublicPages(
-  context: EventReadContext,
-  projection: BuffaloNowProjection,
-): PublicPageDescriptor[] {
-  return [
-    mapIndexPage(),
-    mapPage(),
-    eventIndexPage(context),
-    jobIndexPage(),
-    organizationIndexPage(),
-    employersPage(),
-    tuesdaysPage,
-    {
-      ...changelogPage,
-      lastModified:
-        liveReleases(context.today)[0]?.date ?? changelogPage.lastModified,
-    },
-    // The builder door, Your projects: it takes an idea or an address from
-    // anyone. Nothing about a builder is public (12/9), so no /b/ pages.
-    { path: PROJECTS_PATH, changeFrequency: "daily", priority: 0.7 },
-    ...guidePublicPages(context),
-    ...fundingPublicPages(context.today),
-    ...sellingPublicPages(context.today),
-    ...sellPublicPages(),
-    artsAwardsPage,
-    addressPage,
-    ...filingsPublicPages(),
-    aboutPage,
-    methodologyPage,
-    dataPublicPage(),
-    ...citationKitPublicPages(projection),
-    developersPage,
-    ...reportPublicPages(),
-    termsPage,
-    privacyPage,
-    { path: "/legal/credits", lastModified: "2026-12-18" },
-    supportPage,
-  ];
-}
-
-/**
- * A list is dated by when it last gained an opening and an opening by when we
- * first saw it: a lastmod that moves with every source check teaches Google to
- * ignore it.
- */
-function jobPages(state: JobPagesState): PublicPageDescriptor[] {
-  const { generatedAt } = PUBLISHED_JOBS_SNAPSHOT;
-  return [
-    ...listJobListPages(state, (kind, slug, openings) =>
-      collectionHoldsIndex(kind, slug, openings, MIN_INDEXABLE_COLLECTION_JOBS),
-    ).map(({ path, priority, jobs }) => ({
-      path,
-      lastModified:
-        path === ENTRY_LEVEL_IT_PATH ? generatedAt : newestFirstSeen(jobs),
-      changeFrequency: "daily" as const,
-      priority,
-    })),
-    ...listJobDetailPages(state, hasJobDescription).map((job) => ({
-      path: jobPath(job),
-      lastModified: jobFirstSeenAt(job, generatedAt),
-      changeFrequency: "weekly" as const,
-      priority: 0.65,
-    })),
-  ];
-}
-
+/** The chosen pages that have something on them today. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [jobs, context, organizations] = await Promise.all([
-    readJobsSnapshot(),
-    readEventContext(),
-    organizationPublicPages(),
-  ]);
-  const projection = buffaloNowProjection(jobs, context);
-  return sitemapEntries([
-    ...staticPublicPages(context, projection),
-    ...organizations,
-    ...jobPages({ snapshot: jobs, projection, now: new Date() }),
-    ...eventPublicPages(context),
-  ]);
+  const pages = await publicPageIndex();
+  return sitemapEntries(pages.filter(({ path }) => isGooglePage(path)));
 }

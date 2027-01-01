@@ -6,13 +6,9 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
   test.describe.configure({ mode: "serial" });
   test.setTimeout(120_000);
 
-  test("published records can be discovered from both indexes", async ({
+  test("a published record can be found from the directory", async ({
     page,
-    request,
   }) => {
-    expect(await (await request.get("/sitemap.xml")).text()).toContain(
-      "/organizations/integration-review-organization",
-    );
     await page.goto("/organizations", { waitUntil: "domcontentloaded" });
     await page
       .getByRole("searchbox", { name: "Filter organizations" })

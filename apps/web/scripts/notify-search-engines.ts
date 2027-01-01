@@ -1,6 +1,5 @@
 #!/usr/bin/env tsx
 import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
-import { type GoogleNotification } from "../src/searchNotifications/notificationContract";
 import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
 /**
  * Tells search engines which public pages changed between two published
@@ -15,24 +14,12 @@ import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
  *                                      replaced, in storage mode)
  *   pnpm search:notify --backfill      announce every current page once
  *   pnpm search:notify --dry-run       print what would be sent; send nothing
- *   pnpm search:notify --cohort        print every current job page as CSV
- *                                      (url, employer, posted week, sent,
- *                                      sentAt) for comparing index rates of
- *                                      sent and not-yet-sent pages; sends
- *                                      nothing
  *
- * Google (Indexing API, job pages with JobPosting data only, default 200 per
- * Pacific calendar day) needs GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64.
- * Accepted notifications are logged to SEARCH_NOTIFY_SENT_LOG (default
- * ~/.buffalo-projects/state/google-indexing-sent.jsonl), so each daily run
- * keeps about 50 for the refresh's changes and closed jobs and spends the
- * rest on job pages Google has never been sent, in URL-hash order.
- * GOOGLE_INDEXING_DAILY_LIMIT overrides the 200-a-day quota once Google
- * raises it. IndexNow (Bing, Yandex
- * and others) needs INDEXNOW_KEY, also set in the deployment so
- * /indexnow-key.txt serves it. Without either, that engine is skipped. A
- * failed notification is logged; the exit code is 0 unless the data could
- * not be read.
+ * IndexNow (Bing, Yandex and others) needs INDEXNOW_KEY, also set in the
+ * deployment so /indexnow-key.txt serves it; without it nothing is sent.
+ * Google is never told: it reads the short sitemap (src/lib/googlePages.ts).
+ * A failed notification is logged and its pages wait in SEARCH_NOTIFY_PENDING
+ * for the next run; the exit code is 0 unless the data could not be read.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -43,16 +30,13 @@ import { z } from "zod";
 
 import { parseJobsSnapshot } from "../src/jobs/history/jobChanges";
 import { EventsArtifactSchema } from "../src/events/schema";
-import { employerName, jobPath } from "../src/jobs/publicPresentation";
 import { JobDescriptionsSchema } from "../src/jobs/descriptionsSchema";
 import { notifySearchEngines } from "../src/searchNotifications/notify";
 
 import {
-  defaultSentLogPath,
-  fileSentLog,
-  withSentLogTransaction,
-  type SentEntry,
-} from "../src/searchNotifications/sentLog";
+  defaultPendingPagesPath,
+  withPendingPages,
+} from "../src/searchNotifications/pendingPages";
 import {
   EMPTY_SITE_STATE,
   planSearchNotifications,
@@ -145,63 +129,9 @@ function defaultBase(): string {
   return `${last}~1`;
 }
 
-/** Monday of the posting's week, so cohorts compare like with like. */
-function postedWeek(postedAt: string | null): string {
-  if (!postedAt) {
-    return "";
-  }
-  const day = new Date(`${postedAt.slice(0, 10)}T12:00:00Z`);
-  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
-  return day.toISOString().slice(0, 10);
-}
-
-function csvField(value: string): string {
-  return /[",\n]/u.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
-}
-
-function printCohort(
-  eligible: readonly GoogleNotification[],
-  after: PublishedSiteState,
-  sent: readonly SentEntry[],
-): void {
-  const employers = new Map(
-    after.jobs.jobs.map((job) => [jobPath(job), employerName(job)]),
-  );
-  const firstSent = new Map<string, SentEntry>();
-  for (const entry of sent) {
-    if (entry.type === "URL_UPDATED" && !firstSent.has(entry.url)) {
-      firstSent.set(entry.url, entry);
-    }
-  }
-  console.log("url,employer,posted_week,sent,sent_at,sent_reason");
-  for (const page of eligible) {
-    const path = new URL(page.url).pathname;
-    const entry = firstSent.get(page.url);
-    console.log(
-      [
-        page.url,
-        employers.get(path) ?? "",
-        postedWeek(page.postedAt),
-        entry ? "yes" : "no",
-        entry?.sentAt ?? "",
-        entry?.reason ?? "",
-      ]
-        .map(csvField)
-        .join(","),
-    );
-  }
-}
-
-/** A raised Indexing API quota, or undefined for Google's default. */
-function dailyLimit(value: string | undefined): number | undefined {
-  const limit = Number(value);
-  return Number.isInteger(limit) && limit > 0 ? limit : undefined;
-}
-
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
-  const cohort = args.includes("--cohort");
   const backfill = args.includes("--backfill");
   const baseArgument = args
     .find((argument) => argument.startsWith("--base="))
@@ -212,7 +142,6 @@ async function main(): Promise<void> {
   const unknown = args.filter(
     (argument) =>
       argument !== "--dry-run" &&
-      argument !== "--cohort" &&
       argument !== "--backfill" &&
       !argument.startsWith("--base=") &&
       !argument.startsWith("--base-dir="),
@@ -240,36 +169,20 @@ async function main(): Promise<void> {
         ? siteState(readCommitted(base))
         : EMPTY_SITE_STATE;
   const after = siteState(readWorking);
-  const diff = planSearchNotifications(before, after);
-  // With the sent log, a backfill is the backlog alone, in URL-hash order;
-  // treating every page as new would send the newest ones first every time.
-  const plan = backfill
-    ? { ...diff, google: { ...diff.google, notifications: [], deferred: [] } }
-    : diff;
-  const sentLogPath = defaultSentLogPath(process.env);
-  const sentLog = fileSentLog(sentLogPath);
-
-  if (cohort) {
-    printCohort(plan.google.eligible, after, sentLog.read());
-    return;
-  }
+  const plan = planSearchNotifications(before, after);
+  const pendingPath = defaultPendingPagesPath(process.env);
 
   console.log(
     `search notifications: ${base ? `base ${base} (${before.jobs.generatedAt})` : "backfill"} -> working tree (${after.jobs.generatedAt})`,
   );
   console.log(
-    `job pages with JobPosting data ${plan.counts.googleEligibleBefore} -> ${plan.counts.googleEligibleAfter}; indexable job pages ${plan.counts.indexableJobsBefore} -> ${plan.counts.indexableJobsAfter}`,
-  );
-  const byType = (type: string) =>
-    plan.google.notifications.filter((item) => item.type === type).length;
-  console.log(
-    `google: ${byType("URL_UPDATED")} URL_UPDATED, ${byType("URL_DELETED")} URL_DELETED, ${plan.google.deferred.length} deferred; indexnow: ${plan.indexNow.length} URLs`,
+    `indexable job pages ${plan.counts.indexableJobsBefore} -> ${plan.counts.indexableJobsAfter}; indexnow: ${plan.indexNow.length} URLs`,
   );
 
-  const transaction = await withSentLogTransaction(
-    sentLogPath,
+  const transaction = await withPendingPages(
+    pendingPath,
     { readOnly: dryRun },
-    async (sentLog) => {
+    async (pending) => {
       await notifySearchEngines(
         plan,
         { dryRun },
@@ -283,17 +196,14 @@ async function main(): Promise<void> {
               signal: AbortSignal.timeout(15_000),
             }),
           log: (line) => console.log(line),
-          sentLog,
-          googleDailyLimit: dailyLimit(
-            process.env["GOOGLE_INDEXING_DAILY_LIMIT"],
-          ),
+          pending,
         },
       );
     },
   );
   if (transaction.kind === "locked") {
     console.log(
-      `search notifications: another run holds ${sentLogPath}.lock; skipping`,
+      `search notifications: another run holds ${pendingPath}.lock; skipping`,
     );
   }
 }
