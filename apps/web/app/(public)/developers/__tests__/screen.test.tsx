@@ -126,10 +126,10 @@ describe("DevelopersScreen", () => {
     ).toBeInTheDocument();
     expect(
       within(limits).getByRole("link", { name: "Accuracy log" }),
-    ).toHaveAttribute("href", "/methodology/jobs-and-events#accuracy");
+    ).toHaveAttribute("href", "/about#accuracy");
     expect(
       within(limits).getByRole("link", { name: "Which jobs we cover" }),
-    ).toHaveAttribute("href", "/methodology/jobs-and-events#coverage");
+    ).toHaveAttribute("href", "/about#coverage");
     expect(
       within(limits).getByRole("link", { name: "CC BY 4.0" }),
     ).toHaveAttribute("href", "https://creativecommons.org/licenses/by/4.0/");

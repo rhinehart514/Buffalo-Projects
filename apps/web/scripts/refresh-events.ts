@@ -57,7 +57,7 @@ const sourcePageCache = fileSourcePageCache(
 /** Network page reads per run; the rest wait for the next run's cache misses. */
 const MAX_SOURCE_PAGE_READS = 250;
 const sourcePages = sourcePageReader({
-  userAgent: `${EVENTS_USER_AGENT} (+https://buffaloprojects.com/methodology/jobs-and-events)`,
+  userAgent: `${EVENTS_USER_AGENT} (+https://buffaloprojects.com/about)`,
   cache: sourcePageCache,
   maxReads: MAX_SOURCE_PAGE_READS,
 });

@@ -19,7 +19,6 @@ export const DEFAULT_ROUTES = [
   "/reports",
   "/signin",
   "/about",
-  "/methodology/jobs-and-events",
 ];
 
 const DEFAULT_WIDTHS = [390, 1440];

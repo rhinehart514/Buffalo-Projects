@@ -1170,7 +1170,7 @@ export function JobsEditionReport({
         spatialCoverage: WESTERN_NEW_YORK,
         dateModified: edition.rebuiltOn,
         creator: BUFFALO_PROJECTS_ORGANIZATION,
-        measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
+        measurementTechnique: `${SITE_URL}/about#how-we-check`,
         distribution: {
           "@type": "DataDownload",
           encodingFormat: "text/csv",
@@ -1658,7 +1658,7 @@ export function JobsEditionReport({
               <p>
                 Listings can change after checking, sources can fail, and this
                 is not a complete census of regional hiring. Read the{" "}
-                <Link href="/methodology/jobs-and-events">
+                <Link href="/about#how-we-check">
                   jobs and events methodology
                 </Link>{" "}
                 for how sources are chosen and checked, or search{" "}

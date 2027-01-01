@@ -9,7 +9,6 @@ import { publicPage as developersPage } from "../(public)/developers/publicPage"
 import { publicPage as artsAwardsPage } from "../(public)/funding/arts/publicPage";
 import { fundingPublicPages } from "../(public)/funding/publicPage";
 import { guidePublicPages } from "../(public)/guides/publicPages";
-import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
 import { sellingPublicPages } from "../(public)/places-to-sell/publicPage";
 import { reportDiscoveryPages } from "../(public)/reports/publicPages";
 import { publicPage as tuesdaysPage } from "../(public)/tuesdays/publicPage";
@@ -108,7 +107,7 @@ ${llmsPageLinks([eventIndexPage(), weekendPage()])}
 - [OpenAPI description](${SITE_URL}/api/openapi.json): Capabilities you can call at /api/capabilities/<name>, with what each takes and gives. The ones that only read public facts need no key.
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.
 - [Jobs source quality scorecard](${SITE_URL}/api/jobs/sources): JSON, per source: postings, share stating pay, work mode, employment type, and posted date, and the latest weekly accuracy audit or not-yet-audited. Corpus totals are also in /api/jobs coverage.quality.
-${llmsPageLinks([methodologyPage])}
+- [How jobs and events are checked](${SITE_URL}/about#how-we-check): How sources are collected, checked, and credited.
 ${llmsPageLinks([dataPageFactory(), citationKitPublicPage()])}
 ${llmsPageLinks(reportDiscoveryPages())}
 

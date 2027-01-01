@@ -10,10 +10,8 @@ import { fundingPublicPages } from "./(public)/funding/publicPage";
 import { guidePublicPages } from "./(public)/guides/publicPages";
 import { publicPage as privacyPage } from "./(public)/legal/privacy/publicPage";
 import { publicPage as termsPage } from "./(public)/legal/terms/publicPage";
-import { publicPage as methodologyPage } from "./(public)/methodology/jobs-and-events/publicPage";
 import { sellingPublicPages } from "./(public)/places-to-sell/publicPage";
 import { sellPublicPages } from "./(public)/sell/publicPage";
-import { publicPage as supportPage } from "./(public)/support/publicPage";
 import { publicPage as tuesdaysPage } from "./(public)/tuesdays/publicPage";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
@@ -89,15 +87,12 @@ function staticPublicPages(
     addressPage,
     ...filingsPublicPages(),
     aboutPage,
-    methodologyPage,
     dataPublicPage(),
     ...citationKitPublicPages(projection),
     developersPage,
     ...reportPublicPages(),
     termsPage,
     privacyPage,
-    { path: "/legal/credits", lastModified: "2026-12-18" },
-    supportPage,
   ];
 }
 

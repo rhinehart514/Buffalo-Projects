@@ -127,8 +127,7 @@ export default async function JobRolesPage() {
             they posted. Roles are our automated reading of each posting into
             O*NET-SOC occupations. Only part of the jobs index is read so far,
             and a role with fewer than five current openings is left off this
-            list.{" "}
-            <Link href="/methodology/jobs-and-events">How the index works</Link>
+            list. <Link href="/about#how-we-check">How the index works</Link>
           </IndexNote>
           <IndexNote>{ONET_ATTRIBUTION}</IndexNote>
         </>

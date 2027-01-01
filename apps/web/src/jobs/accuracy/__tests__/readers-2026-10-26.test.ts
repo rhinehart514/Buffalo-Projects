@@ -32,7 +32,7 @@ import {
 
 const CHECKED_ON = "2026-10-26";
 const AUDIT_AGENT =
-  "BuffaloProjectsAccuracyAudit/1.0 (+https://buffaloprojects.com/methodology/jobs-and-events)";
+  "BuffaloProjectsAccuracyAudit/1.0 (+https://buffaloprojects.com/about)";
 const fixtures = join(
   dirname(fileURLToPath(import.meta.url)),
   "..",
@@ -394,7 +394,7 @@ describe("RecruitFront reader", () => {
           title: "Substitute Building Maintenance Mechanics",
           location: place("Angola", "14006"),
           postedAt: "2026-07-21",
-    // The posting's explicit appointment field states a temporary role.
+          // The posting's explicit appointment field states a temporary role.
           employmentType: "temporary",
           pay: hourly(21.36),
         }),

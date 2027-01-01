@@ -215,7 +215,7 @@ export default async function PostedPayPage() {
         dateModified: checkedAt,
         spatialCoverage: WESTERN_NEW_YORK,
         creator: BUFFALO_PROJECTS_ORGANIZATION,
-        measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
+        measurementTechnique: `${SITE_URL}/about#how-we-check`,
         distribution: {
           "@type": "DataDownload",
           encodingFormat: "text/csv",
@@ -284,7 +284,7 @@ export default async function PostedPayPage() {
             O*NET-SOC occupations, and only part of the index is read so far.{" "}
             <Link
               className="text-link underline underline-offset-4"
-              href="/methodology/jobs-and-events"
+              href="/about#how-we-check"
             >
               How the index works
             </Link>

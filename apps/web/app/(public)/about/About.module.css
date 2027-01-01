@@ -1,22 +1,55 @@
 .story {
   color: var(--color-ink-2);
-  font-size: var(--text-read);
-  line-height: var(--text-read--line-height);
 }
 
-.story > section {
-  padding: calc(var(--spacing) * 6) 0;
-  scroll-margin-top: 80px;
+.story :is(h2, h3)[id] {
+  scroll-margin-top: calc(var(--layout-nav-offset) + var(--page-top));
 }
 
-.story > section > h2 {
-  margin: 0;
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--spacing) * 5);
+}
+
+.jump > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-row);
   color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-variant-numeric: normal;
-  font-size: var(--text-title);
-  line-height: var(--leading-snug);
-  letter-spacing: var(--text-title--letter-spacing);
-  font-weight: var(--font-weight-medium);
-  text-wrap: balance;
+  font-size: var(--text-control);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 4px;
+}
+
+.jump > a:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .jump > a {
+    min-height: var(--size-touch);
+  }
+}
+
+.log > summary {
+  width: fit-content;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.log > summary:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .log > summary {
+    padding-block: calc(var(--spacing) * 2.5);
+  }
 }

@@ -439,7 +439,7 @@ Both audits are read-only unless told otherwise, read each source one request at
 
 Flags: `apps/web/scripts/jobs-accuracy-audit.ts` and `apps/web/scripts/events-accuracy-audit.ts` (`pnpm jobs:audit`, `pnpm events:audit`).
 
-Kill switches: `JOBS_ACCURACY_AUDIT=off` and `EVENTS_ACCURACY_AUDIT=off` exit without fetching. To take the public number down, remove its section from the methodology page; reports stay as history.
+Kill switches: `JOBS_ACCURACY_AUDIT=off` and `EVENTS_ACCURACY_AUDIT=off` exit without fetching. To take the public number down, remove its section from the About page; reports stay as history.
 
 ### Jobs: what is checked
 

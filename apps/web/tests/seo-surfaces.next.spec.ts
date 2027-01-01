@@ -29,7 +29,7 @@ test.describe("Searchable public inventory", () => {
       await page.route(/google-analytics\.com\//, (route) =>
         route.fulfill({ status: 204, body: "" }),
       );
-      await page.goto("https://buffaloprojects.com/guides/buffalo-jobs", {
+      await page.goto("https://buffaloprojects.com/guides/learn-ai-buffalo", {
         waitUntil: "domcontentloaded",
       });
       await expect(

@@ -219,7 +219,6 @@ export const PUBLIC_FOOTER_GROUPS = [
       { href: "/funding", label: "Funding" },
       { href: "/places-to-sell", label: "Places to sell" },
       { href: MAP_PATH, label: "Map" },
-      { href: "/guides/buffalo-jobs", label: "Jobs guide" },
       { href: "/data/address", label: "Look up an address" },
       { href: "/data/jobs", label: "Jobs data" },
       { href: JOBS_EDITIONS_PATH, label: "Jobs report" },
@@ -231,11 +230,11 @@ export const PUBLIC_FOOTER_GROUPS = [
     links: [
       { href: "/about", label: "About" },
       { href: "/changelog", label: "What’s new" },
-      { href: "/methodology/jobs-and-events", label: "Methodology" },
-      { href: "/support", label: "Support" },
+      { href: "/about#contact", label: "Write to us" },
+      { href: "/about#how-we-check", label: "How we check" },
       { href: "/legal/privacy", label: "Privacy" },
       { href: "/legal/terms", label: "Terms" },
-      { href: "/legal/credits", label: "Photo credits" },
+      { href: "/about#credits", label: "Credits" },
     ],
   },
 ] as const satisfies readonly FooterGroup[];
@@ -250,13 +249,12 @@ export const PUBLIC_FOOTER_LINKS = PUBLIC_FOOTER_GROUPS.flatMap(
 const MAP_SITE_HREFS = new Set<string>([
   "/organizations",
   "/about",
-  "/guides/buffalo-jobs",
   "/guides/learn-ai-buffalo",
   JOBS_EDITIONS_PATH,
-  "/methodology/jobs-and-events",
+  "/about#how-we-check",
   "/legal/privacy",
   "/legal/terms",
-  "/legal/credits",
+  "/about#credits",
 ]);
 
 export const MAP_SITE_LINKS = PUBLIC_FOOTER_LINKS.filter((link) =>

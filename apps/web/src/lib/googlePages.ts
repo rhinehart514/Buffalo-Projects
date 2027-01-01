@@ -18,10 +18,8 @@ const GOOGLE_PAGES: ReadonlySet<string> = new Set([
   "/employers",
   "/legal/privacy",
   "/legal/terms",
-  "/methodology/jobs-and-events",
   "/organizations",
   "/projects",
-  "/support",
   "/tuesdays",
 
   // Work

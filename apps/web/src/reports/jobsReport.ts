@@ -444,7 +444,7 @@ function techEditionReport(
 const JOBS_REPORT_SOURCES = [
   {
     name: "Employer career sites and public job boards Buffalo Projects reads, each opening checked at its source",
-    url: siteUrl("/methodology/jobs-and-events"),
+    url: siteUrl("/about#how-we-check"),
   },
   {
     name: "BLS Quarterly Census of Employment and Wages (expected openings)",
@@ -459,7 +459,7 @@ const JOBS_REPORT_SOURCES = [
 const TECH_REPORT_SOURCES = [
   {
     name: "The committed Buffalo Projects job history: every posting placed in Western New York, by day",
-    url: siteUrl("/methodology/jobs-and-events"),
+    url: siteUrl("/about#how-we-check"),
   },
   { name: ONET_ATTRIBUTION, url: "https://www.onetcenter.org/database.html" },
 ];

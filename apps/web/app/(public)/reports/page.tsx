@@ -133,7 +133,7 @@ export default async function ReportsPage() {
         <>
           What Buffalo and Western New York employers are posting, read from
           their own career systems. Each report links its data and{" "}
-          <Link className={underline} href="/methodology/jobs-and-events">
+          <Link className={underline} href="/about#how-we-check">
             method
           </Link>
           . For every posting since August, updated daily, see{" "}

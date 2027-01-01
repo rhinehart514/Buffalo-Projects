@@ -6,7 +6,7 @@ import styles from "./PlaceBand.module.css";
 import { ResolvingImage } from "@/components/ui/ResolvingImage";
 
 /**
- * A place's photo on a record's cover; its credit is on /legal/credits.
+ * A place's photo on a record's cover; its credit is on /about#credits.
  * `mark` sits on its lower edge: the organization's logo.
  */
 export function PlaceBand({

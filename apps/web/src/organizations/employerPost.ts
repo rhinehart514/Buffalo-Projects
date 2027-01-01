@@ -159,7 +159,7 @@ async function requestEmployer(
       return {
         status: "held",
         said: `${job.fields.title} isn’t posted. We couldn’t add ${employer.name} under this email. Write to us and we’ll sort it out.`,
-        returnTo: "/support",
+        returnTo: "/about#contact",
       };
     }
     throw error;

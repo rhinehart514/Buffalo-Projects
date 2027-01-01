@@ -1,3 +1,4 @@
+import { DetailSection } from "@/components/patterns/Detail";
 import type { CorrectionLogEntry } from "@/reports/corrections";
 
 const SCOPE_LABELS: Record<CorrectionLogEntry["scope"], string> = {
@@ -12,30 +13,17 @@ export function CorrectionsSection({
   entries: readonly CorrectionLogEntry[];
 }) {
   return (
-    <section
-      id="corrections"
-      aria-labelledby="corrections-heading"
-      className="mt-16 text-ink-2"
-    >
-      <h2
-        id="corrections-heading"
-        className="text-title leading-snug font-medium text-ink"
-      >
-        Corrections
-      </h2>
-      <p className="mt-4">
+    <DetailSection id="corrections" title="Corrections">
+      <p>
         When we find that something we published was wrong, we fix it and record
         the fix here with the date it went out. A correction to a monthly report
         also appears at the top of that report.
       </p>
       {entries.length > 0 ? (
-        <ul className="mt-4 space-y-3">
+        <ul className="max-w-(--page-measure) space-y-3">
           {entries.map((entry) => (
             <li key={`${entry.on}:${entry.scope}:${entry.text}`}>
-              <time
-                dateTime={entry.on}
-                className="font-sans text-control text-ink"
-              >
+              <time dateTime={entry.on} className="text-ink">
                 {entry.on}
               </time>{" "}
               <span className="text-ink">{SCOPE_LABELS[entry.scope]}.</span>{" "}
@@ -44,8 +32,8 @@ export function CorrectionsSection({
           ))}
         </ul>
       ) : (
-        <p className="mt-4">No corrections yet.</p>
+        <p>No corrections yet.</p>
       )}
-    </section>
+    </DetailSection>
   );
 }

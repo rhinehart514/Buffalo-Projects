@@ -95,7 +95,7 @@ const manifest = (tools: readonly string[]) => ({
     agents_md: publicPageUrl("/agents.md"),
     llms_txt: publicPageUrl("/llms.txt"),
     about: publicPageUrl("/about"),
-    jobs_methodology: publicPageUrl("/methodology/jobs-and-events"),
+    jobs_methodology: publicPageUrl("/about#how-we-check"),
     record_schemas: PUBLIC_SCHEMA_URLS,
   },
 });
