@@ -19,7 +19,7 @@ import {
 } from "@/composition/publicFeeds";
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { OPEN_WIDGET_PATHS } from "@/embeds/snippets";
-import { eventIndexPage } from "@/events/publicPages";
+import { eventIndexPage, weekendPage } from "@/events/publicPages";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { jobIndexPage } from "@/jobs/publicPages";
 import { agentPageLinks } from "@/lib/publicPages";
@@ -84,7 +84,7 @@ ${agentPageLinks([organizationIndexPage(), employersPage()])}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
 ${agentPageLinks([tuesdaysPage])}
 ${agentPageLinks([changelogPage])}
-${agentPageLinks([eventIndexPage()])}
+${agentPageLinks([eventIndexPage(), weekendPage()])}
 ${agentPageLinks([jobIndexPage()])}
 ${agentPageLinks(fundingPublicPages().slice(0, 1))}
 ${agentPageLinks(sellingPublicPages().slice(0, 1))}

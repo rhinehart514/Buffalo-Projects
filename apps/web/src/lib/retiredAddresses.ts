@@ -107,7 +107,7 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
   { from: "/events/this-week", to: "/events", status: 301, query: "keep" },
   {
     from: "/events/this-weekend",
-    to: "/events?when=weekend",
+    to: "/weekend",
     status: 301,
     query: "keep",
   },

@@ -18,7 +18,12 @@ import { publicPage as tuesdaysPage } from "./(public)/tuesdays/publicPage";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { mapIndexPage, mapPage } from "@/composition/publicMapPages";
-import { eventIndexPage, eventPublicPages } from "@/events/publicPages";
+import {
+  eventIndexPage,
+  eventPublicPages,
+  hasWeekendPicks,
+  weekendPage,
+} from "@/events/publicPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { collectionHoldsIndex } from "@/jobs/history/jobHistoryLedger";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
@@ -54,6 +59,7 @@ function staticPublicPages(
   projection: BuffaloNowProjection,
 ): PublicPageDescriptor[] {
   return [
+    ...(hasWeekendPicks(context) ? [weekendPage(context)] : []),
     mapIndexPage(),
     mapPage(),
     eventIndexPage(context),

@@ -23,6 +23,7 @@
   "/data/jobs/cite": "Read",
   "/data/jobs/cite/[soc]": "Read",
   "/developers": "Read",
+  "/weekend": "Index",
   "/events": "Special",
   "/map": "Special",
   "/events/[eventId]": "Detail",

@@ -11,6 +11,7 @@ import { eventPlaceBrowseLinks, weekendAnswers } from "@/events/hubPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { summarizeTopics } from "@/events/topicPages";
 import { buildEventWeek } from "@/events/week";
+import { WEEKEND_PATH } from "@/events/weekendPicks";
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -138,8 +139,8 @@ function eventBrowseLinks({ events, today }: EventReadContext) {
 
 /**
  * The week (picked 2026-12-09). Events on the map are at /map?layers=event.
- * `?when=today` and `?when=weekend` narrow it in place; /tonight and
- * /events/this-weekend redirect there, and /events/this-week here.
+ * `?when=today` and `?when=weekend` narrow it in place; /tonight redirects
+ * there and /events/this-week here. /weekend is the short list picked from it.
  */
 export default async function EventsPage() {
   const [jobs, eventContext] = await Promise.all([
@@ -181,6 +182,9 @@ export default async function EventsPage() {
       <section aria-labelledby="events-browse" className={styles["questions"]}>
         <h2 id="events-browse">Browse Buffalo events</h2>
         <ul className={styles["browse"]}>
+          <li>
+            <Link href={WEEKEND_PATH}>This weekend, the short list</Link>
+          </li>
           {eventBrowseLinks(eventContext).map((link) => (
             <li key={link.href}>
               <Link href={link.href}>{link.label}</Link>

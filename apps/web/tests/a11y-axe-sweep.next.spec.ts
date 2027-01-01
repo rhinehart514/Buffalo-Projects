@@ -117,7 +117,7 @@ const detailPatterns = [
   {
     name: "event detail",
     index: "/events",
-    pattern: /^\/events\/(?!holidays$|new$)[^/?#]+$/,
+    pattern: /^\/events\/(?!holidays$|new$|host$)[^/?#.]+$/,
   },
   {
     name: "organization profile",

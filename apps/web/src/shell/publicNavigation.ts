@@ -120,7 +120,7 @@ const OTHER_PAGE: SitePage = { under: [], search: "jobs" };
  */
 const SITE_PAGES: readonly SitePage[] = [
   { under: ["/jobs"], place: "jobs", search: "jobs" },
-  { under: ["/events"], place: "events", search: "events" },
+  { under: ["/events", "/weekend"], place: "events", search: "events" },
   {
     under: ["/organizations"],
     place: "organizations",
@@ -213,6 +213,7 @@ export const PUBLIC_FOOTER_GROUPS = [
     links: [
       { href: "/jobs", label: "Jobs" },
       { href: "/events", label: "Events" },
+      { href: "/weekend", label: "This weekend" },
       { href: "/organizations", label: "Organizations" },
       { href: "/funding", label: "Funding" },
       { href: "/places-to-sell", label: "Places to sell" },
