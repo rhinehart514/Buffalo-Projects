@@ -2,25 +2,37 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { EventListView } from "../../_components/EventListView";
+import {
+  EventFacts,
+  EventRecord,
+  SourceSays,
+} from "../../[eventId]/EventRecord";
+import { ProgramDates } from "../../_components/EventGrid";
 import { listMetadata, listStructuredData } from "../../_components/topicData";
 import { loadHubContext } from "../_components/hubData";
 
 import { Link } from "@/components/common/Link";
+import { OutboundLink } from "@/components/common/OutboundLink";
+import { SendLink } from "@/components/common/SendLink";
+import { DetailSection } from "@/components/patterns/Detail";
+import { RecordActions } from "@/components/patterns/RecordActions";
+import styles from "@/components/public/PublicDetail.module.css";
+import { ButtonLink } from "@/components/ui/Button";
 import {
-  IndexAnswers,
-  IndexFacts,
-  IndexLinks,
-} from "@/components/patterns/IndexPage";
-import { answersJsonLd, buildSeriesPage } from "@/events/hubPages";
+  admissionWord,
+  eventDayLabel,
+  eventStartLabel,
+} from "@/events/eventLabels";
+import { buildSeriesPage, type PlaceLink } from "@/events/hubPages";
 import { resolveEndedSeriesRedirect } from "@/events/pastEventRedirect";
 import { findSeries } from "@/events/series";
-import { topicLink } from "@/events/topicPages";
-import { EVENT_TOPICS, eventTopicsFor } from "@/events/topics";
-import { counted } from "@/lib/counted";
-import { serializeJsonLd } from "@/lib/jsonLd";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
-import { formatBuffaloDate } from "@/time/buffaloDate";
+import { eventOrganizerUrl, topicLink } from "@/events/topicPages";
+import { eventTopicsFor } from "@/events/topics";
+import { venuePhoto } from "@/events/venuePhoto";
+import { displayHost } from "@/lib/displayHost";
+import { outboundPathForDetail } from "@/lib/outboundLinks";
+import { eventPath } from "@/lib/pagePaths";
+import { todayIso } from "@/time/buffaloDate";
 
 // Series appear and end with the data. An ended series moves to the page
 // that outlives it; a slug nobody ever listed is a 404.
@@ -75,7 +87,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EventSeriesPage({ params }: Props) {
   const { slug } = await params;
   const page = await loadPage(slug);
-  if (!page) {
+  const next = page?.next;
+  if (!page || !next) {
     const { past } = await loadHubContext();
     const target = resolveEndedSeriesRedirect(slug, past);
     if (target) {
@@ -83,8 +96,10 @@ export default async function EventSeriesPage({ params }: Props) {
     }
     notFound();
   }
-  const { series, summary } = page;
-  const topics = eventTopicsFor(series.members[0]!).map(topicLink);
+  const { summary, places } = page;
+  const { event, date } = next;
+  const today = todayIso();
+  const topics = eventTopicsFor(event).map(topicLink);
   const list = listStructuredData({
     path: page.path,
     name: page.heading,
@@ -95,96 +110,129 @@ export default async function EventSeriesPage({ params }: Props) {
     ],
     rows: page.rows,
   });
-  const url = `${SITE_URL}${page.path}`;
-  const structuredData = {
-    ...list,
-    "@graph": [
-      ...list["@graph"],
-      ...page.events,
-      ...(page.answers.length > 0 ? [answersJsonLd(page.answers, url)] : []),
-    ],
-  };
-  const facts: (readonly [string, ReactNode])[] = [
-    [
-      "Host",
-      page.hostPath ? (
-        <Link href={page.hostPath}>{page.hostName}</Link>
-      ) : (
-        page.hostName
-      ),
-    ],
-  ];
-  if (page.places.length > 0) {
+  const starts = eventStartLabel(event.dateOrCadence, date);
+  const cost = admissionWord(page.admission ?? undefined);
+  const organizerUrl = eventOrganizerUrl(event);
+  const nextDay = eventDayLabel(date, today);
+  const facts: (readonly [string, ReactNode])[] = [];
+  if (places.length > 0) {
     facts.push([
-      page.places.length === 1 ? "Where" : "Places",
-      <span key="places">
-        {page.places.map((place, index) => (
-          <span key={place.name}>
-            {index > 0 ? "; " : ""}
-            {place.path ? (
-              <Link href={place.path}>{place.name}</Link>
-            ) : (
-              place.name
-            )}
-            {place.address ? `, ${place.address}` : ""}
-          </span>
-        ))}
-      </span>,
+      places.length === 1 ? "Venue" : "Places",
+      <Places key="places" places={places} />,
     ]);
   }
-  if (page.nextDate) {
-    facts.push([
-      "Next date",
-      formatBuffaloDate(page.nextDate, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-      }),
-    ]);
-  }
-  facts.push([
-    "Dates listed",
-    `${summary.upcomingCount} upcoming${
-      summary.pastCount > 0 ? `, ${summary.pastCount} already past` : ""
-    }`,
-  ]);
   if (page.record) {
     facts.push(["Past dates", page.record]);
   }
   return (
+    <EventRecord
+      structuredData={[
+        { ...list, "@graph": [...list["@graph"], ...page.events] },
+      ]}
+      eyebrow="Independently hosted event"
+      title={page.heading}
+      subtitle={`Hosted by ${page.hostName}`}
+      summary={page.about ? `${page.about}.` : null}
+      host={page.hostName}
+      photo={places.length === 1 ? venuePhoto(event) : null}
+      figures={[
+        { label: "Next date", value: nextDay },
+        ...(starts ? [{ label: "Starts", value: starts }] : []),
+        ...(cost ? [{ label: "Cost", value: cost }] : []),
+      ]}
+      aside={
+        <div className={styles["aside"]}>
+          <RecordActions
+            primary={
+              organizerUrl ? (
+                <ButtonLink
+                  render={
+                    <OutboundLink
+                      url={organizerUrl}
+                      goPath={outboundPathForDetail(eventPath(event.id))}
+                    >
+                      See {nextDay} with the organizer
+                    </OutboundLink>
+                  }
+                >
+                  See {nextDay} with the organizer
+                </ButtonLink>
+              ) : null
+            }
+            note={
+              organizerUrl
+                ? `Opens ${displayHost(organizerUrl) ?? organizerUrl}`
+                : null
+            }
+            send={
+              <SendLink
+                kind="event"
+                path={page.path}
+                title={page.heading}
+                label="Send"
+              />
+            }
+          />
+          <nav className={styles["links"]} aria-label="More events">
+            {places.length === 1 && places[0]?.path ? (
+              <Link href={places[0].path} className="focus-blue">
+                More at {places[0].name}
+              </Link>
+            ) : null}
+            {topics.map((topic) => (
+              <Link key={topic.slug} href={topic.path} className="focus-blue">
+                {topic.heading}
+              </Link>
+            ))}
+            {page.hostPath ? (
+              <Link href={page.hostPath} className="focus-blue">
+                About {page.hostName}
+              </Link>
+            ) : null}
+            <Link href="/events" className="focus-blue">
+              All Buffalo and WNY events
+            </Link>
+          </nav>
+        </div>
+      }
+    >
+      <DetailSection id="dates" title="Dates" count={summary.upcomingCount}>
+        <ProgramDates
+          name={page.heading}
+          rows={page.rows}
+          places={places.length}
+        />
+      </DetailSection>
+      <SourceSays
+        title={`What ${page.hostName} says`}
+        cost={null}
+        description={page.says}
+        credit={`From ${displayHost(event.sourceUrl) ?? event.sourceUrl}`}
+      />
+      <EventFacts
+        title="Event details"
+        facts={facts}
+        notices={[
+          "Check the time, cost, and available places with the organizer before going.",
+        ]}
+      />
+    </EventRecord>
+  );
+}
+
+function Places({ places }: { places: readonly PlaceLink[] }) {
+  return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
-      />
-      <EventListView
-        title={page.heading}
-        summary={`${counted(summary.upcomingCount, "upcoming date")} · a recurring program hosted by ${page.hostName}.`}
-        aside={
-          <>
-            {page.about ? <p>{page.about}.</p> : null}
-            <IndexFacts title="The series" facts={facts} />
-          </>
-        }
-        more={
-          <>
-            <IndexAnswers title="Quick answers" answers={page.answers} />
-            <IndexLinks
-              title="More like this"
-              links={[
-                ...topics.map((topic) => ({
-                  href: topic.path,
-                  label: topic.heading,
-                })),
-                { href: "/events?when=weekend", label: "This weekend" },
-              ]}
-            />
-          </>
-        }
-        groups={page.groups}
-        emptyText="No upcoming dates are listed right now."
-        topics={EVENT_TOPICS.map(topicLink)}
-      />
+      {places.map((place) => (
+        <span key={place.name} className="block">
+          {place.path ? (
+            <Link href={place.path}>{place.name}</Link>
+          ) : (
+            place.name
+          )}
+          {place.address ? `, ${place.address}` : ""}
+        </span>
+      ))}
     </>
   );
 }

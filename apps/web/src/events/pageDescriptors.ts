@@ -2,8 +2,8 @@ import { listEndedEventsForSitemap } from "./endedEvent";
 import { collectPastEventEntries } from "./history";
 import { indexableHolidayPages } from "./holidayPages";
 import { indexableEventHubPages } from "./hubPages";
-import { searchIndexedEventIds } from "./publicIndex";
 import type { EventSourceRecord, PublishedEvent } from "./schema";
+import { searchedEventIds } from "./series";
 import { indexableEventListPages } from "./topicPages";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
@@ -24,7 +24,7 @@ export function eventPageDescriptors(context: {
   const lists = indexableEventListPages(events, today);
   const hubs = indexableEventHubPages(events, today, past);
   const holidays = indexableHolidayPages(events, today);
-  const indexed = searchIndexedEventIds(events, today);
+  const indexed = searchedEventIds(events, today);
   // An event that just happened is still searched for a few days. lastmod is when the event left its source, never today.
   const ended = listEndedEventsForSitemap({
     today,

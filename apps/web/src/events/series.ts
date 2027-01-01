@@ -6,14 +6,14 @@ import {
   seriesSlug as slugify,
 } from "./identity";
 import { mostCommon } from "./pageText";
-import { eventUpcomingDate } from "./publicIndex";
+import { eventUpcomingDate, searchIndexedEventIds } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 
 /**
  * Recurring programs: every published event one host lists under one name
  * (a weekly coffee club, a library LEGO Club at nine branches, eight nights
- * of one show). Each dated occurrence keeps its own page; the series gets one
- * lasting page so its ranking survives the dates.
+ * of one show). The series page is the one page for all of its dates. Each
+ * date keeps an address for saves, calendars and "I'm going", out of search.
  *
  * Grouping uses host and name, with the host read
  * through its resolved organization so "Buffalo & Erie County Public Library"
@@ -239,6 +239,26 @@ export function pastBySeries(
   }
   return new Map(
     [...matched].map(([key, entries]) => [key, [...entries.values()]]),
+  );
+}
+
+/**
+ * The events whose own pages search engines may list: one per host and name,
+ * and none whose series has a page with two or more dates to come.
+ */
+export function searchedEventIds(
+  events: readonly PublishedEvent[],
+  today: string,
+): Set<string> {
+  const onShowPages = new Set(
+    listEventSeries(events, today)
+      .filter(({ upcoming }) => upcoming.length >= MIN_SERIES_OCCURRENCES)
+      .flatMap(({ members }) => members.map(({ id }) => id)),
+  );
+  return new Set(
+    [...searchIndexedEventIds(events, today)].filter(
+      (id) => !onShowPages.has(id),
+    ),
   );
 }
 

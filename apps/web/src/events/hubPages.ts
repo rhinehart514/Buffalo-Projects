@@ -4,7 +4,6 @@ import {
   groupByWeek,
   type IndexableListPage,
 } from "./datedEvents";
-import { eventTimeLabel } from "./eventLabels";
 import { eventStructuredData } from "./eventStructuredData";
 import { historySentence, seriesHistory } from "./hostHistory";
 import {
@@ -52,7 +51,7 @@ import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/publicData/organizationPage";
-import { addDays, formatBuffaloDate } from "@/time/buffaloDate";
+import { addDays } from "@/time/buffaloDate";
 
 export interface PlaceLink {
   readonly name: string;
@@ -173,14 +172,24 @@ export interface SeriesPageModel {
   readonly hostName: string;
   readonly hostPath: string | null;
   readonly places: readonly PlaceLink[];
-  readonly nextDate: string | null;
+  /** The next date, with the event it belongs to. */
+  readonly next: DatedEvent | null;
   /** Past dates on record, from observed listings only; null with none. */
   readonly record: string | null;
-  readonly groups: readonly EventListGroup[];
+  /** What the host says it is, when every date says the same. */
+  readonly says: string | null;
+  /** What the host says it costs, when every date says the same. */
+  readonly admission: PublishedEvent["admission"] | null;
+  /** One row a date, the next one first. */
   readonly rows: readonly EventListRow[];
-  readonly answers: readonly EventAnswer[];
   /** Event JSON-LD for the next upcoming dates. */
   readonly events: readonly NonNullable<ReturnType<typeof occurrenceJsonLd>>[];
+}
+
+/** The one value they all share; null when they differ or none has it. */
+function shared<Value>(values: readonly (Value | null | undefined)[]) {
+  const [first, ...others] = new Set(values);
+  return others.length === 0 ? (first ?? null) : null;
 }
 
 export function seriesPageTitle(
@@ -197,68 +206,6 @@ export function seriesPageTitle(
       name,
     ]),
   );
-}
-
-function seriesAnswers(
-  series: EventSeriesGroup,
-  places: readonly PlaceLink[],
-): EventAnswer[] {
-  const next = series.upcoming[0];
-  if (!next) {
-    return [];
-  }
-  const answers: EventAnswer[] = [];
-  const time = eventTimeLabel(next.event.dateOrCadence, next.date);
-  const nextPlace =
-    eventVenue(next.event)?.name ??
-    eventVenueLabel(next.event.venue, next.event.name);
-  const later = series.upcoming.length - 1;
-  answers.push({
-    question: `When is the next ${series.name}?`,
-    answer: `${longDay(next.date)}${time ? `, ${time}` : ""}${
-      nextPlace === "Online" ? ", online" : nextPlace ? `, at ${nextPlace}` : ""
-    }.${
-      later > 0
-        ? ` ${counted(later, "more date is", "more dates are")} listed after that, through ${formatBuffaloDate(series.upcoming.at(-1)!.date, { month: "long", day: "numeric", year: "numeric" })}.`
-        : ""
-    }`,
-  });
-  if (places.length === 1) {
-    const [place] = places;
-    answers.push({
-      question: `Where is ${series.name}?`,
-      answer:
-        place!.name === "Online"
-          ? "Online. The host's page has the link."
-          : `At ${place!.name}${place!.address ? `, ${place!.address}` : ""}.`,
-    });
-  } else if (places.length > 1) {
-    const named = places.slice(0, 5).map((place) => place.name);
-    const more = places.length - named.length;
-    answers.push({
-      question: `Where is ${series.name}?`,
-      answer: `At ${counted(places.length, "place")}: ${listOf(
-        more > 0 ? [...named, `${counted(more, "other")}`] : named,
-      )}. Each date below names its place.`,
-    });
-  }
-  answers.push({
-    question: `Who runs ${series.name}?`,
-    answer: `${series.host}. Buffalo Projects lists the dates the host publishes and links to the host's page to register.`,
-  });
-  const admissions = new Set(series.members.map((event) => event.admission));
-  if (admissions.size === 1 && admissions.has("free")) {
-    answers.push({
-      question: `Is ${series.name} free?`,
-      answer: `Yes. ${series.host} lists it as free.`,
-    });
-  } else if (admissions.size === 1 && admissions.has("paid")) {
-    answers.push({
-      question: `Is ${series.name} free?`,
-      answer: `No. ${series.host} lists it as a paid event; its page has the price.`,
-    });
-  }
-  return answers;
 }
 
 export function buildSeriesPage(
@@ -310,11 +257,15 @@ export function buildSeriesPage(
     hostName: series.host,
     hostPath: slug ? organizationPath(slug) : null,
     places,
-    nextDate: first,
+    next: upcoming[0] ?? null,
     record: historySentence(seriesHistory(series, all, past), "date", today),
-    groups: weekGroups(upcoming, today, hostSlug),
+    says: shared(
+      series.members.map(
+        (event) => event.description?.replace(/\s+/gu, " ").trim() || null,
+      ),
+    ),
+    admission: shared(series.members.map((event) => event.admission)),
     rows: datedRows(upcoming, hostSlug),
-    answers: seriesAnswers(series, places),
     events: upcoming
       .slice(0, 10)
       .map(({ event, date }) => occurrenceJsonLd(event, date, hostSlug))

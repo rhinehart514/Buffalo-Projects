@@ -10,8 +10,8 @@ import { eventPageDescriptors } from "@/events/pageDescriptors";
  * sitemap (lib/googlePages.ts).
  */
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import { searchIndexedEventIds } from "@/events/publicIndex";
 import type { EventSourceRecord } from "@/events/schema";
+import { searchedEventIds } from "@/events/series";
 import { mergeEmployerSpellings } from "@/jobs/employerSpellings";
 import { jobDeadline } from "@/jobs/facts";
 import {
@@ -161,7 +161,7 @@ function eventPages(
     generatedAt: state.generatedAt,
     today,
   });
-  const indexed = searchIndexedEventIds(snapshot.events, today);
+  const indexed = searchedEventIds(snapshot.events, today);
   const factsFor = (event: (typeof snapshot.events)[number]) => {
     const {
       checkedAt: _checkedAt,

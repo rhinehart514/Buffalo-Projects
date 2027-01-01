@@ -2,7 +2,8 @@ import "server-only";
 
 import type { EventRecordsVersion } from "./liveRecords";
 import { eventRecordsFrom, type ClosedEvent } from "./organizationRecord";
-import { getEventsSnapshot, searchIndexedEventIds } from "./publicIndex";
+import { getEventsSnapshot } from "./publicIndex";
+import { searchedEventIds } from "./series";
 import { syncLiveEvents } from "./syncLiveEvents";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
@@ -41,7 +42,7 @@ function searchIndexedEvents(
   if (cached?.today === today) {
     return cached.events;
   }
-  const indexed = searchIndexedEventIds(snapshot.events, today);
+  const indexed = searchedEventIds(snapshot.events, today);
   const events = snapshot.events.filter((event) => indexed.has(event.id));
   searchIndexedBySnapshot.set(snapshot, { today, events });
   return events;
