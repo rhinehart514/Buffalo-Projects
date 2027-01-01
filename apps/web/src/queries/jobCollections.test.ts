@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { jobPath, sectorCollectionPath } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
-import { getJobFacetPage, getTownFacetPage } from "./jobFacets";
+import { getJobFacetPage } from "./jobFacets";
 import {
   getJobCollectionProjection,
   listJobBrowseLinks,
@@ -187,14 +187,11 @@ describe("public Job collection projections", () => {
           ),
         ).toEqual([jobPath(current)]);
       }
-      for (const page of [
-        getJobFacetPage("part-time", now),
-        getTownFacetPage("part-time", "buffalo", now),
-      ]) {
-        expect(page?.projection.data.jobs.map((job) => job.detailPath)).toEqual(
-          [jobPath(current)],
-        );
-      }
+      expect(
+        getJobFacetPage("part-time", now)?.projection.data.jobs.map(
+          (job) => job.detailPath,
+        ),
+      ).toEqual([jobPath(current)]);
       expect(spy).not.toHaveBeenCalled();
     } finally {
       spy.mockRestore();

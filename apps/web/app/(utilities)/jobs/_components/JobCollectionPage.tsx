@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { toOrganizationPages } from "../_lib/collections";
 
 import styles from "./JobCollectionPage.module.css";
-import { jobShowTags } from "./jobShows";
+import { JOB_SHOWS, jobShowTags } from "./jobShows";
 import { LinkFold } from "./LinkFold";
 import { peekJob } from "./peekJob";
 import { ShowMore } from "./ShowMore";
@@ -17,6 +17,7 @@ import {
   type GridRow,
 } from "@/components/patterns/Grid";
 import {
+  type IndexFilter,
   IndexLinks,
   IndexNote,
   IndexPage,
@@ -26,6 +27,7 @@ import { Freshness } from "@/components/ui/Freshness";
 import { Mark } from "@/components/ui/Mark";
 import type { DaysListed } from "@/jobs/history/listingTenure";
 import { HowLongListed } from "@/jobs/HowLongListed";
+import { type JobsShow, shownAt } from "@/jobs/jobsAddress";
 import { shortPay } from "@/jobs/shortPay";
 import { counted } from "@/lib/counted";
 import { type BreadcrumbStep, breadcrumbList } from "@/lib/jsonLd";
@@ -34,7 +36,10 @@ import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/siteOrigin";
 import { STALE_AFTER_HOURS } from "@/ops/dataFreshness";
 import { organizationMark } from "@/organizations/marks";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
-import type { JobCollectionProjection } from "@/queries/jobCollections";
+import {
+  jobCollectionFacts,
+  type JobCollectionProjection,
+} from "@/queries/jobCollections";
 import {
   groupRoles,
   placeCount,
@@ -520,6 +525,28 @@ export function JobList({
   );
 }
 
+/**
+ * The chips above a collection, the same ones as on /jobs. One that would
+ * list nothing, or everything, is left out unless it is the one on.
+ */
+function collectionChips(
+  jobs: readonly BuffaloNowJob[],
+  path: string,
+  show: JobsShow | null,
+): readonly IndexFilter[] {
+  const chips = JOB_SHOWS.map(([key, label, matches]) => ({
+    href: shownAt(path, key),
+    label,
+    count: jobs.filter(matches).length,
+    tag: key,
+  })).filter(
+    ({ tag, count }) => tag === show || (count > 0 && count < jobs.length),
+  );
+  return chips.length
+    ? [{ href: path, label: "All", count: jobs.length }, ...chips]
+    : [];
+}
+
 export function JobCollectionPage({
   title,
   description,
@@ -532,6 +559,7 @@ export function JobCollectionPage({
   trail = [],
   structuredData: extraStructuredData = [],
   page = 1,
+  show = null,
 }: {
   title: string;
   /** What the list holds, in a sentence; a later page leaves it out. */
@@ -552,8 +580,14 @@ export function JobCollectionPage({
   structuredData?: readonly object[];
   /** How far down the list the reader has asked to go. */
   page?: number;
+  /** The chip that is on, when the reader narrowed the list. */
+  show?: JobsShow | null;
 }) {
-  const { jobs, facts, relatedGroups: groups } = projection.data;
+  const { jobs: all, relatedGroups: groups } = projection.data;
+  const chip = JOB_SHOWS.find(([key]) => key === show);
+  const shown = chip ? chip[0] : null;
+  const jobs = chip ? all.filter(chip[2]) : all;
+  const facts = chip ? jobCollectionFacts(jobs) : projection.data.facts;
   const orderedJobs = [...jobs].sort(listOrder);
   const kind = projection.data.collection.kind;
   const pageUrl = `${SITE_URL}${canonicalPath}`;
@@ -608,6 +642,9 @@ export function JobCollectionPage({
       summary={summary}
       photo={photo}
       jump={jump}
+      filters={collectionChips(all, canonicalPath, shown)}
+      filtersLabel="Show"
+      currentFilter={shownAt(canonicalPath, shown)}
       structuredData={structuredData}
       more={
         <>
@@ -616,7 +653,7 @@ export function JobCollectionPage({
             <IndexLinks
               key={group.title}
               title={group.title}
-              links={toOrganizationPages(group.links, jobs)}
+              links={toOrganizationPages(group.links, all)}
             />
           ))}
           {daysListed ? <HowLongListed daysListed={daysListed} /> : null}
@@ -632,13 +669,20 @@ export function JobCollectionPage({
         aria-label="Current openings"
         className={styles["openings"]}
       >
-        <JobList
-          jobs={orderedJobs}
-          label={title}
-          path={canonicalPath}
-          page={page}
-          moreLinks={kind === "role" ? ROLE_LINKS : MORE_LINKS}
-        />
+        {jobs.length ? (
+          <JobList
+            jobs={orderedJobs}
+            label={title}
+            path={shownAt(canonicalPath, shown)}
+            page={page}
+            moreLinks={kind === "role" ? ROLE_LINKS : MORE_LINKS}
+          />
+        ) : (
+          <p role="status">
+            None open right now.{" "}
+            <Link href={canonicalPath}>See all {all.length}</Link>
+          </p>
+        )}
       </section>
     </IndexPage>
   );

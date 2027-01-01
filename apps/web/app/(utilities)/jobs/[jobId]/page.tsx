@@ -47,6 +47,7 @@ import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { jobOrganizationId } from "@/jobs/jobOrganizations";
 import { jobPageTitle } from "@/jobs/jobPageTitle";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
+import { shownAt } from "@/jobs/jobsAddress";
 import { readJobsSnapshot } from "@/jobs/jobsSnapshot";
 import {
   applyDestination,
@@ -107,8 +108,6 @@ import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/publicData/organizationPage";
-import { readBuffaloNowProjection } from "@/queries/buffaloNow";
-import { getTownFacetPage } from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { SaveButton } from "@/saved/SaveButton";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
@@ -455,15 +454,12 @@ export default async function JobDetailPage({ params }: Props) {
 
   const employmentType = composed.record.employmentType;
   const townSlug = compiledJob.locationPath?.split("/").at(-1);
-  const townFacet =
-    townSlug &&
-    (employmentType === "part_time" || employmentType === "full_time")
-      ? getTownFacetPage(
-          employmentType === "part_time" ? "part-time" : "full-time",
-          townSlug,
-          await readBuffaloNowProjection(),
-        )
-      : null;
+  const schedule =
+    employmentType === "part_time"
+      ? (["part-time", "Part-time"] as const)
+      : employmentType === "full_time"
+        ? (["full-time", "Full-time"] as const)
+        : null;
   const employer = compiledJob.employer;
   const composedOrganization = await findComposedOrganization(
     jobOrganizationId(employer),
@@ -931,10 +927,12 @@ export default async function JobDetailPage({ params }: Props) {
                 jobs in Buffalo & WNY
               </Link>
             ) : null}
-            {townFacet && compiledJob.city ? (
-              <Link href={townFacet.path} className="focus-blue">
-                {townFacet.facet === "part-time" ? "Part-time" : "Full-time"}{" "}
-                jobs in {compiledJob.city}
+            {schedule && compiledJob.locationPath && compiledJob.city ? (
+              <Link
+                href={shownAt(compiledJob.locationPath, schedule[0])}
+                className="focus-blue"
+              >
+                {schedule[1]} jobs in {compiledJob.city}
               </Link>
             ) : null}
             <Link href="/jobs" className="focus-blue">

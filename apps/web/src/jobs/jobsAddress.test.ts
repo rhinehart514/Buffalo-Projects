@@ -67,6 +67,21 @@ describe("jobsRoute", () => {
     expect(town?.url.searchParams.get("in")).toBe("location/buffalo");
   });
 
+  it("serves a collection's chip from /jobs/search, on any page", () => {
+    const chip = at("/jobs/location/amherst?show=part-time");
+    expect(chip?.kind).toBe("rewrite");
+    expect(chip?.url.pathname).toBe("/jobs/search");
+    expect(chip?.url.searchParams.get("in")).toBe("location/amherst");
+    expect(chip?.url.searchParams.get("show")).toBe("part-time");
+    expect(
+      at("/jobs/sector/health-care?show=pay&page=2")?.url.searchParams.get(
+        "page",
+      ),
+    ).toBe("2");
+    // An unknown chip is the plain, cached page.
+    expect(at("/jobs/location/amherst?show=astronaut")).toBeNull();
+  });
+
   it("sends a first or unreadable page back to the list itself", () => {
     expect(at("/jobs?page=1")?.url.href).toBe("https://example.test/jobs");
     expect(at("/jobs?page=x")?.url.href).toBe("https://example.test/jobs");

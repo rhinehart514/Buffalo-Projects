@@ -34,6 +34,11 @@ const EVERY_ADDRESS: readonly (readonly [string, number, string])[] = [
     301,
     "/data/jobs/cite?occupation=29-1141&via=mcp",
   ],
+  [
+    "/jobs/part-time/amherst?page=2",
+    301,
+    "/jobs/location/amherst?show=part-time&page=2",
+  ],
   ["/tonight?ref=x", 301, "/events?when=today&ref=x"],
   ["/events/hosted-abc123/stage?ref=x", 301, "/events/hosted-abc123"],
   ["/check?ref=x", 301, "/projects"],

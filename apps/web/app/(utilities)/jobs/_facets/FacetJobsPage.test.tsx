@@ -8,25 +8,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LocationJobsPage, {
   generateMetadata as locationMetadata,
 } from "../location/[location]/page";
-import PartTimeTownJobsPage, {
-  generateMetadata as partTimeTownMetadata,
-} from "../part-time/[town]/page";
+import JobsSearchPage from "../search/page";
 import PartTimeJobsPage from "../part-time/page";
 
-import FullTimeTownJobsPage, {
-  generateMetadata as fullTimeMetadata,
-} from "../full-time/[town]/page";
 import TechJobsPage from "../tech/page";
 import RemoteJobsPage from "../remote/page";
 import NoDegreeJobsPage from "../no-degree/page";
 import InternshipsPage from "../internships/page";
+import { JobCollectionPage } from "../_components/JobCollectionPage";
 import { facetMetadata } from "./FacetJobsPage";
 
 import { getJobCollectionProjection } from "@/queries/jobCollections";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { z } from "zod";
 import {
-  listFacetTowns,
+  isPartTime,
   listIndexableJobFacetPages,
   jobFacetAnswers,
 } from "@/queries/jobFacets";
@@ -49,64 +45,77 @@ beforeEach(() => {
   vi.setSystemTime(readAt);
 });
 afterEach(() => vi.useRealTimers());
-const town = listFacetTowns("part-time", projection).find(
-  (entry) => entry.indexable,
-)!;
+/** The town with the most part-time openings that also has others. */
+const town = getJobCollectionProjection(
+  "location",
+  "amherst",
+  projection,
+)!.data;
+const partTime = town.jobs.filter(isPartTime).length;
 
 describe("part-time and town job pages", () => {
-  it("renders a part-time town page that links up to its town", async () => {
-    render(
-      await PartTimeTownJobsPage({
-        params: Promise.resolve({ town: town.slug }),
-      }),
-    );
-    expect(
-      screen.getByRole("heading", { level: 1, name: /^Part-time jobs in / }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: `All jobs in ${town.label}` }),
-    ).toHaveProperty(
-      "href",
-      expect.stringContaining(`/jobs/location/${town.slug}`),
-    );
-    const metadata = await partTimeTownMetadata({
-      params: Promise.resolve({ town: town.slug }),
-    });
-    expect(metadata.robots).toEqual({ index: true, follow: true });
-    expect(metadata.alternates?.canonical).toBe(
-      `https://buffaloprojects.com/jobs/part-time/${town.slug}`,
-    );
-  });
+  const path = `/jobs/location/${town.collection.slug}`;
 
-  it("links the town page down to its part-time page and to every other town", async () => {
+  it("puts a town's part-time openings one chip away, and links every other town", async () => {
     render(
       await LocationJobsPage({
-        params: Promise.resolve({ location: town.slug }),
+        params: Promise.resolve({ location: town.collection.slug }),
       }),
     );
-    const hiring = screen.getByRole("navigation", {
-      name: `Hiring in ${town.label}`,
-    });
+    const show = within(screen.getByRole("navigation", { name: "Show" }));
     expect(
-      within(hiring).getByRole("link", {
-        name: new RegExp(`^Part-time jobs in ${town.label}`, "u"),
-      }),
-    ).toHaveProperty(
-      "href",
-      expect.stringContaining(`/jobs/part-time/${town.slug}`),
-    );
+      show.getByRole("link", { name: `All ${town.jobs.length}` }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      show.getByRole("link", { name: `Part-time ${partTime}` }),
+    ).toHaveAttribute("href", `${path}?show=part-time`);
     const others = screen.getByRole("navigation", {
       name: "Jobs in other towns",
     });
     expect(within(others).getAllByRole("link").length).toBeGreaterThan(8);
-    const metadata = await locationMetadata({
-      params: Promise.resolve({ location: town.slug }),
-    });
-    expect(metadata.title).toMatchObject({
-      absolute: expect.stringMatching(
-        new RegExp(`^Jobs in ${town.label}`, "u"),
-      ),
-    });
+  });
+
+  it("lists only the chip's openings, counted, under the town's own heading", async () => {
+    const { container } = render(
+      await JobsSearchPage({
+        searchParams: Promise.resolve({
+          in: `location/${town.collection.slug}`,
+          show: "part-time",
+        }),
+      }),
+    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      `Jobs in ${town.collection.label}`,
+    );
+    expect(container.querySelector("header")).toHaveTextContent(
+      `${partTime} current opening`,
+    );
+    const show = within(screen.getByRole("navigation", { name: "Show" }));
+    expect(
+      show.getByRole("link", { name: `Part-time ${partTime}` }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      show.getByRole("link", { name: `All ${town.jobs.length}` }),
+    ).toHaveAttribute("href", path);
+  });
+
+  it("says so when a shared chip lists nothing any more", async () => {
+    const without = town.jobs.filter((job) => !isPartTime(job));
+    render(
+      <JobCollectionPage
+        title="Jobs in Amherst, NY"
+        canonicalPath={path}
+        projection={{
+          ...getJobCollectionProjection("location", "amherst", projection)!,
+          data: { ...town, jobs: without },
+        }}
+        show="part-time"
+      />,
+    );
+    expect(screen.getByText(/None open right now/u)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: `See all ${without.length}` }),
+    ).toHaveAttribute("href", path);
   });
 
   it("renders the Buffalo-wide part-time page with its answers", async () => {
@@ -153,7 +162,7 @@ describe("head hub rendering and metadata", () => {
     async (facet, Page) => {
       const { container } = render(await Page());
       const page = listIndexableJobFacetPages(projection).find(
-        (entry) => entry.facet === facet && entry.town === null,
+        (entry) => entry.facet === facet,
       )!;
       expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
       expect(
@@ -196,32 +205,6 @@ describe("head hub rendering and metadata", () => {
           screen.getByText(answer.acceptedAnswer.text),
         ).toBeInTheDocument();
       }
-    },
-  );
-
-  it.each(["amherst", "getzville"])(
-    "renders the %s full-time pilot with a canonical and town breadcrumb",
-    async (townSlug) => {
-      const { container } = render(
-        await FullTimeTownJobsPage({
-          params: Promise.resolve({ town: townSlug }),
-        }),
-      );
-      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-        /^Full-time jobs in /u,
-      );
-      expect(
-        screen.getByRole("link", { name: /^All jobs in /u }),
-      ).toHaveAttribute("href", `/jobs/location/${townSlug}`);
-      const metadata = await fullTimeMetadata({
-        params: Promise.resolve({ town: townSlug }),
-      });
-      expect(metadata.alternates?.canonical).toBe(
-        `https://buffaloprojects.com/jobs/full-time/${townSlug}`,
-      );
-      expect(
-        container.querySelector('script[type="application/ld+json"]'),
-      ).toHaveTextContent("BreadcrumbList");
     },
   );
 
