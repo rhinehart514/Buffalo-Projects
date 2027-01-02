@@ -35,6 +35,9 @@ const NAMES_BASE_PAY =
  */
 const TOTAL_EARNINGS =
   /\b(?:total (?:[a-z]+ ){0,3}?(?:compensation|earnings|cash|pay|income)|gross pay|(?:first[- ]year|potential|typical|annual) (?:[a-z]+ ){0,2}?earnings)\b(?! package)/iu;
+/** The same label after the amount: "$60,000 - $90,000 in total compensation". */
+const TOTAL_AFTER =
+  /\$\s?\d[^$]*?\b(?:in|of|as) (?:[a-z]+ )?total (?:[a-z]+ ){0,2}?(?:compensation|earnings|cash|pay|income)\b(?! package)/iu;
 const EXTRA_MONEY =
   /\b(?:commissions?|bonus(?:es)?|tips|gratuit(?:y|ies)|incentives?)\b/iu;
 
@@ -48,7 +51,7 @@ const MADE_OF_OTHER_MONEY = [
   /\b(?:commissions?|bonus(?:es)?|tips|gratuit(?:y|ies))(?: (?:is|are))?[- ](?:based|included|only)\b/iu,
 ];
 const LEAVES_IT_OUT =
-  /\b(?:not|n['’]t|never|without|exclud(?:es?|ing))\b[^.!?]*\b(?:includ|inclusive|commission|bonus|tips|gratuit)|\bexclusive of\b|\bin addition to\b/iu;
+  /\b(?:not|n['’]t|never|without|exclud(?:es?|ing))\b[^.!?]*\b(?:includ|inclusive|commission|bonus|tips|gratuit)|\bexclusive of\b|\bin addition to (?:an? |the |your |this )?(?:base|hourly|regular|salary|wages?)\b/iu;
 
 const STATES_AMOUNT = /\$\s?\d/u;
 
@@ -84,7 +87,8 @@ export function quotesNonBasePay(text: string | null | undefined): boolean {
       (sentence) =>
         STATES_AMOUNT.test(sentence) &&
         // The words before the amount are the ones that name it.
-        TOTAL_EARNINGS.test(sentence.split("$", 1)[0] ?? ""),
+        (TOTAL_EARNINGS.test(sentence.split("$", 1)[0] ?? "") ||
+          TOTAL_AFTER.test(sentence)),
     )
   ) {
     return true;

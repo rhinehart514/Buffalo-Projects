@@ -3369,7 +3369,7 @@
         "field": "cost",
         "text": "Tuition listed at $4,500.",
         "until": null,
-        "quote": "Sal Bonafide $4,500",
+        "quote": "$4,500",
         "url": "https://www.genesee.edu/about/offices-departments/best-center/techical-programs/",
         "checkedAt": "2027-01-01"
       },
@@ -3398,7 +3398,7 @@
         "field": "length",
         "text": "30 contact hours.",
         "until": null,
-        "quote": "Course Contact Hours: 30 Instructor: Bill Hayes",
+        "quote": "Course Contact Hours: 30",
         "url": "https://www.genesee.edu/about/offices-departments/best-center/techical-programs/",
         "checkedAt": "2027-01-01"
       },
@@ -3406,7 +3406,7 @@
         "field": "cost",
         "text": "Tuition listed at $1,299.",
         "until": null,
-        "quote": "Bill Hayes 5 $1,299",
+        "quote": "$1,299",
         "url": "https://www.genesee.edu/about/offices-departments/best-center/techical-programs/",
         "checkedAt": "2027-01-01"
       },
