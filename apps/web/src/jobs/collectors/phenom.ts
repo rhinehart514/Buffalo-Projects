@@ -148,6 +148,31 @@ export function phenomSearchPage(html: string): {
 }
 
 /**
+ * What a posting's own page states, in the words and dates a visitor sees. Its
+ * JSON-LD is written for search engines and differs: `datePosted` is moved
+ * forward to keep the posting fresh (Advance Auto's R-0500873 said 2026-12-31
+ * for a posting dated 2026-05-20), and `employmentType` says FULL_TIME when
+ * the employer gave none.
+ */
+export function phenomPostingFromHtml(
+  html: string,
+): Pick<
+  RawJobPosting,
+  "title" | "description" | "employmentType" | "postedAt"
+> | null {
+  const job = embeddedObject(html, DDO_MARKER, detailSchema)?.jobDetail.data
+    .job;
+  return job
+    ? {
+        title: job.title,
+        description: job.description,
+        employmentType: employmentTypeFromText(job.type),
+        postedAt: calendarDate(job.postedDate),
+      }
+    : null;
+}
+
+/**
  * Where a posting is, as the site states it: its primary place when that is
  * in WNY, else the first WNY place among its other locations, else null.
  */

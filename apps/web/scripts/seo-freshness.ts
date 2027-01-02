@@ -14,6 +14,7 @@ import { z } from "zod";
 import { AI_GUIDE_TEXT_REVIEWED_AT } from "../app/(public)/guides/_lib/guideReviews";
 import { bundledSnapshotFile } from "../src/data/bundledSnapshots";
 import { checkFreshness, FRESHNESS_RULES } from "../src/ops/contentFreshness";
+import { JOBS_ACCURACY_HISTORY } from "../src/reports/accuracyHistory";
 
 const APP_ROOT = path.resolve(import.meta.dirname, "..");
 const DATA = path.join(APP_ROOT, "src/data");
@@ -47,6 +48,7 @@ const issues = checkFreshness(
   {
     jobsEditions: editions("jobs"),
     techPulseEditions: editions("tech-pulse"),
+    accuracyCheckedOn: JOBS_ACCURACY_HISTORY.weeks[0]?.checkedOn ?? null,
     guideReviews: AI_GUIDE_TEXT_REVIEWED_AT,
     snapshots: {
       "Jobs snapshot": generatedAt(bundledSnapshotFile("jobs")),

@@ -14,12 +14,14 @@ import {
   postingPageFacts,
   postingPageStatedFacts,
 } from "../collectors/peopleadmin";
+import { phenomPostingFromHtml } from "../collectors/phenom";
 import { recruitFrontStatedPay } from "../collectors/recruitfront";
 import { ukgPostingFromHtml } from "../collectors/ukg";
 import { fetchWorkdayPosting } from "../collectors/workday";
 import { factsMarkdown, payCandidates } from "../descriptionFacts";
 import { redirectedToListing } from "../liveness";
 import { normalizeJobPosting } from "../normalize";
+import { quotesNonBasePay } from "../payFactAdmission";
 import type { EmploymentType, JobPosting, NormalizedLocation } from "../schema";
 import { statedEmploymentType } from "../statedEmploymentType";
 import type { RawJobPosting } from "../types";
@@ -63,6 +65,7 @@ type ReadVia =
   | "ukg-page"
   | "json-ld"
   | "peopleadmin-page"
+  | "phenom-page"
   | "recruitfront-page"
   | "page-text";
 
@@ -87,6 +90,11 @@ export interface ObservedPosting {
    * read one.
    */
   payPeriod?: PayPeriod | null;
+  /**
+   * Every dollar amount anywhere on the page, pay or not. An amount we show
+   * that is here but that no pay words sit next to can't be judged either way.
+   */
+  amountsOnPage?: number[];
   /** Length of the source's description text; null when unreadable. */
   descriptionChars: number | null;
   /** The page lists other jobs too, so `payAmounts` may be another job's. */
@@ -110,6 +118,8 @@ export type SourceObservation =
     }
   | { kind: "posting"; posting: ObservedPosting; applyLinkBroken: boolean };
 
+/** Visible page text, chrome included, that clearly carries a description. */
+export const MIN_PAGE_DESCRIPTION = 1_000;
 /** Less visible text than this is a page that renders in the browser. */
 export const MIN_PAGE_TEXT = 200;
 
@@ -132,6 +142,9 @@ const SHORT_CONTEXT = 300;
 const FIELD_LABEL = /\b[A-Z][A-Za-z/&' -]{1,60}:/gu;
 const NEXT_FIELD_LABEL = new RegExp(FIELD_LABEL.source, "u");
 
+/** As far after an amount as its own sentence is read. */
+const WHOLE_SENTENCE = 120;
+
 /**
  * The words around an amount: before it, back to its own field label on its
  * line; after it, up to the next field label or the end of its sentence.
@@ -140,17 +153,22 @@ const NEXT_FIELD_LABEL = new RegExp(FIELD_LABEL.source, "u");
  * with bonus …" (no period between the fields) are both base pay, and the
  * bonus range after them is not.
  */
-function surroundings(text: string, start: number, end: number): string {
+function surroundings(
+  text: string,
+  start: number,
+  end: number,
+  reach = 40,
+): string {
   const window = text.slice(Math.max(0, start - 80), start);
   const lineBefore = window.slice(window.lastIndexOf("\n") + 1);
   const ownLabel = [...lineBefore.matchAll(FIELD_LABEL)].at(-1)?.index;
   const before =
     ownLabel === undefined ? lineBefore : lineBefore.slice(ownLabel);
-  const line = text.slice(end, end + 120).split("\n")[0] ?? "";
+  const line = text.slice(end, end + WHOLE_SENTENCE).split("\n")[0] ?? "";
   const nextLabel = NEXT_FIELD_LABEL.exec(line)?.index;
   const field = (
     nextLabel === undefined ? line : line.slice(0, nextLabel)
-  ).slice(0, 40);
+  ).slice(0, reach);
   const sentenceEnd = /[.;!?](?:\s|$)/u.exec(field);
   const after = sentenceEnd ? field.slice(0, sentenceEnd.index + 1) : field;
   return `${before}${text.slice(start, end)}${after}`;
@@ -168,6 +186,15 @@ const MAX_BAND_GAP = 160;
 function statedPay(text: string): { low: number; high: number | null }[] {
   const kept: ReturnType<typeof payCandidates> = [];
   for (const candidate of payCandidates(text)) {
+    // "earn between $47,000 to $75,000, including … commission" is not pay the
+    // employer states, and the site doesn't show it as pay either.
+    if (
+      quotesNonBasePay(
+        surroundings(text, candidate.start, candidate.end, WHOLE_SENTENCE),
+      )
+    ) {
+      continue;
+    }
     const near = surroundings(text, candidate.start, candidate.end);
     // A short line's context carries the heading above it ("Salary:").
     const heading =
@@ -278,6 +305,12 @@ function plausibleRange(values: readonly number[]): number[] {
   return low >= 5 && high / low <= 10 ? [...values] : [];
 }
 
+function dollarAmounts(text: string): number[] {
+  return moneyCandidates(text).flatMap(({ low, high }) =>
+    high === null ? [low] : [low, high],
+  );
+}
+
 function observed(posting: JobPosting, via: ReadVia): ObservedPosting {
   const compensation = posting.compensation;
   const stated = plausibleRange(
@@ -311,6 +344,7 @@ function observed(posting: JobPosting, via: ReadVia): ObservedPosting {
             ? null
             : statedPayAmounts(markdown),
     payBands: bands,
+    amountsOnPage: dollarAmounts(markdown ?? ""),
     descriptionChars: markdown === null ? null : markdown.length,
   };
 }
@@ -672,7 +706,13 @@ function recruitFrontPosting(
  * whole page in one `<form>`, which the shared reader drops as noise; when
  * that leaves next to nothing, the form's contents are the page.
  */
-function visiblePageText(html: string): string {
+function visiblePageText(page: string): string {
+  // Blocks with no space between them run together ("$19.64WHO WE ARE"), and
+  // the amount is then read wrong.
+  const html = page.replace(
+    /<(?:\/?(?:p|div|li|ul|ol|h[1-6]|tr|td|th|dt|dd|section)|br)\b/giu,
+    " $&",
+  );
   const text = htmlToText(html);
   return text.length >= MIN_PAGE_TEXT
     ? text
@@ -689,7 +729,31 @@ const PHENOM_LISTED = /"jobDetail":\{"status":200,"hits":[1-9]/u;
 const APPLICANTSTACK_POSTING =
   /^https:\/\/[a-z0-9-]+\.applicantstack\.com\/x\/detail\//iu;
 
+/** Eightfold's JSON-LD says FULL_TIME on every posting, a barista's included. */
+const EIGHTFOLD_POSTING = /\/careers\/job\/\d+/u;
+
 function readPage(html: string, pageUrl: string): SourceObservation {
+  const read = readPageFields(html, pageUrl);
+  if (read.kind !== "posting") {
+    return read;
+  }
+  return {
+    ...read,
+    posting: {
+      ...read.posting,
+      amountsOnPage: [
+        ...dollarAmounts(visiblePageText(html)),
+        ...(read.posting.amountsOnPage ?? []),
+      ],
+    },
+  };
+}
+
+function readPageFields(html: string, pageUrl: string): SourceObservation {
+  // A PDF served without a .pdf address.
+  if (html.trimStart().startsWith("%PDF-")) {
+    return unverifiable("document", "The posting is a PDF.");
+  }
   const text = visiblePageText(html);
   const title = pageTitle(html);
   const ukg = ukgPostingFromHtml(html, pageUrl);
@@ -707,6 +771,17 @@ function readPage(html: string, pageUrl: string): SourceObservation {
     return closed(
       "closed-notice",
       CLOSED_NOTICE.exec(text)?.[0] ?? "The page says the posting is closed.",
+    );
+  }
+  const phenom = PHENOM_LISTED.test(html) ? phenomPostingFromHtml(html) : null;
+  if (phenom) {
+    const [place] = extractJsonLdJobPostingsWithEvidence(html, pageUrl).jobs;
+    return posting(
+      withRawStatedType(
+        fromRaw({ ...place, ...phenom }, "phenom-page"),
+        phenom.title ?? title,
+        phenom.description ?? null,
+      ),
     );
   }
   const [jsonLd] = extractJsonLdJobPostingsWithEvidence(html, pageUrl).jobs;
@@ -732,7 +807,13 @@ function readPage(html: string, pageUrl: string): SourceObservation {
     const shown = APPLICANTSTACK_POSTING.test(pageUrl)
       ? applicantStackPageTitle(html)
       : null;
-    const raw = shown ? { ...jsonLd, title: shown } : jsonLd;
+    const raw = {
+      ...jsonLd,
+      title: shown ?? jsonLd.title,
+      employmentType: EIGHTFOLD_POSTING.test(pageUrl)
+        ? null
+        : jsonLd.employmentType,
+    };
     return posting(withRawStatedType(fromRaw(raw, "json-ld"), title, text));
   }
   if (/\/postings\/\d+/u.test(pageUrl) && postingFields(html).size >= 5) {
@@ -761,13 +842,19 @@ function readPage(html: string, pageUrl: string): SourceObservation {
     });
   }
   const bands = statedPayBands(text);
+  const amounts = statedPayAmounts(text);
   return posting({
     via: "page-text",
     titles: [],
     location: null,
     employmentType: statedEmploymentType(title, text)?.value ?? null,
     postedOn: null,
-    payAmounts: statedPayAmounts(text),
+    // A page this short is a frame around a posting drawn in the browser; it
+    // can't show that the employer states no pay.
+    payAmounts:
+      amounts.length === 0 && text.length < MIN_PAGE_DESCRIPTION
+        ? null
+        : amounts,
     payBands: bands,
     descriptionChars: text.length,
   });

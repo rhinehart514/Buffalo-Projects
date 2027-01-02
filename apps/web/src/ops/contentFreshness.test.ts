@@ -5,6 +5,7 @@ import { checkFreshness, expectedEdition } from "./contentFreshness";
 const current = {
   jobsEditions: ["2026-09", "2026-10"],
   techPulseEditions: ["2026-10"],
+  accuracyCheckedOn: "2026-11-02",
   guideReviews: { "/guides/a": "2026-10-20" },
   snapshots: { "Jobs snapshot": "2026-11-09T11:00:00Z" },
 };
@@ -33,6 +34,7 @@ describe("content freshness", () => {
       {
         jobsEditions: ["2026-09"],
         techPulseEditions: [],
+        accuracyCheckedOn: "2026-10-26",
         guideReviews: { "/guides/a": "2026-08-24" },
         snapshots: { "Jobs snapshot": "2026-11-01T11:00:00Z", Events: null },
       },
@@ -41,6 +43,7 @@ describe("content freshness", () => {
     expect(issues.map((issue) => issue.item)).toEqual([
       "Buffalo jobs monthly edition",
       "WNY tech hiring",
+      "Weekly job accuracy check",
       "/guides/a",
       "Jobs snapshot",
       "Events",

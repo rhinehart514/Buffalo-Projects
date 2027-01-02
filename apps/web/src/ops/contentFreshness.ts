@@ -13,6 +13,8 @@ export const FRESHNESS_RULES = {
   techPulseDueDay: 7,
   /** Days since a person last re-read a guide's text and sources. */
   guideTextMaxDays: 45,
+  /** Days since the weekly job accuracy check the About page promises. */
+  accuracyCheckMaxDays: 9,
   /** Days since the jobs or events snapshot was generated. */
   snapshotMaxDays: 3,
 } as const;
@@ -21,6 +23,8 @@ interface FreshnessInputs {
   /** Editions present, as YYYY-MM. */
   readonly jobsEditions: readonly string[];
   readonly techPulseEditions: readonly string[];
+  /** YYYY-MM-DD of the last job accuracy check; null before the first. */
+  readonly accuracyCheckedOn: string | null;
   /** Guide path -> YYYY-MM-DD of the last text review. */
   readonly guideReviews: Readonly<Record<string, string>>;
   /** Snapshot name -> ISO generatedAt, or null when unreadable. */
@@ -90,6 +94,15 @@ export function checkFreshness(
       expectedEdition(now, rules.techPulseDueDay),
     ),
   ];
+  const checkAge = inputs.accuracyCheckedOn
+    ? daysSince(`${inputs.accuracyCheckedOn}T00:00:00Z`, now)
+    : null;
+  if (checkAge === null || checkAge > rules.accuracyCheckMaxDays) {
+    issues.push({
+      item: "Weekly job accuracy check",
+      problem: `last ran ${inputs.accuracyCheckedOn ?? "never"} (limit ${rules.accuracyCheckMaxDays} days)`,
+    });
+  }
   for (const [path, reviewedAt] of Object.entries(inputs.guideReviews)) {
     const age = daysSince(`${reviewedAt}T00:00:00Z`, now);
     if (age > rules.guideTextMaxDays) {

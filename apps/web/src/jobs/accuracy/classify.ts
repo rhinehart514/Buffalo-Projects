@@ -13,6 +13,8 @@ import { employerStatedPay } from "../trust";
 import type { AccuracyField, FieldError, JobAuditResult } from "./schema";
 import {
   calendarDay,
+  MIN_PAGE_DESCRIPTION,
+  type ObservedPosting,
   type PayBand,
   type PayPeriod,
   type SourceObservation,
@@ -67,8 +69,6 @@ export function shownJob(
 const POSTED_DATE_TOLERANCE_DAYS = 2;
 /** A source description shorter than this is a stub, not a missing description. */
 const MIN_DESCRIPTION_CHARS = 200;
-/** Visible page text, chrome included, that clearly carries a description. */
-const MIN_PAGE_DESCRIPTION_CHARS = 1_000;
 
 function sameTitle(shown: string | null, source: string): boolean {
   const left = canonicalTitle(shown);
@@ -231,6 +231,22 @@ function payErrors(
   return values.every((value) => stated(amounts, value)) ? [] : wrong;
 }
 
+/**
+ * The page has the amounts we show, but no words near them say they are pay:
+ * Chipotle's posting is a bare "$17.65–$19.64" on its own line. That neither
+ * confirms the pay nor contradicts it, so it goes unchecked.
+ */
+function payUnreadable(job: ShownJob, source: ObservedPosting): boolean {
+  const shown = [job.pay?.min, job.pay?.max].filter(
+    (value): value is number => typeof value === "number",
+  );
+  return (
+    source.payAmounts?.length === 0 &&
+    shown.length > 0 &&
+    shown.every((value) => stated(source.amountsOnPage ?? [], value))
+  );
+}
+
 /** Compares one published job with what its source says right now. */
 export function classifyJob(
   job: ShownJob,
@@ -320,7 +336,7 @@ export function classifyJob(
       });
     }
   }
-  if (source.payAmounts !== null) {
+  if (source.payAmounts !== null && !payUnreadable(job, source)) {
     checked.push("pay");
     errors.push(
       ...(source.sharedPage && job.pay === null
@@ -337,9 +353,7 @@ export function classifyJob(
   if (source.descriptionChars !== null) {
     checked.push("description");
     const threshold =
-      source.via === "page-text"
-        ? MIN_PAGE_DESCRIPTION_CHARS
-        : MIN_DESCRIPTION_CHARS;
+      source.via === "page-text" ? MIN_PAGE_DESCRIPTION : MIN_DESCRIPTION_CHARS;
     if (!job.hasDescription && source.descriptionChars >= threshold) {
       errors.push({
         type: "description-missing",

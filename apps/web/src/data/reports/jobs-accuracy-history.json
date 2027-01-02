@@ -2,6 +2,2246 @@
   "schemaVersion": 1,
   "weeks": [
     {
+      "week": "2026-W53",
+      "checkedOn": "2027-01-02",
+      "method": "automated",
+      "status": "published",
+      "counts": {
+        "sampled": 348,
+        "verified": 308,
+        "unverifiable": 40,
+        "exact": 292,
+        "withError": 16
+      },
+      "errorRate": 0.0519,
+      "errorTypes": [
+        {
+          "type": "closed",
+          "count": 2,
+          "rate": 0.0065
+        },
+        {
+          "type": "title",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "location",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "pay-missing",
+          "count": 7,
+          "rate": 0.0227
+        },
+        {
+          "type": "pay-wrong",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "employment-type",
+          "count": 2,
+          "rate": 0.0065
+        },
+        {
+          "type": "posted-date",
+          "count": 2,
+          "rate": 0.0065
+        },
+        {
+          "type": "description-missing",
+          "count": 5,
+          "rate": 0.0162
+        },
+        {
+          "type": "apply-link",
+          "count": 0,
+          "rate": 0
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "43north-jobs-43north-org-jobs",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "7-eleven-careers-7-eleven-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "advance-auto-parts-advanceauto-wd5-myworkdayjobs-com-advanceexternalcareers",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "agri-business-child-development-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "albion-central-school-district-albioncsd-recruitfront-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "alcott-hr-alcotthr-isolvedhire-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "alden-central-school-district-aldenschools-schoolspring-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "aldi-careers-aldi-us",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "allied-universal-jobs-aus-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "allient-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "alzheimer-s-association-jobs-alz-org",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "amherst-central-school-district-amherstschools-recruitfront-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "andersen-corporation-jobs-lever-co-andersencorp",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "anderson-precision-andersonprecision-applicantpro-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "applied-industrial-jobs-applied-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "arby-s-careers-arbys-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "arcadis-arcadis-eightfold-ai",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "aspen-dental-careers-aspendental-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "aspire-of-wny-www-aspirewny-org",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "astronics-job-boards-greenhouse-io",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "asurion-careers-asurion-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "at-t-att-wd1-myworkdayjobs-com-attgeneral",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "audacy-audacy-wd503-myworkdayjobs-com-audacy",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "avarint-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "bank-of-holland-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "bankonbuffalo-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "baskin-robbins-careers-baskinrobbins-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "bass-pro-shops-careers-basspro-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "bath-body-works-careers-bathandbodyworks-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "baxter-jobs-baxter-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "boxlunch-hot-topic-jobs-lever-co-boxlunch",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "brighton-securities-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "brook-whittle-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "brooks-tlc-hospital-systems-css-y9x4ku9mqsygapwx-prd-inforcloudsuite-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "buffalo-biodiesel-workforcenow-adp-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "buffalo-city-mission-recruiting-paylocity-com-recruiting-jobs-all-12e25827-bf2d-4260-9e2c-5850b67ab5e5-buffalo-city-mission",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "buffalo-public-schools-buffaloschools-applicantstack-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "buffalo-pumps-itt-recruiting-paylocity-com-recruiting-jobs-all-39024931-7f4c-4385-888c-69353e7de833-buffalo-pumps",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "buffalo-toronto-public-media-btpm-isolvedhire-com-jobs",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "c-p-flexible-packaging-cpflexpack-applicantstack-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "c-s-companies-workforcenow-adp-com-218a86cf",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "calgon-carbon-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "canal-bank-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "cannondesign-job-boards-greenhouse-io-cannondesign",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "capital-management-services-cmscollect-isolvedhire-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "carmax-careers-carmax-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "carrier-process-equipment-group-recruiting-paylocity-com-recruiting-jobs-all-00afc7c2-1506-479b-a0b5-6ff5f34a4df1",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "catholic-charities-of-buffalo-workforcenow-adp-com-4bede480",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "catholic-health-www-chsbuffalo-org-careers",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "cattaraugus-county-cattco-portal-mycivilservice-com-post-jobopps",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "center-for-employment-opportunities-boards-api-greenhouse-io",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "chapin-international-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "chautauqua-county-chautauqua-portal-mycivilservice-com-post-jobopps",
+          "sampled": 2,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "chautauqua-opportunities-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "cheektowaga-central-school-district-cheektowagak12-recruitfront-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "cheektowaga-sloan-union-free-school-district-cheektowagasloan-schoolspring-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "chipotle-jobs-chipotle-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "christa-construction-recruiting-paylocity-com-recruiting-jobs-all-472ddbb3-f367-407b-910f-4bf559e65d58",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "cintas-careers-cintas-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "citi-citi-eightfold-ai",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "citizens-bank-jobs-citizensbank-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "city-of-batavia-www-cityofbataviany-gov-jobs-aspx",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "clarity-wellness-community-claritywellnesscommunity-isolvedhire-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "clearchoice-careers-clearchoice-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "cleveland-hill-union-free-school-district-clevehill-recruitfront-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "colton-rv-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "columbus-mckinnon-careers-cmco-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "community-care-of-wny-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "compass-group-careers-compass-usa-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "conduent-careers-conduent-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "connectlife-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "conserve-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "cornerstone-community-federal-credit-union-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "country-club-of-buffalo-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "cpl-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "creative-food-ingredients-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "crosby-s-recruiting-paylocity-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "cubrc-recruiting-paylocity-com-cubrc-inc",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "cvs-health-cvshealth-wd1-myworkdayjobs-com-cvs-health-careers",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "daemen-university-daemen-applicantpro-com-jobs",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "denny-s-careers-dennys-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "dent-neurologic-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "dick-s-sporting-goods-dickssportinggoods-wd1-myworkdayjobs-com-dsg",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "dimar-manufacturing-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "discount-tire-careers-discounttire-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "dival-safety-equipment-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "dollar-tree-dollartree-wd5-myworkdayjobs-com-dollartreeus",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "dunkin-careers-dunkindonuts-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "dunkirk-city-school-district-dunkirkcsd-schoolspring-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "dupont-careers-dupont-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "dwc-mechanical-nxcus-pinpointhq-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "dynabrade-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "dyouville-university-prismhr-hire-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "ellicott-street-animal-hospital-boards-greenhouse-io",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "employer-services-corporation-esc-prismhr-hire-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "erie-county-www3-erie-gov-employment-job-postings",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "essilorluxottica-careers-essilorluxottica-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "evergreen-health-workforcenow-adp-com-0f9f8faf",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "excelco-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "excellus-bcbs-careers-excellusbcbs-com-us-en",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "extra-space-storage-extraspace-wd5-myworkdayjobs-com-ess-external",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "family-dollar-familydollar-wd503-myworkdayjobs-com-familydollarus",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "feedmore-wny-www-feedmorewny-org-careers",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "ferguson-electric-recruiting-paylocity-com-recruiting-jobs-all-9ed48043-d603-4955-99bf-8a5075e9c85f",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "first-learning-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "firstsource-advantage-careers-firstsource-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "fisher-associates-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "five-below-careers-fivebelow-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "five-star-bank-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "floor-decor-careers-flooranddecor-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "flow-safe-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "ford-www-careers-ford-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "frank-s-basement-systems-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "frontier-science-and-technology-research-foundation-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "gateway-longview-recruiting-paylocity-com-recruiting-jobs-all-f605e92a-08f4-4c04-8989-ee6da3550f3e-gateway-longview-inc",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "genuine-parts-company-napa-jobs-genpt-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "gerber-ciano-kelly-brady-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "girl-scouts-of-western-new-york-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "go-calendars-toys-and-games-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "gold-star-feed-and-grain-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "good-carbon-co-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "graham-corporation-recruiting-paylocity-com-graham-corporation-and-subsidiaries",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "grainger-jobs-grainger-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "great-lakes-cheese-jobs-greatlakescheese-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "gti-fabrication-jobs-lever-co-gtifabrication",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "hanes-supply-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "hcr-home-care-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "health-system-services-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "healthy-kids-programs-recruiting-paylocity-com-recruiting-jobs-all-7fc41a6e-848a-4a03-989b-deb9a4c28f27",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "hearts-for-the-homeless-hearts-foundation-inc-prismhr-hire-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "holimont-holimont-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "hospice-palliative-care-buffalo-hospicebuffalojobs-applicantpro-com-jobs",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "hp-hood-job-boards-greenhouse-io-hoodhp",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "hubbell-careers-hubbell-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "hunt-mortgage-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "hunt-real-estate-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "irish-industrial-gases-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "iroquois-central-school-district-iroquoiscsd-recruitfront-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "jazzboline-restaurant-and-bar-jazzboline-isolvedhire-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "jcc-buffalo-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "jericho-road-community-health-center-workforcenow-adp-com-ba9e7b01",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "jimmy-john-s-careers-jimmyjohns-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "jn-white-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "john-w-danforth-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "journey-s-end-refugee-services-journeys-end-refugee-services-peo-prismhr-hire-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "jsc-management-group-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "just-for-kids-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "kaleida-health-www-kaleidahealth-org-careers",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "kee-safety-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "kfc-jobs-kfc-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "kids-empire-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "kinsley-power-systems-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "kreher-s-farm-fresh-eggs-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "lactalis-usa-buffalo-plant-www-lactalisusa-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "lake-mariner-data-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "lancaster-central-school-district-lancasterschools-recruitfront-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "landpro-equipment-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "lawley-insurance-workforcenow-adp-com-585f08da",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "legal-aid-bureau-of-buffalo-legalaidbuffalo-org",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "love-s-jobs-loves-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "lowe-s-talent-lowes-com-us-en",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "lutheran-social-services-group-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "m-and-t-bank-www-mtb-com-careers",
+          "sampled": 2,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "maplevale-farms-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "maurices-careers-maurices-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "mcgard-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "mckesson-careers-mckesson-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "media-sales-plus-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "medical-health-associates-of-western-new-york-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "mental-health-advocates-of-wny-prismhr-hire-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "michaels-careers-michaels-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "miller-environmental-group-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "modern-disposal-services-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "mohawk-global-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "molina-careers-molinahealthcare-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "murphy-and-nolan-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "national-air-cargo-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "neighborhood-legal-services-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "new-directions-youth-and-family-services-recruiting-paylocity-com-recruiting-jobs-all-06ec352d-7569-4155-a3a0-cb43544a62ff-new-directions-youth-family-services-inc",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "new-view-alliance-recruiting-paylocity-com-new-view-alliance-inc",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+          "sampled": 7,
+          "verified": 7,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "niagara-county-niagara-portal-mycivilservice-com-jobopps",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "niagara-s-choice-federal-credit-union-niagaraschoice-isolvedhire-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "niagara-university-niagara-applicantpro-com-jobs",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "nike-careers-nike-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "north-collins-central-school-district-northcollins-schoolspring-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "o-connell-electric-boards-greenhouse-io",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "o-reilly-auto-parts-oreillyauto-wd1-myworkdayjobs-com-oreilly",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "oak-orchard-health-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "octapharma-plasma-careers-octapharmaplasma-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "onebridge-benefits-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "onemain-financial-jobs-onemainfinancial-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "orthodent-laboratory-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "orville-s-appliance-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "p-and-a-administrative-services-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "p-f-chang-s-jobs-pfchangs-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "paint-of-wny-paintofwny-applicantpro-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "panera-bread-panerabread-wd5-myworkdayjobs-com-panera-careers",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "park-country-club-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "pcb-piezotronics-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "penn-power-group-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "petco-petco-wd504-myworkdayjobs-com-external",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "pfannenberg-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "pharmacann-boards-greenhouse-io",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "pharmacy-innovations-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "pilot-careers-pilotcompany-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "pine-woods-animal-hospital-boards-greenhouse-io",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "pinnacle-community-services-pinnacle-community-services-prismhr-hire-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "pioneer-central-school-district-pcsde-schoolspring-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "pizza-hut-jobs-pizzahut-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "planned-parenthood-of-central-and-western-new-york-recruiting-paylocity-com-recruiting-jobs-list-3291-planned-parenthood-of-central-and-western-new-york",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "popli-design-group-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "power-drives-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "premium-mortgage-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "quest-diagnostics-careers-questdiagnostics-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "rally-house-careers-rallyhouse-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "reid-petroleum-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "reikart-house-reikarthouse-isolvedhire-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "rent-a-center-raccareers-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "retina-consultants-of-wny-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "rich-products-careers-rich-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "robert-half-careers-roberthalf-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "rochester-regional-health-rrhs-wd5-myworkdayjobs-com-rrh",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "rpci-oncology-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "runnings-careers-runnings-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "ryder-system-ryder-wd5-myworkdayjobs-com-rydercareers",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "safelite-careers-safelite-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "say-yes-buffalo-say-yes-buffalo-scholarship-inc-prismhr-hire-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "shake-shack-careers-shakeshack-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "shults-nissan-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "sinatra-management-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "skechers-careers-skechers-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "snyder-industries-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "sodexo-jobs-us-sodexo-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "sono-bello-job-boards-greenhouse-io",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "sonwil-distribution-center-workforcenow-adp-com-7a483835",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "southwestern-central-school-district-swshelby-schoolspring-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "spectrum-human-services-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "spectrum-jobs-spectrum-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "springville-griffith-institute-central-school-district-springvillegi-recruitfront-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "staffbuffalo-staffbuffalo-com-jobs",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "starbucks-apply-starbucks-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "stark-tech-careers-starktech-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "stellar-technology-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "store-space-self-storage-job-boards-greenhouse-io",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "sun-environmental-sun-environmental-corp-prismhr-hire-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "sunbelt-rentals-careers-sunbeltrentals-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "sweet-home-central-school-district-sweethomeschools-recruitfront-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "t-mobile-careers-t-mobile-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "taber-industries-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "taco-bell-jobs-tacobell-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "takeform-recruiting-paylocity-com-recruiting-jobs-all-f5a51ca5-ed4b-4a62-88ef-50dfd8dcb66b-quorum-group-llc",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "target-target-wd5-myworkdayjobs-com-targetcareers",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "tcc-health-tcchealth-isolvedhire-com-jobs",
+          "sampled": 2,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "teksystems-careers-teksystems-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "terracon-careers-terracon-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "texas-roadhouse-careers-becomearoadie-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "the-summit-federal-credit-union-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "thermo-fisher-scientific-thermofisher-wd5-myworkdayjobs-com-thermofishercareers",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "thomann-asphalt-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "titan-placement-group-jobs-crelate-com-portal-titanplacementgroup",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "tjx-jobs-tjx-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 1,
+          "errorRate": 0.5
+        },
+        {
+          "sourceId": "total-senior-care-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "total-wrecking-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "town-of-grand-island-www-grand-island-ny-us-jobs-aspx",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "tpi-arcade-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "tractor-supply-www-tractorsupply-careers",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "trocaire-college-trocaire-applicantpro-com-jobs",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "tronconi-segarra-associates-job-boards-greenhouse-io-tronconisegarra",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "trugreen-www-trugreenjobs-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "ubmd-orthopaedics-and-sports-medicine-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "universal-stainless-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "ups-www-jobs-ups-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "us-foods-usfoods-wd1-myworkdayjobs-com-usfoodscareersexternal",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "valu-home-centers-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "valvoline-instant-oil-change-jobs-vioc-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "venture-forthe-recruiting-paylocity-com-recruiting-jobs-all-d258c011-959d-4e55-ae11-a1e8bc9417f6-personal-care-aide-job-openings-nys",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "via-visually-impaired-advancement-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "vohra-physicians-jobs-lever-co-vohra",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "voss-manufacturing-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "walgreens-jobs-walgreens-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "wavepoint-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "weber-knapp-recruiting-paylocity-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 1,
+          "errorRate": 0.5
+        },
+        {
+          "sourceId": "wellnow-urgent-care-careers-wellnow-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "west-herr-automotive-group-westherrjobs-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "west-seneca-central-school-district-wscschools-recruitfront-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "west-side-pet-clinic-boards-greenhouse-io",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "west-valley-central-school-district-wvalley-recruitfront-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "western-new-york-school-districts-recruitfront-job-board",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "westfield-family-physicians-westfieldfamilyphysicians-isolvedhire-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "westminster-community-charter-school-westminsterccs-schoolspring-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "william-mattar-accident-lawyers-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "window-nation-jobs-lever-co",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "winland-foods-winlandfoods-wd1-myworkdayjobs-com-external",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "wny-school-districts-wnyric-schoolspring-com",
+          "sampled": 2,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "wyoming-county-www-wyomingcountyny-gov-jobs-aspx",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "xpo-jobs-xpo-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "xylem-xylem-wd5-myworkdayjobs-com-xylem-careers",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "zehnder-rittling-zehnderrittling-isolvedhire-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "zeptometrix-biological-laboratories-workforcenow-adp-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        }
+      ]
+    },
+    {
       "week": "2026-W44",
       "checkedOn": "2026-10-26",
       "method": "automated",

@@ -114,7 +114,7 @@ When opening either: check production `server/discover`, `events/list` and `tool
 `scripts/refresh-data.sh` is the daily jobs and events refresh. It runs on a maintainer's Mac; a [server runner](#server-refresh) is written and not turned on.
 
 1. Collect jobs and events, then validate the snapshots, including a unit-test pass (`scripts/check-live-data-tests.mjs` lists the few tests that read new data). Any validation or test failure stops the publish, and the alert email carries the output; a source that fails to collect only holds back itself (below).
-2. Publish. A new monthly jobs edition is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
+2. Publish. A new monthly jobs edition or weekly accuracy check is always committed as code. In storage mode the `src/data/*.json` files in git are stale.
 3. Wait until production serves what was published: the new jobs snapshot (`/api/jobs` coverage) if jobs refreshed, the new events snapshot (`/events` `dateModified`) if events did, and the deployed commit (`/api/health`) after a storage-mode deploy.
 4. Notify search engines (below).
 5. Send saved-search digests to Builders and confirmed email-only subscribers (`alertEmailSubscriptions`), only once production serves the new snapshot. Each send carries an idempotency key per recipient and digest window, so a rerun within 24 hours never mails the same digest twice. `UNSUBSCRIBE_SECRET` must match production's.
@@ -435,7 +435,9 @@ M&T Bank, General Motors, Audacy, Ryder, Winland Foods and Xylem use DirectEmplo
 
 ## Audits
 
-Both audits are read-only unless told otherwise, read each source one request at a time per host (1.5 s apart) as `BuffaloProjectsAccuracyAudit/1.0`, and never file issues, push or deploy. An unreadable page is `unverifiable` with a reason, never counted as exact or as an error.
+The jobs audit runs itself: the first refresh of each week runs `pnpm jobs:audit --weekly` on what the site was showing before that day's collection, and `publish_reports` commits the week's report, which the About page shows. A failed audit publishes nothing and doesn't stop the refresh; `seo:freshness` reports the check late after 9 days. The events audit is run by hand.
+
+Both audits are read-only unless told otherwise, read each source one request at a time per host (1.5 s apart) as `BuffaloProjectsAccuracyAudit/1.0`, and never file issues, push or deploy themselves. An unreadable page is `unverifiable` with a reason, never counted as exact or as an error.
 
 Flags: `apps/web/scripts/jobs-accuracy-audit.ts` and `apps/web/scripts/events-accuracy-audit.ts` (`pnpm jobs:audit`, `pnpm events:audit`).
 
@@ -454,7 +456,7 @@ Per sampled job: still open, title, location, pay (stated vs shown), full-time o
 | Two unverifiable weeks in a row             | Stop publishing, fix the readers                                                                                                                   |
 | A source asks us to stop, or 403s for weeks | Remove it from the audit's reach (it stays unverifiable)                                                                                           |
 
-Before committing a week, read the printed errors and open two or three sources by hand. If the audit is wrong, fix the reader with a test and rerun `--write --replace`. Never edit a report's numbers by hand. Expect automated weeks to undercount prose-only employment types relative to a manual audit.
+The week's errors are in the refresh log and in the report's `examples`: open two or three sources by hand. If the audit is wrong, fix the reader with a test and rerun `--write --replace`. Never edit a report's numbers by hand. Expect automated weeks to undercount prose-only employment types relative to a manual audit.
 
 ### Events: what is checked
 
