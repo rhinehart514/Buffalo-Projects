@@ -1,11 +1,19 @@
+import type { Firestore } from "firebase-admin/firestore";
+
 import type { TeamMember } from "./contracts";
 
-import { RecordRuleBroken, type ActorGrant } from "@/projectRecord/core";
+import {
+  limitedTo,
+  RecordRuleBroken,
+  type ActorGrant,
+} from "@/projectRecord/core";
+import { teamOfProjects } from "@/projectRecord/teamLinksStore";
 
 /**
  * What someone does with a team. Reading its table and writing a value
  * column are a member's ordinary work, and an agent's with the `team` scope;
- * a key limited to some projects sees and writes only those projects' rows.
+ * a key limited to some projects sees and writes only those projects' rows, on
+ * the teams they are in (`teamsReached`).
  * Saving a grouping is a member's. Defining columns, membership, the join
  * link, renaming and deleting are an owner's, and never a key's. The one way
  * in a key opens is an owner's agent making a one-use invite
@@ -48,6 +56,24 @@ export function authorizeTeam(
   if (member.role !== "owner" && !MEMBER_ACTIONS.has(action)) {
     throw new RecordRuleBroken("forbidden", "Only a team owner can do this");
   }
+}
+
+/**
+ * Which of these teams a caller reaches: a key limited to some projects knows
+ * only the teams those projects are in, and never that its person is on
+ * another.
+ */
+export async function teamsReached(
+  db: Firestore,
+  grant: ActorGrant,
+  teamIds: readonly string[],
+): Promise<string[]> {
+  const limit = limitedTo(grant);
+  if (!limit) {
+    return [...teamIds];
+  }
+  const holding = new Set((await teamOfProjects(db, limit)).values());
+  return teamIds.filter((id) => holding.has(id));
 }
 
 /** Membership is a person's act: a key, or a person acting by one, never. */

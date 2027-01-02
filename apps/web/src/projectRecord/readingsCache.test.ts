@@ -249,12 +249,17 @@ describe("kept readings", () => {
             now(),
           );
         },
-        brief: () =>
+        brief: async () =>
           changeBrief(
             db,
             ana,
             projectId,
-            { op: "write", section: "problem", text: `Line ${n}` },
+            {
+              op: "write",
+              section: "problem",
+              text: `Line ${n}`,
+              expectedVersion: (await loadProject(db, projectId)).brief.version,
+            },
             now(),
           ),
         publish: async () => {

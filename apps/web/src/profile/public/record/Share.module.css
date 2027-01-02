@@ -67,6 +67,104 @@
   gap: calc(var(--spacing) * 2.5);
 }
 
+/* What the link shows, drawn on a plate as its reader gets it. */
+.shows {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: calc(var(--spacing) * 2);
+}
+
+.showsLoading {
+  height: calc(var(--spacing) * 28);
+}
+
+.shown {
+  display: grid;
+  min-width: 0;
+  max-height: calc(var(--spacing) * 80);
+  gap: calc(var(--spacing) * 2.5);
+  padding: calc(var(--spacing) * 3);
+  overflow-y: auto;
+  border-radius: var(--radius-well);
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  overflow-wrap: anywhere;
+}
+
+.shownHead {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.shownName {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.words {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: calc(var(--spacing) * 2);
+}
+
+.wordsText {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.shownFacts {
+  display: grid;
+  margin: 0;
+  gap: calc(var(--spacing) * 1);
+}
+
+.shownFacts div {
+  display: flex;
+  min-width: 0;
+  gap: calc(var(--spacing) * 2);
+}
+
+.shownFacts dt {
+  flex: none;
+  color: var(--color-ink-3);
+}
+
+.shownFacts dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.shownLines {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: calc(var(--spacing) * 2);
+  list-style: none;
+}
+
+.shownLines li {
+  display: grid;
+}
+
+.shownSources {
+  display: grid;
+}
+
+.shownSources span {
+  display: grid;
+}
+
+.shownAddress {
+  color: var(--color-ink-3);
+  font-size: var(--text-meta);
+}
+
 /* A source not confirmed yet: what stays hidden, then the step that shows it. */
 .unconfirmed {
   display: grid;

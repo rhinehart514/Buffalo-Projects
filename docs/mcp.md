@@ -142,7 +142,7 @@ Claude.ai, ChatGPT, Claude Code, Cursor and VS Code connect with just the URL: t
 
 A builder says what they are working on, and their agent onboards that, then starts what the person picks. The agent never picks for them. Code: `apps/mcp/src/onboardTool.ts`, `startTool.ts`.
 
-- `buffalo.onboard` takes the repos and sites the agent found (up to 30) and writes nothing (`POST /api/projects/plan`). Each comes back new, already the person's, on someone else's project (never whose) or unreadable, with three steps: start the picked ones, start or join a team, put projects in it. New candidates not offered first carry `setAside` with why (fork, archived or profile repo, placeholder or repeated name); the person can still pick one. A step the person chooses in carries its call with the selection empty, so it is refused until they pick.
+- `buffalo.onboard` takes the repos and sites the agent found (up to 30) and writes nothing (`POST /api/projects/plan`). Each comes back new, already the person's, on someone else's project (never whose) or unreadable. To a key limited to some projects, its person's other projects read as someone else's too, and what they want from Buffalo is left out. Three steps follow: start the picked ones, start or join a team, put projects in it. New candidates not offered first carry `setAside` with why (fork, archived or profile repo, placeholder or repeated name); the person can still pick one. A step the person chooses in carries its call with the selection empty, so it is refused until they pick.
 - `buffalo.now { repo }` checks the repo the agent is working in with the same plan and answers `here`: already theirs, new (ask the person once, then send its `call`), on someone else's project, or unreadable. Nothing is written.
 - `buffalo.start` takes up to ten projects per call: each a `clientId`, a name, one line, and optionally a `repo` (owner/name or GitHub URL) and a `site`. Each is one `POST /api/projects`: a private, active project owned by the key's person, its sources attached and read before the call returns.
   - The same `clientId`, or a repo already on one of the person's projects, returns that project (`started: false`). A site on anyone else's project, or a repo another project has shown to be its own, is refused without saying whose.
@@ -171,7 +171,7 @@ Making, renaming, limiting and switching off an agent are a signed-in person's o
 ### Teams
 
 - `buffalo.team` without a `teamId` lists the teams the key's person is on, with where each project stands (`projects[]`: Stage, one fact, quiet, what holds it back). With a `teamId`, it reads the table (`GET /api/teams/:id`: measures, columns with each cell, saved views via `grouping`, the team's readings) and the catch-up (`GET /api/teams/:id/changes?since=`): every open handoff on its projects, and with `since` everything recorded after it, with the cursor for next time. `link` is the team's page (`/projects?team=`).
-- `buffalo.column` writes one value in a value column (`PUT /api/teams/:id/values`); null clears it. Formula columns only read. Both tools need the `team` scope; a key limited to some projects reads and writes only their rows.
+- `buffalo.column` writes one value in a value column (`PUT /api/teams/:id/values`); null clears it. Formula columns only read. Both tools need the `team` scope; a key limited to some projects reads and writes only their rows, and only teams one of them is in.
 - `buffalo.team_ask` kinds: `invite`, `put-in` and `column` (need a `teamId`), `start`, `join`. Each makes one handoff waiting on the person's yes at its link, and nothing changes before it.
   - `invite`, with `label`: a team owner's agent gets `invite.link`, one-use and good for two weeks, for its person to send. A key limited to some projects can't invite, and a team holds at most 20 waiting invites (`PENDING_INVITES_MAX`).
   - `put-in` asks to put projects the person owns in the team; `column`, for a team owner, asks to add a column.
@@ -197,7 +197,7 @@ A `decision` is a person's; an agent that sends one is told to record a note. No
 
 ### The brief
 
-Each project has a brief: short notes its owners write, in sections that follow the stage, plus the `company` facts section. Agents read it in `buffalo.project`; it never gates a write and never moves Stage. `buffalo brief` writes the notes and what moves Stage next to `.buffalo/context.md`, secrets scrubbed.
+Each project has a brief: short notes its owners write, in sections that follow the stage, plus the `company` facts section. Agents read it in `buffalo.project`; it never gates a write and never moves Stage. A person's change (`POST /api/projects/:id/brief`) sends `expectedVersion` from `project.brief.version`, and is refused (409) when the notes changed since. `buffalo brief` writes the notes and what moves Stage next to `.buffalo/context.md`, secrets scrubbed.
 
 `buffalo.project` with a `projectId` leads with `now` (`apps/mcp/src/nowRead.ts`), also sent as the first text block: what the agent can act on, in order.
 
@@ -212,6 +212,7 @@ Facts and calls, never advice. A key that can't read handoffs still gets the pro
 
 `buffalo.project` with a `projectId` also returns:
 
+- `record.starter`: the id, in `record.people`, of whoever started it or took that over, the one person who takes people off it and deletes it. No tool does either.
 - `record.added`: the jobs, events and funding its people added from Buffalo's pages, each with its address, date, stated amount or pay, and whether it is `open`, `moved`, `gone` from its source, or `unchecked` when no source shows which.
 - `record.photos`: the dated photos its people added, newest day first (`id`, `day`, `words`, `addedBy`, `addedAt`), the newest 20 with `photosOlder` counting the rest unless `detail: true`. They are what a person said, never evidence. The picture itself is `GET /api/projects/:id/photos/:photoId` with the same key. Only a signed-in person adds or deletes one, on the project's page: agents have no upload path.
 - `agentHelp`: the share of commits in the last twelve weeks that an AI agent co-wrote, week by week. A failed read is `null`, never a failed call.
@@ -244,6 +245,7 @@ Every read returns a fresh `changesCursor`, so a teammate's agent catches up wit
 - `now`: facts about that project that are not goals: an unread repository, what holds it back, how many programs are open to it, a dated program whose rules are not all decided, and a count of what else its people added (`kind: "added"`: later, undated, or not listed here now).
 - `week` counts saved searches, new rows, saved things that changed and applications (null when the key may not read the week).
 - `cards`: Needs you from `GET /api/queue`, the same items and order as the top of Projects, each with `turn`, `days` waited, `button`, `link`, what `closes` it, and the `call` that acts on it. A key limited to some projects gets the cards on those projects; a key without `read` is refused.
+- A key limited to some projects never gets what was asked of its person outside them, finished work from other projects, their week, their wants or what they kept. Each is refused (403) or left out and said so.
 - `person`: the nights they said they're going to and what they follow (`GET /api/agents/person`). A key limited to some projects gets none of it and is told so (`notRead`).
 - `waitingOn`: who that project waits on, as `buffalo.handoffs { projectId }` answers it (`groups` and `notes`). The text names an issue or pull request by its address, never its title.
 

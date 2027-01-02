@@ -1,6 +1,5 @@
 import {
   agentKeySchema,
-  recordEventSchema,
   recordProjectSchema,
   type AgentKey,
   type agentsAnswerSchema,
@@ -12,6 +11,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import type { AgentsView } from "./agentsContract";
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { RecordRuleBroken, type ActorGrant } from "./core";
+import { readStoredEvent } from "./eventLogStore";
 
 import { DAY_MS } from "@/time/duration";
 
@@ -93,13 +93,9 @@ async function agentEvents(
         .limit(EVENTS_PER_PROJECT)
         .get();
       for (const doc of snap.docs) {
-        const event = recordEventSchema.safeParse(doc.data());
-        if (
-          event.success &&
-          counts(event.data) &&
-          event.data.recordedAt >= since
-        ) {
-          events.push(event.data);
+        const event = readStoredEvent(doc.data());
+        if (event && counts(event) && event.recordedAt >= since) {
+          events.push(event);
         }
       }
     }

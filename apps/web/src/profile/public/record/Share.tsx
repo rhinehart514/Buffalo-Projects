@@ -11,6 +11,7 @@ import {
 } from "./ownerActions";
 import { ownerToken } from "./ownerClient";
 import styles from "./Share.module.css";
+import { useWhatItShows, WhatTheySee } from "./WhatTheySee";
 
 import { say } from "@/components/patterns/Say/say";
 import { Button } from "@/components/ui/Button";
@@ -26,6 +27,7 @@ import {
 } from "@/profile/ownerData";
 import { WaitingSources } from "@/profile/projects/WaitingSource";
 import type { JoinAsk } from "@/projectRecord/joins";
+import type { PublicSource } from "@/projectRecord/publicRead";
 import type { SharedNoteRead } from "@/projectRecord/shareLinks";
 import { useAuthStore } from "@/stores/authStore";
 import { readOwner, useOwnerRead, writeOwner } from "@/stores/ownerReads";
@@ -108,61 +110,58 @@ function askedLine(ask: JoinAsk): string {
 }
 
 /**
- * What the link shows and what it never does. Kept in step with
- * `sharedProject` in app/(link)/s/[token]/page.tsx.
+ * While a source isn't confirmed as theirs, what the link leaves out, with the
+ * step that confirms it beside it.
  */
-const THEY_SEE =
-  "They see its name, Stage, sources, what its sources report and the lines you choose to show.";
-const NEVER = "Never your name, email, company facts or funding.";
+function NotShownYet({
+  projectId,
+  waiting,
+  alone,
+  onChecked,
+}: {
+  projectId: string;
+  waiting: readonly PublicSource[];
+  /** Nothing else is connected. */
+  alone: boolean;
+  onChecked: () => void;
+}) {
+  const names = waiting.map((source) => source.label).join(" and ");
+  return (
+    <div className={styles["unconfirmed"]}>
+      <p className={styles["state"]}>
+        {alone
+          ? `${names} stays hidden, and its Stage reads “Not confirmed yet”, until you show it’s yours.`
+          : `They won’t see ${names}, or anything read from it, until you show it’s yours.`}
+      </p>
+      <WaitingSources
+        projectId={projectId}
+        sources={waiting}
+        onChecked={onChecked}
+      />
+    </div>
+  );
+}
 
-/**
- * What the link shows, and while a source isn't confirmed as theirs, what it
- * leaves out with the step that confirms it beside it.
- */
-function WhatTheySee({ projectId }: { projectId: string }) {
+/** What the project has connected, from the cache its page reads. */
+function useItsSources(projectId: string) {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const yours = useYourProjects(uid).value;
   const sources =
     yours?.projects.find((item) => item.project.id === projectId)?.project
       .sources ?? [];
-  const waiting = sources.filter((source) => source.confirm);
-  if (!uid || !yours || !waiting.length) {
-    return (
-      <p className={styles["note"]}>
-        {THEY_SEE} {NEVER}
-      </p>
+  const again = () => {
+    if (!uid || !yours) {
+      return;
+    }
+    void readOwner(uid, PROJECTS, fetchYourProjects, { force: true });
+    void readOwner(
+      uid,
+      projectKey(yours.handle, projectId),
+      () => fetchOwnProject(yours.handle, projectId),
+      { force: true },
     );
-  }
-  const names = waiting.map((source) => source.label).join(" and ");
-  const alone = waiting.length === sources.length;
-  return (
-    <>
-      <div className={styles["unconfirmed"]}>
-        <p className={styles["state"]}>
-          {alone
-            ? `For now they see its name and description only. ${names} stays hidden, and its Stage reads “Not confirmed yet”, until you show it’s yours.`
-            : `They won’t see ${names}, or anything read from it, until you show it’s yours.`}
-        </p>
-        <WaitingSources
-          projectId={projectId}
-          sources={waiting}
-          onChecked={() => {
-            void readOwner(uid, PROJECTS, fetchYourProjects, { force: true });
-            void readOwner(
-              uid,
-              projectKey(yours.handle, projectId),
-              () => fetchOwnProject(yours.handle, projectId),
-              { force: true },
-            );
-          }}
-        />
-      </div>
-      <p className={styles["note"]}>
-        {alone ? null : `${THEY_SEE} `}
-        {NEVER}
-      </p>
-    </>
-  );
+  };
+  return { sources, again };
 }
 
 function stop(event: { stopPropagation: () => void }) {
@@ -183,6 +182,13 @@ export function SharePanel({
   const { all, change } = useSharing();
   const entry = all?.find((each) => each.projectId === projectId);
   const [working, setWorking] = useState(false);
+  const { sources, again } = useItsSources(projectId);
+  const waiting = sources.filter((source) => source.confirm);
+  const shows = useWhatItShows(
+    projectId,
+    // Renamed, or a source connected or taken off: what it shows moved too.
+    `${name}|${sources.map((source) => `${source.label}${source.confirm ? "?" : ""}`).join("|")}`,
+  );
   const link = all === undefined ? undefined : (entry?.link ?? null);
 
   async function answer(ask: JoinAsk, yes: boolean) {
@@ -265,6 +271,20 @@ export function SharePanel({
   const url = link ? linkUrl(link) : null;
   return (
     <div className={styles["panel"]}>
+      <WhatTheySee
+        projectId={projectId}
+        on={Boolean(url)}
+        shows={shows}
+        onChanged={again}
+      />
+      {waiting.length ? (
+        <NotShownYet
+          projectId={projectId}
+          waiting={waiting}
+          alone={waiting.length === sources.length}
+          onChecked={again}
+        />
+      ) : null}
       {url ? (
         <>
           <span className={styles["stateRow"]}>
@@ -292,14 +312,19 @@ export function SharePanel({
           <Button
             variant="secondary"
             size="sm"
-            disabled={working || link === undefined}
+            // Nobody sends what they haven't been shown.
+            disabled={
+              working ||
+              link === undefined ||
+              shows.read.status !== "ready" ||
+              shows.read.stale !== undefined
+            }
             onClick={() => void turn(true)}
           >
             Make and copy a link
           </Button>
         </>
       )}
-      <WhatTheySee projectId={projectId} />
       {entry?.notes.length ? (
         <SharedNotes projectId={projectId} notes={entry.notes} />
       ) : null}

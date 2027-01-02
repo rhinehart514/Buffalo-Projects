@@ -101,6 +101,7 @@ export function projectPage(owner: boolean): ProjectPage {
   return {
     builder,
     isOwner: owner,
+    canDelete: owner,
     role: owner ? "owner" : null,
     project: owner
       ? view

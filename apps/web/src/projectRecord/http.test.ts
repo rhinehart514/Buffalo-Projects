@@ -4,6 +4,7 @@ import { z } from "zod";
 import { RecordRuleBroken, type ActorGrant } from "./core";
 import {
   authenticateRecord,
+  personRoute,
   projectRecordEnabledFor,
   recordRoute,
   type RecordCredentialPorts,
@@ -201,5 +202,28 @@ describe("recordRoute", () => {
     }
     expect(statuses.slice(0, 60).every((status) => status === 200)).toBe(true);
     expect(statuses.slice(60).every((status) => status === 429)).toBe(true);
+  });
+});
+
+describe("personRoute", () => {
+  const ask = (grant: Partial<ActorGrant>, scope?: "read" | "record") =>
+    personRoute(
+      request({ Authorization: "Bearer bpk_koda01.secret" }),
+      async () => Response.json({ theirs: true }),
+      {
+        ...(scope && { scope }),
+        ports: { ...ports, agentKey: async () => ({ ...koda, ...grant }) },
+      },
+    ).then((response) => response.status);
+
+  it("answers a key that reaches everything its person has", async () => {
+    expect(await ask({})).toBe(200);
+    expect(await ask({ scopes: ["record"] }, "record")).toBe(200);
+  });
+
+  it("refuses a key limited to some projects, or without the scope", async () => {
+    expect(await ask({ projectIds: ["p1"] })).toBe(403);
+    expect(await ask({ scopes: ["record"] })).toBe(403);
+    expect(await ask({}, "record")).toBe(403);
   });
 });

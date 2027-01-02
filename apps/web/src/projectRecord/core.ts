@@ -31,6 +31,7 @@ import {
   STAGE_RULES,
   type NextStage,
 } from "./nextStage";
+import { sharedPage } from "./sharedHosts";
 
 import type { ActorGrant } from "@/kernel/who";
 import { DAY_MS } from "@/time/duration";
@@ -110,6 +111,42 @@ export function authorize(
   }
 }
 
+/**
+ * Why this grant may not have what is its person's own rather than one
+ * project's (their week, their wants, who they are), or null when it may. A
+ * key needs the scope, and all of their projects: one limited to some reads
+ * those projects and nothing else of theirs. `personRoute` (http.ts) asks this
+ * for every such address.
+ */
+export function personWideRefusal(
+  grant: Pick<ActorGrant, "scopes" | "projectIds">,
+  scope: "read" | "record" = "read",
+): string | null {
+  if (grant.scopes === "person") {
+    return null;
+  }
+  if (!grant.scopes.includes(scope)) {
+    return `This key may not ${scope}`;
+  }
+  return grant.projectIds === null
+    ? null
+    : "This key reaches some projects only, not its person";
+}
+
+/** The projects a key is limited to; null for a person, or a key that reaches all of theirs. */
+export function limitedTo(
+  grant: Pick<ActorGrant, "scopes" | "projectIds">,
+): readonly string[] | null {
+  return grant.scopes === "person" ? null : grant.projectIds;
+}
+
+/** A list across projects: each is authorized on its own, and a key needs the read scope first. */
+export function assertReads(grant: Pick<ActorGrant, "scopes">): void {
+  if (grant.scopes !== "person" && !grant.scopes.includes("read")) {
+    throw new RecordRuleBroken("forbidden", "This key may not read");
+  }
+}
+
 export function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
@@ -117,6 +154,8 @@ export function sha256(value: string): string {
 /**
  * One stable key per real thing, so a repo or device can belong to exactly
  * one Project. Case, scheme, "www." and ".git" never make a second identity.
+ * A site is its host, except on a host many people share (`sharedHosts.ts`),
+ * where it is the page.
  */
 export function sourceKey(kind: SourceKind, ref: string): string {
   const raw = ref.trim();
@@ -135,14 +174,24 @@ export function sourceKey(kind: SourceKind, ref: string): string {
     return `repo:${match[1] || "github.com"}/${match[2]}/${match[3]}`;
   }
   if (kind === "site") {
-    let host: string;
+    let url: URL;
     try {
-      host = new URL(/^https?:\/\//u.test(lower) ? lower : `https://${lower}`)
-        .hostname;
+      url = new URL(/^https?:\/\//u.test(lower) ? raw : `https://${raw}`);
     } catch {
       throw new RecordRuleBroken("invalid", "Use a domain or URL");
     }
-    return `site:${host.replace(/^www\./u, "")}`;
+    const shared = sharedPage(url);
+    if (!shared) {
+      return `site:${url.hostname.replace(/^www\./u, "")}`;
+    }
+    if (!shared.page) {
+      throw new RecordRuleBroken(
+        "invalid",
+        `Use your page’s own address on ${shared.host}, with its name in it`,
+      );
+    }
+    const key = `site:${shared.host}/${shared.page}`;
+    return key.length <= 280 ? key : `site:${shared.host}/${sha256(key)}`;
   }
   if (lower.length === 0 || lower.length > 280) {
     throw new RecordRuleBroken("invalid", "Use a shorter reference");
@@ -311,13 +360,75 @@ export function planEvent(input: {
   return stored;
 }
 
-/** Owners are equal. The last owner cannot leave without someone taking over. */
+/** A project's people in the order they came, for a change to who they are. */
+export function memberIdsOf(
+  project: Pick<RecordProject, "memberIds">,
+  members: RecordProject["members"],
+): string[] {
+  return [...new Set([...project.memberIds, ...Object.keys(members)])].filter(
+    (uid) => Object.hasOwn(members, uid),
+  );
+}
+
+/**
+ * Who may take others off a project and delete it: whoever started it while
+ * they own it, else the owner on it longest. `passedTo` is who it passed to
+ * when an earlier one left (starterStore.ts).
+ */
+export function starterOf(
+  project: Pick<RecordProject, "members" | "memberIds" | "createdBy">,
+  passedTo: string | null,
+): string | null {
+  const owners = project.memberIds.filter(
+    (uid) => project.members[uid] === "owner",
+  );
+  const named = passedTo ?? holderOf(project.createdBy);
+  return named !== null && owners.includes(named) ? named : (owners[0] ?? null);
+}
+
+/** What a person is doing to who is on a project. */
+export interface MembersChange {
+  readonly add?: Readonly<Record<string, "owner" | "viewer">>;
+  readonly remove?: readonly string[];
+}
+
+/** Whether a change is only the person taking themselves off. */
+export function isLeaving(change: MembersChange, uid: string): boolean {
+  return (
+    Object.keys(change.add ?? {}).length === 0 &&
+    change.remove?.length === 1 &&
+    change.remove[0] === uid
+  );
+}
+
+/**
+ * Any owner adds someone, anyone takes themselves off, and only whoever
+ * started the project takes someone else off or changes their place on it.
+ */
+export function assertMayChangePeople(
+  project: Pick<RecordProject, "members">,
+  change: MembersChange,
+  by: string,
+  starter: string | null,
+): void {
+  const moved = [
+    ...Object.entries(change.add ?? {}).flatMap(([uid, role]) =>
+      project.members[uid] && project.members[uid] !== role ? [uid] : [],
+    ),
+    ...(change.remove ?? []).filter((uid) => project.members[uid]),
+  ];
+  if (by !== starter && moved.some((uid) => uid !== by)) {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "Only the person who started this project takes someone else off it",
+    );
+  }
+}
+
+/** The last owner cannot leave without someone taking over. */
 export function changeMembers(
   project: Pick<RecordProject, "members">,
-  change: {
-    readonly add?: Readonly<Record<string, "owner" | "viewer">>;
-    readonly remove?: readonly string[];
-  },
+  change: MembersChange,
 ): RecordProject["members"] {
   const next = { ...project.members, ...change.add };
   for (const uid of change.remove ?? []) {
@@ -352,7 +463,11 @@ export function withoutPerson(
   if (Object.keys(members).length === 0) {
     return null;
   }
-  const kept = { ...project, members, memberIds: Object.keys(members) };
+  const kept = {
+    ...project,
+    members,
+    memberIds: memberIdsOf(project, members),
+  };
   return owners.length === 0
     ? { ...kept, status: "archived", visibility: "private" }
     : kept;
@@ -805,6 +920,11 @@ function oneLinePerCompanyKey(
   );
 }
 
+// What a project's timeline says of a change to the owners' notes: never the
+// words, which whoever joins later could read after they were taken out.
+export const NOTE_CHANGED = "Changed the owners’ notes";
+export const NOTE_REMOVED = "Removed one of the owners’ notes";
+
 /** A person writes, replaces or removes one line of the owners' notes. */
 export function applyBriefOp(
   brief: RecordBrief,
@@ -837,7 +957,7 @@ export function applyBriefOp(
     if (op.text === "") {
       return bump(
         brief.lines.filter((line) => line.id !== found.id),
-        `Removed: ${found.text}`,
+        NOTE_REMOVED,
       );
     }
     return bump(
@@ -859,7 +979,7 @@ export function applyBriefOp(
         ),
         found.id,
       ),
-      `Brief: ${op.text}`,
+      NOTE_CHANGED,
     );
   }
   if (op.text === "") {
@@ -891,7 +1011,7 @@ export function applyBriefOp(
       ),
       lineId,
     ),
-    `Brief: ${op.text}`,
+    NOTE_CHANGED,
   );
 }
 

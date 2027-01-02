@@ -2,7 +2,6 @@ import {
   checkDataSchema,
   measureDataSchema,
   orderDataSchema,
-  recordEventSchema,
   recordSourceSchema,
   type EventKind,
   type ProjectStatus,
@@ -26,6 +25,7 @@ import {
   unread,
   type ActorGrant,
 } from "./core";
+import { readStoredEvent } from "./eventLogStore";
 import { fundingCountOf } from "./funding";
 import {
   arrivalsOf,
@@ -791,8 +791,8 @@ export async function readReadingsAfterCheck(
   ]);
   const parseEvents = (docs: typeof eventDocs) =>
     docs.flatMap((doc) => {
-      const parsed = recordEventSchema.safeParse(doc.data());
-      return parsed.success ? [parsed.data] : [];
+      const event = readStoredEvent(doc.data());
+      return event ? [event] : [];
     });
   const events = parseEvents(eventDocs);
   const history = parseEvents(historyDocs);

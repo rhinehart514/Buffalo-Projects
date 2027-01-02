@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { RECORD_COLLECTIONS } from "./collectionsStore";
 import { OUTSIDE_KINDS, sha256, sourceKey, type ActorGrant } from "./core";
+import { holdersOf } from "./sourceHolderStore";
 
 /*
  * Whose an address is: which sources wait on proof, what shows a repository
@@ -116,15 +117,14 @@ export async function takenElsewhere<
   if (waiting.length === 0) {
     return new Set();
   }
-  const snaps = await db.getAll(
-    ...waiting.map((source) =>
-      db.collection(RECORD_COLLECTIONS.sourceKeys).doc(sha256(source.key)),
-    ),
+  const held = await holdersOf(
+    db,
+    waiting.map((source) => source.key),
   );
   return new Set(
-    waiting.filter((source, index) => {
-      const snap = snaps[index];
-      return snap?.exists && snap.get("projectId") !== source.projectId;
+    waiting.filter((source) => {
+      const holder = held.get(source.key);
+      return holder !== undefined && holder.projectId !== source.projectId;
     }),
   );
 }

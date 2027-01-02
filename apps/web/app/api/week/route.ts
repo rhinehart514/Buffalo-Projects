@@ -1,7 +1,7 @@
 import type { Answer, weekAnswerSchema } from "@buffalo/schema";
 
 import { buildJson } from "@/lib/http/response";
-import { readRecordBody, recordRoute } from "@/projectRecord/http";
+import { personRoute, readRecordBody, recordRoute } from "@/projectRecord/http";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { isAgentAlertsEnabled } from "@/week/config";
 import { weekMutationSchema } from "@/week/contracts";
@@ -14,14 +14,11 @@ export const runtime = "nodejs";
 
 /**
  * GET /api/week: the signed-in person's week, or their agent's read of it
- * with a key that may read. Private to that person; never cached. An agent's
+ * with a key that may read and reaches all of their projects. Private to that person; never cached. An agent's
  * answer carries a cursor, and `?cursor=` answers only what is new since.
  */
 export function GET(request: Request) {
-  return recordRoute(request, async (grant) => {
-    if (grant.scopes !== "person" && !grant.scopes.includes("read")) {
-      return buildJson({ error: "This key may not read" }, 403);
-    }
+  return personRoute(request, async (grant) => {
     const now = new Date();
     const cursor = new URL(request.url).searchParams.get("cursor");
     const newsSince = (from: string | null) =>

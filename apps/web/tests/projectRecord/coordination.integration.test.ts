@@ -81,7 +81,7 @@ describe("people and agents after 12/12", () => {
         db,
         { ...manager, scopes: [...manager.scopes] },
         project.id,
-        { op: "write", section: "problem", text: "Mine" },
+        { op: "write", section: "problem", text: "Mine", expectedVersion: 1 },
         at(1),
       ),
     ).rejects.toMatchObject({ code: "forbidden" });
@@ -89,7 +89,12 @@ describe("people and agents after 12/12", () => {
       db,
       jo,
       project.id,
-      { op: "write", section: "problem", text: "Pricing confuses people" },
+      {
+        op: "write",
+        section: "problem",
+        text: "Pricing confuses people",
+        expectedVersion: 1,
+      },
       at(4),
     );
     expect(written.brief).toMatchObject({ version: 2, boundaries: {} });

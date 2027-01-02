@@ -1,6 +1,5 @@
 import {
   commitDataSchema,
-  recordEventSchema,
   sourceKindSchema,
   type EventInput,
   type RecordEvent,
@@ -18,6 +17,7 @@ import {
   storedEventId,
   type ActorGrant,
 } from "./core";
+import { readStoredEvent } from "./eventLogStore";
 import { evidenceWriter, sourceFactsOf } from "./evidenceStore";
 import { openWorkSchema } from "./openWork";
 import { loadProject, readProjectSources } from "./store";
@@ -51,7 +51,7 @@ export async function readSourcedEvents(
     .limit(SOURCED_EVENTS_MAX)
     .get();
   return snap.docs.flatMap((d) => {
-    const event = recordEventSchema.safeParse(d.data()).data;
+    const event = readStoredEvent(d.data());
     return event &&
       kinds.has(event.kind) &&
       event.sourceId !== null &&

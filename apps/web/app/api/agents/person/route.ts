@@ -1,13 +1,13 @@
 import type { Answer, personAnswerSchema } from "@buffalo/schema";
 
-import { personRead, personReadRefusal } from "@/account/personRead";
+import { personRead } from "@/account/personRead";
 import { getBuilder } from "@/builders/service";
 import { listInterests } from "@/interest/store";
 import { buildJson } from "@/lib/http/response";
 import { getSiteUrl } from "@/lib/siteOrigin";
 import { past, upcoming } from "@/presence/model";
 import { marksFor } from "@/presence/store";
-import { recordRoute } from "@/projectRecord/http";
+import { personRoute } from "@/projectRecord/http";
 import { adminDb } from "@/services/firebaseAdmin";
 import { todayIso } from "@/time/buffaloDate";
 import { savedThings } from "@/whole/saved";
@@ -22,11 +22,7 @@ export const dynamic = "force-dynamic";
  * Private to that person; nothing here writes.
  */
 export function GET(request: Request) {
-  return recordRoute(request, async (grant) => {
-    const refusal = personReadRefusal(grant);
-    if (refusal) {
-      return buildJson({ error: refusal }, 403);
-    }
+  return personRoute(request, async (grant) => {
     const uid = grant.principalId;
     const [builder, marks, interests, making] = await Promise.all([
       getBuilder(uid),

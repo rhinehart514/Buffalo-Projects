@@ -60,7 +60,7 @@ const db = vi.hoisted(() => ({
   }),
 }));
 const store = vi.hoisted(() => ({
-  loadProject: vi.fn(async () => ({ revision: 7 })),
+  loadProject: vi.fn(async () => ({ name: "Oat soap", line: "For dry hands" })),
   updateProject: vi.fn(async () => ({ visibility: "public" })),
   detachSource: vi.fn(async () => undefined),
   attachSource: vi.fn(async () => undefined),
@@ -206,5 +206,31 @@ describe("owner actions", () => {
       result.ok ? result.value : null,
       expect.any(Date),
     );
+  });
+});
+
+describe("a change over what the page showed", () => {
+  it("sends what was seen, and comes back with what stands instead", async () => {
+    const { RecordRuleBroken } = await import("@/projectRecord/core");
+    store.updateProject.mockRejectedValue(
+      new RecordRuleBroken("conflict", "x"),
+    );
+    expect(
+      await actions.renameProject(TOKEN, "p1", "Suds", "Soap"),
+    ).toMatchObject({ ok: false, conflict: { now: "Oat soap" } });
+    expect(
+      await actions.setProjectWords(TOKEN, "p1", "Bars", "Soap bars"),
+    ).toMatchObject({ ok: false, conflict: { now: "For dry hands" } });
+    expect(
+      await actions.setBackBurner(TOKEN, "p1", true, "active"),
+    ).toMatchObject({ ok: false, conflict: { now: null } });
+    expect(
+      (store.updateProject.mock.calls as unknown[][]).map((call) => call[3]),
+    ).toEqual([
+      { seen: { name: "Soap" }, name: "Suds" },
+      { seen: { line: "Soap bars" }, line: "Bars" },
+      { seen: { status: "active" }, status: "paused" },
+    ]);
+    store.updateProject.mockResolvedValue({ visibility: "public" });
   });
 });

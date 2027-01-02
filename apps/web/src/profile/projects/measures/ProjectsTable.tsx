@@ -842,7 +842,7 @@ function Table({
           from={from.current}
           onClose={() => close()}
           onDelete={
-            onDelete && opened.role === "owner"
+            onDelete && opened.canDelete
               ? () => {
                   // Focus lands on the row that takes its place.
                   const at = order.findIndex(

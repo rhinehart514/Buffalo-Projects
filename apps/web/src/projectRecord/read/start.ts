@@ -22,13 +22,13 @@ import {
   OUTSIDE_KINDS,
 } from "../core";
 import { attachOrRelease } from "../sourceClaimStore";
+import { sourceIsHeld } from "../sourceHolderStore";
 import {
   assertCanStart,
   createProject,
   findProjectBySource,
   loadProject,
   projectRef,
-  RECORD_COLLECTIONS,
   systemGrant,
   updateProject,
 } from "../store";
@@ -279,7 +279,10 @@ async function wantedSources(
         "site: use a public http(s) address",
       );
     }
-    wanted.push(await recognized(url, deps));
+    const source = await recognized(url, deps);
+    // Throws "invalid" for a host many people share with no page named.
+    sourceKey(source.kind, source.ref);
+    wanted.push(source);
   }
   return wanted;
 }
@@ -296,8 +299,7 @@ export type StartPlan =
   | {
       readonly status: "yours";
       readonly wanted: readonly Wanted[];
-      /** null when the project is outside this key's reach. */
-      readonly project: Pick<RecordProject, "id" | "name" | "line"> | null;
+      readonly project: Pick<RecordProject, "id" | "name" | "line">;
     }
   | {
       readonly status: "taken";
@@ -305,6 +307,12 @@ export type StartPlan =
       readonly note: string;
     }
   | { readonly status: "invalid"; readonly note: string };
+
+const takenBy = (wanted: readonly Wanted[], source: Wanted): StartPlan => ({
+  status: "taken",
+  wanted,
+  note: `${source.label ?? source.ref} already belongs to another project`,
+});
 
 /** The id createProject gives a clientId, scoped to its holder. */
 function clientProjectId(principalId: string, clientId: string): string {
@@ -340,9 +348,10 @@ export async function planStart(
     try {
       found = await findProjectBySource(db, grant, source.kind, source.ref);
     } catch (error) {
-      // On one of this person's projects, outside this key's reach.
+      // On one of this person's projects this key doesn't reach: it is told
+      // what anyone else is, never that the project is its person's.
       if (error instanceof RecordRuleBroken) {
-        return { status: "yours", wanted, project: null };
+        return takenBy(wanted, source);
       }
       throw error;
     }
@@ -350,16 +359,8 @@ export async function planStart(
       const { id, name, line } = found.project;
       return { status: "yours", wanted, project: { id, name, line } };
     }
-    const held = await db
-      .collection(RECORD_COLLECTIONS.sourceKeys)
-      .doc(sha256(sourceKey(source.kind, source.ref)))
-      .get();
-    if (held.exists) {
-      return {
-        status: "taken",
-        wanted,
-        note: `${source.label ?? source.ref} already belongs to another project`,
-      };
+    if (await sourceIsHeld(db, source.kind, source.ref)) {
+      return takenBy(wanted, source);
     }
   }
   if (input.clientId) {
@@ -372,13 +373,9 @@ export async function planStart(
       : undefined;
     if (project?.members[grant.principalId]) {
       const { id, name, line } = project;
-      const reached =
-        grant.projectIds === null || grant.projectIds.includes(id);
-      return {
-        status: "yours",
-        wanted,
-        project: reached ? { id, name, line } : null,
-      };
+      return grant.projectIds === null || grant.projectIds.includes(id)
+        ? { status: "yours", wanted, project: { id, name, line } }
+        : { status: "taken", wanted, note: "That clientId is already used" };
     }
   }
   return { status: "new", wanted };
@@ -441,9 +438,6 @@ export async function startProject(
     );
   }
   if (plan.status === "yours") {
-    if (!plan.project) {
-      throw new RecordRuleBroken("not-found", "Project is unavailable");
-    }
     return { project: plan.project, started: false, sources: [] };
   }
   if (plan.status === "taken") {

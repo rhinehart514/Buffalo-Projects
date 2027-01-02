@@ -51,6 +51,7 @@ import type { Around } from "@/profile/projects/around";
 import {
   addRepository,
   changeCompanyFact,
+  companyFacts,
   keepYourProject,
   setProjectHeading,
 } from "@/profile/public/record/ownerActions";
@@ -78,6 +79,28 @@ import { weekApi } from "@/week/weekApi";
  */
 
 export type OnboardingStep = "agent" | "reading" | "wants" | "keep";
+
+/** Their own note and answers, each written over the one before it. */
+async function keepNotes(
+  token: string,
+  projectId: string,
+  note: Parameters<typeof setProjectHeading>[2] | null,
+  lines: readonly string[],
+): Promise<void> {
+  const read = await companyFacts(token, projectId);
+  if (!read.ok) {
+    return;
+  }
+  let { version } = read.value;
+  if (note) {
+    const kept = await setProjectHeading(token, projectId, note, version);
+    version = kept.ok ? kept.value.version : version;
+  }
+  for (const line of lines) {
+    const kept = await changeCompanyFact(token, projectId, line, version);
+    version = kept.ok ? kept.value.version : version;
+  }
+}
 
 /** What an older link's heading says they want, for links made before wants. */
 function wantsOfHeading(heading: Heading | null): Want[] {
@@ -299,11 +322,8 @@ export function Onboarding({
             );
           }
         }
-        if (note) {
-          await setProjectHeading(token, projectId, note).catch(() => null);
-        }
-        for (const line of lines) {
-          await changeCompanyFact(token, projectId, line).catch(() => null);
+        if (note || lines.length) {
+          await keepNotes(token, projectId, note, lines).catch(() => null);
         }
       } else {
         missed.push(`${one.name}: ${added.error}`);

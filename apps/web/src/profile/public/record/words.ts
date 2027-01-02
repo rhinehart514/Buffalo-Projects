@@ -22,6 +22,16 @@ export const STAGE: Readonly<
 /** Stages in the order a project moves through them. */
 export const STAGE_ORDER = recordStageSchema.options;
 
+/** Where a line or fact came from, as its reader may know it. */
+export function saidBy(said: {
+  readonly source: Parameters<typeof sourceWord>[0];
+  readonly sourceHidden?: boolean;
+}): string {
+  return said.sourceHidden
+    ? "From a source that isn’t shown"
+    : sourceWord(said.source);
+}
+
 /** "github.com/ada/puck": where a line came from, short enough to read. */
 export function sourceWord(
   source: { readonly kind: SourceKind; readonly label: string } | null,

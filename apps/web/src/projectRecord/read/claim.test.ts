@@ -181,6 +181,59 @@ describe("claiming what GitHub shows", () => {
     ).toEqual(["ana/quiet"]);
   });
 
+  it("leaves off a homepage that names no page of theirs, and finishes", async () => {
+    for (const homepage of [
+      "https://www.npmjs.com/",
+      "https://discord.gg/",
+      "https://chatgpt.com",
+      "https://instagram.com/",
+      "https://x.com/home",
+    ]) {
+      const { fixture, patchBuilder } = setup();
+      const w = web({
+        "https://api.github.com/repos/ana/live": json(
+          repoAnswer("ana/live", { homepage }),
+        ),
+      });
+      const deps = {
+        fetcher: w.fetch,
+        token: null,
+        site: w.site,
+        patchBuilder,
+      };
+      const { projectIds } = await claimFromGitHub(
+        fixture.db,
+        { uid: "ana", login: "ana", address: "https://github.com/ana/live" },
+        now,
+        deps,
+      );
+      expect([homepage, projectIds.length]).toEqual([homepage, 3]);
+      const mine = await createProject(
+        fixture.db,
+        personGrant("cy"),
+        { name: "Idea", line: "", status: "active" },
+        now,
+      );
+      const other = web({
+        "https://api.github.com/repos/cy/app": json(
+          repoAnswer("cy/app", { homepage }),
+        ),
+        [`https://api.github.com/repos/cy/app/commits?since=${history}&per_page=100`]:
+          json([]),
+      });
+      expect(
+        await attachAddress(
+          fixture.db,
+          "cy",
+          mine.id,
+          "https://github.com/cy/app",
+          now,
+          { ...deps, fetcher: other.fetch, site: other.site },
+        ),
+      ).toMatchObject({ kind: "repo", confirm: expect.anything() });
+    }
+  });
+
   it("creates nothing new the second time", async () => {
     const { fixture, patchBuilder } = setup();
     const w = web();

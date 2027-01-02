@@ -385,7 +385,6 @@ describe("a team's catch-up", () => {
       personGrant("di"),
       koda,
       { ...koda, projectIds: ["p2", "p3"] },
-      { ...koda, projectIds: [] },
     ]) {
       for (const since of [undefined, SINCE, `${at(45).toISOString()}~0`]) {
         const now = await readTeamCatchUp(fixture.db, grant, "t1", since, NOW);
@@ -393,6 +392,16 @@ describe("a team's catch-up", () => {
         all.push(JSON.stringify(now));
       }
     }
+    // A key none of whose projects is in the team doesn't know the team.
+    await expect(
+      readTeamCatchUp(
+        fixture.db,
+        { ...koda, projectIds: [] },
+        "t1",
+        undefined,
+        NOW,
+      ),
+    ).rejects.toMatchObject({ code: "not-found" });
     // The seeds reached the cases that differ by reader.
     const words = all.join("\n");
     expect(words).toContain('"from":"Someone"');

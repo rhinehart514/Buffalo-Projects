@@ -3,12 +3,16 @@
 import {
   PROJECT_HEADINGS,
   type ProjectHeading,
+  projectStatusSchema,
   RECORD_LIMITS,
   recordIdSchema,
+  type RecordProject,
   sourceKindSchema,
   type SourceKind,
 } from "@buffalo/schema";
 import { z } from "zod";
+
+import { sharedProject, type SharedProject } from "./sharedProject";
 
 import { lookAtProjects } from "@/builders/projectsVisit";
 import { verifyBuilderSubject } from "@/builders/requestAuth";
@@ -35,6 +39,7 @@ import {
   PROJECTS_SHOWN,
   readBuilderPage,
   readProjectPage,
+  readSharedProject,
   readYourList,
   type BuilderPage,
   type ListedProject,
@@ -62,6 +67,7 @@ import {
 import {
   attachSource,
   changeBrief,
+  changeProjectMembers,
   detachSource,
   listAgentKeys,
   loadProject,
@@ -93,6 +99,11 @@ export type OwnerResult<T> =
       readonly error: string;
       /** Nobody this server knows: signed out, or an account with no Builder yet. */
       readonly unknown?: true;
+      /** Someone changed it since this page read it: read it again and keep what was typed. */
+      readonly conflict?: {
+        /** The words that stand now, when that is what changed. */
+        readonly now: string | null;
+      };
     };
 
 const tokenSchema = z.string().min(20).max(8192);
@@ -128,7 +139,11 @@ async function asOwner<T>(
     return { ok: true, value: await work(subject) };
   } catch (error) {
     if (error instanceof RecordRuleBroken) {
-      return { ok: false, error: error.message };
+      return {
+        ok: false,
+        error: error.message,
+        ...(error.code === "conflict" && { conflict: { now: null } }),
+      };
     }
     logger.error(`[owner] ${what} failed`, error);
     return { ok: false, error: `Couldn’t ${what}. Try again.` };
@@ -272,21 +287,38 @@ export async function readYourSharing(
 
 const addressSchema = z.string().trim().min(3).max(500);
 
-/** Rename one of your projects: a person's words, never a source's. */
+/** A refused change of words, with the words that stand in their place. */
+async function withWhatStands<T>(
+  done: OwnerResult<T>,
+  projectId: string,
+  field: "name" | "line",
+): Promise<OwnerResult<T>> {
+  // Refused as changed only once the person was let in to change it.
+  return !done.ok && done.conflict
+    ? {
+        ...done,
+        conflict: { now: (await loadProject(adminDb, projectId))[field] },
+      }
+    : done;
+}
+
+/**
+ * Rename one of your projects: a person's words, never a source's. `seen` is
+ * the name the page showed: one someone else gave it since isn't replaced.
+ */
 export async function renameProject(
   token: string,
   projectId: string,
   name: string,
+  seen: string,
 ): Promise<OwnerResult<{ readonly name: string }>> {
-  return asOwner(token, "rename it", async (subject) => {
-    const id = recordIdSchema.parse(projectId);
-    const project = await loadProject(adminDb, id);
+  const done = await asOwner(token, "rename it", async (subject) => {
     const renamed = await updateProject(
       adminDb,
       personGrant(subject.uid),
-      id,
+      recordIdSchema.parse(projectId),
       {
-        expectedRevision: project.revision,
+        seen: { name: z.string().parse(seen) },
         name: z
           .string()
           .trim()
@@ -298,35 +330,92 @@ export async function renameProject(
     );
     return { name: renamed.name };
   });
+  return withWhatStands(done, projectId, "name");
+}
+
+/**
+ * The words under a project's name, which its link shows: change them, or
+ * take them off with "". `seen` is what the page showed before.
+ */
+export async function setProjectWords(
+  token: string,
+  projectId: string,
+  words: string,
+  seen: string,
+): Promise<OwnerResult<{ readonly words: string }>> {
+  const done = await asOwner(token, "change its words", async (subject) => {
+    const changed = await updateProject(
+      adminDb,
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      {
+        seen: { line: z.string().parse(seen) },
+        line: z.string().trim().max(RECORD_LIMITS.lineLength).parse(words),
+      },
+      new Date(),
+    );
+    return { words: changed.line };
+  });
+  return withWhatStands(done, projectId, "line");
+}
+
+/**
+ * Exactly what a project's link shows, on or off: the page a reader gets, for
+ * the owner to read before sending it.
+ */
+export async function readWhatItShows(
+  token: string,
+  projectId: string,
+): Promise<OwnerResult<SharedProject>> {
+  return asOwner(token, "read what its link shows", async (subject) => {
+    const id = recordIdSchema.parse(projectId);
+    // Whoever turned the link on is whose page it reads as.
+    const page = await readSharedProject(adminDb, {
+      projectId: id,
+      ownerUid: subject.uid,
+    });
+    if (!page) {
+      throw new RecordRuleBroken("not-found", "That project is unavailable");
+    }
+    return sharedProject(page);
+  });
 }
 
 /**
  * Move one of your projects to the back burner, or bring it back: stored as
  * status paused, so it leaves the main table and its sources aren't read
- * nightly. A person's move; its record stays.
+ * nightly. A person's move; its record stays. `seen` is the status the page
+ * showed: one finished or moved since isn't moved back.
  */
 export async function setBackBurner(
   token: string,
   projectId: string,
   onBackBurner: boolean,
-): Promise<OwnerResult<{ readonly onBackBurner: boolean }>> {
+  seen: ListedProject["status"],
+): Promise<
+  OwnerResult<{
+    readonly onBackBurner: boolean;
+    readonly status: ListedProject["status"];
+  }>
+> {
   return asOwner(
     token,
     onBackBurner ? "move it to the back burner" : "bring it back",
     async (subject) => {
-      const id = recordIdSchema.parse(projectId);
-      const project = await loadProject(adminDb, id);
       const moved = await updateProject(
         adminDb,
         personGrant(subject.uid),
-        id,
+        recordIdSchema.parse(projectId),
         {
-          expectedRevision: project.revision,
+          seen: { status: projectStatusSchema.parse(seen) },
           status: onBackBurner ? "paused" : "active",
         },
         new Date(),
       );
-      return { onBackBurner: moved.status === "paused" };
+      return {
+        onBackBurner: moved.status === "paused",
+        status: moved.status,
+      };
     },
   );
 }
@@ -493,7 +582,43 @@ export async function projectPeople(
   );
 }
 
-/** Yes puts them on the project as an equal owner; no clears the ask. */
+/**
+ * Take someone off a project, which ends what they and their agents reach of
+ * it at once; only whoever started it may. Yourself: you leave it.
+ */
+export async function takeOffProject(
+  token: string,
+  projectId: string,
+  uid: string,
+): Promise<
+  OwnerResult<{
+    /** Its link is still on, so someone taken off can still read that much. */
+    readonly linkOn: boolean;
+    /** It was in a team they kept it in, and is out of it now. */
+    readonly leftTeam: boolean;
+  }>
+> {
+  return asOwner(token, "change who’s on it", async (subject) => {
+    const id = recordIdSchema.parse(projectId);
+    const grant = personGrant(subject.uid);
+    const inTeam = async () => (await teamOfProjects(adminDb, [id])).has(id);
+    const before = await inTeam();
+    await changeProjectMembers(
+      adminDb,
+      grant,
+      id,
+      { remove: [recordIdSchema.parse(uid)] },
+      new Date(),
+    );
+    return {
+      linkOn:
+        uid !== subject.uid && (await shareLinkOf(adminDb, grant, id)) !== null,
+      leftTeam: before && !(await inTeam()),
+    };
+  });
+}
+
+/** Yes puts them on the project as an owner; no clears the ask. */
 export async function answerJoinAsk(
   token: string,
   projectId: string,
@@ -564,78 +689,86 @@ export interface CompanyFactRow {
   readonly text: string;
 }
 
+/** The project's company facts, and the version of its notes they were read at. */
+export interface CompanyFactsRead {
+  readonly rows: readonly CompanyFactRow[];
+  /** What a change sends back: notes changed since then refuse it. */
+  readonly version: number;
+}
+
+function companyFactsOf(project: RecordProject): CompanyFactsRead {
+  return {
+    rows: project.brief.lines
+      .filter((line) => line.section === "company" && line.state === "kept")
+      .map((line) => ({ lineId: line.id, text: line.text })),
+    version: project.brief.version,
+  };
+}
+
 /** The project's company facts, as its people wrote them. */
 export async function companyFacts(
   token: string,
   projectId: string,
-): Promise<OwnerResult<readonly CompanyFactRow[]>> {
+): Promise<OwnerResult<CompanyFactsRead>> {
   return asOwner(token, "read the company facts", async (subject) => {
     const project = await loadProject(adminDb, recordIdSchema.parse(projectId));
     authorize(personGrant(subject.uid), project, "read");
-    return project.brief.lines
-      .filter((line) => line.section === "company" && line.state === "kept")
-      .map((line) => ({ lineId: line.id, text: line.text }));
+    return companyFactsOf(project);
   });
 }
 
 const companyLineSchema = z.string().trim().min(1).max(400);
+const versionSchema = z.number().int().min(1);
 
 /** Write one company fact: a person's act, in person. */
 export async function changeCompanyFact(
   token: string,
   projectId: string,
   text: string,
-): Promise<OwnerResult<readonly CompanyFactRow[]>> {
-  const done = await asOwner(token, "change the company facts", (subject) =>
-    changeBrief(
-      adminDb,
-      personGrant(subject.uid),
-      recordIdSchema.parse(projectId),
-      { op: "write", section: "company", text: companyLineSchema.parse(text) },
-      new Date(),
+  version: number,
+): Promise<OwnerResult<CompanyFactsRead>> {
+  return asOwner(token, "change the company facts", async (subject) =>
+    companyFactsOf(
+      await changeBrief(
+        adminDb,
+        personGrant(subject.uid),
+        recordIdSchema.parse(projectId),
+        {
+          op: "write",
+          section: "company",
+          text: companyLineSchema.parse(text),
+          expectedVersion: versionSchema.parse(version),
+        },
+        new Date(),
+      ),
     ),
   );
-  return done.ok ? companyFacts(token, projectId) : done;
 }
 
 /**
- * Where the owners say a project is going, kept as one brief line; null takes
- * it back. Their own note: it never moves Stage and nobody else reads it.
+ * Where the owners say a project is going, kept as one brief line. Their own
+ * note: it never moves Stage and nobody else reads it.
  */
 export async function setProjectHeading(
   token: string,
   projectId: string,
-  heading: ProjectHeading | null,
-): Promise<OwnerResult<{ readonly heading: ProjectHeading | null }>> {
+  heading: ProjectHeading,
+  version: number,
+): Promise<OwnerResult<{ readonly version: number }>> {
   return asOwner(token, "keep where it's going", async (subject) => {
-    const id = recordIdSchema.parse(projectId);
-    const grant = personGrant(subject.uid);
-    if (heading === null) {
-      const project = await loadProject(adminDb, id);
-      authorize(grant, project, "manage");
-      const line = project.brief.lines.find(
-        (l) => l.section === "heading" && l.state === "kept",
-      );
-      if (line) {
-        await changeBrief(
-          adminDb,
-          grant,
-          id,
-          { op: "write", section: "heading", text: "", lineId: line.id },
-          new Date(),
-        );
-      }
-      return { heading: null };
-    }
-    const next = z.enum(PROJECT_HEADINGS).parse(heading);
-    await changeBrief(
+    const { brief } = await changeBrief(
       adminDb,
-      grant,
-      id,
-      { op: "write", section: "heading", text: next },
+      personGrant(subject.uid),
+      recordIdSchema.parse(projectId),
+      {
+        op: "write",
+        section: "heading",
+        text: z.enum(PROJECT_HEADINGS).parse(heading),
+        expectedVersion: versionSchema.parse(version),
+      },
       new Date(),
     );
-    return { heading: next };
+    return { version: brief.version };
   });
 }
 
@@ -679,6 +812,8 @@ export interface YourProject {
    * reads its record and never its owner's controls.
    */
   readonly role: MemberRole;
+  /** You started it, or took that over: only you can delete it. */
+  readonly canDelete: boolean;
   /** Whose it is when it isn't yours: its owner's name; null on your own. */
   readonly ownerName: string | null;
   /** The team it is in, when you are on that team. */
@@ -809,6 +944,7 @@ export async function readYourProjects(
         return {
           project,
           role,
+          canDelete: each.canDelete,
           ownerName,
           team: teamOf(project.id),
           people,

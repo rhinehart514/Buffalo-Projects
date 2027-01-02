@@ -51,10 +51,13 @@ beforeEach(() => {
 it("starts from what the project already said about its company", async () => {
   companyFacts.mockResolvedValue({
     ok: true,
-    value: [
-      { lineId: "a", text: "place: buffalo-city" },
-      { lineId: "b", text: "founded: not-started" },
-    ],
+    value: {
+      version: 1,
+      rows: [
+        { lineId: "a", text: "place: buffalo-city" },
+        { lineId: "b", text: "founded: not-started" },
+      ],
+    },
   });
   show();
   expect(
@@ -75,11 +78,14 @@ it("starts from what the project already said about its company", async () => {
 it("doesn't ask again when they started once the project gave its year", async () => {
   companyFacts.mockResolvedValue({
     ok: true,
-    value: [
-      { lineId: "a", text: "place: buffalo-city" },
-      { lineId: "b", text: "founded: 2026" },
-      { lineId: "c", text: "sector: software" },
-    ],
+    value: {
+      version: 1,
+      rows: [
+        { lineId: "a", text: "place: buffalo-city" },
+        { lineId: "b", text: "founded: 2026" },
+        { lineId: "c", text: "sector: software" },
+      ],
+    },
   });
   show();
   expect(

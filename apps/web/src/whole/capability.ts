@@ -14,11 +14,11 @@ import {
   type SavedState,
 } from "./savedContract";
 
-import { personReadRefusal } from "@/account/personRead";
 import { readBuffaloRows } from "@/intent/readRows";
 import RULES from "@/intent/rules.json";
 import { CannotCall, defineCapability, whoIn } from "@/kernel/contract";
 import { getSiteUrl } from "@/lib/siteOrigin";
+import { personWideRefusal } from "@/projectRecord/core";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const LIST_PATH = "/?on=today";
@@ -200,7 +200,7 @@ export const saveToList = defineCapability({
   output: outputSchema,
   async run(input, ctx) {
     const { actor, principalId, scopes, projectIds } = whoIn(ctx);
-    const refusal = personReadRefusal({ scopes, projectIds });
+    const refusal = personWideRefusal({ scopes, projectIds });
     if (refusal || !wholeOpenFor(principalId)) {
       throw new CannotCall(
         "refused",

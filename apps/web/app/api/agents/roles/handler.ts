@@ -1,4 +1,3 @@
-import { personReadRefusal } from "@/account/personRead";
 import { buildJson } from "@/lib/http/response";
 import type {
   PostingAgent,
@@ -15,7 +14,7 @@ import {
   type RoleDraftResult,
 } from "@/organizations/agentRoles";
 import { OrganizationTeamError } from "@/organizations/managementErrors";
-import type { ActorGrant } from "@/projectRecord/core";
+import { personWideRefusal, type ActorGrant } from "@/projectRecord/core";
 import { readRecordBody } from "@/projectRecord/http";
 import type { NetworkSubject } from "@/services/http/networkAuth";
 
@@ -38,7 +37,7 @@ export async function readRoles(
   grant: ActorGrant,
   { person, read }: Pick<AgentRolesHandlers, "person" | "read">,
 ): Promise<Response> {
-  const refusal = personReadRefusal(grant);
+  const refusal = personWideRefusal(grant);
   if (refusal) {
     return buildJson({ error: refusal }, 403);
   }
@@ -54,7 +53,7 @@ export async function draftRole(
   { person, draft }: Pick<AgentRolesHandlers, "person" | "draft">,
 ): Promise<Response> {
   const refusal =
-    personReadRefusal(grant) ??
+    personWideRefusal(grant) ??
     (grant.scopes === "person" || grant.scopes.includes("team")
       ? null
       : "This key has no team scope; its person can add one");
@@ -87,7 +86,7 @@ export async function syncRoles(
   if (grant.actor.kind !== "agent") {
     return buildJson({ error: "This is for your agent" }, 403);
   }
-  const refusal = personReadRefusal(grant);
+  const refusal = personWideRefusal(grant);
   if (refusal) {
     return buildJson({ error: refusal }, 403);
   }

@@ -1,11 +1,11 @@
 import {
-  recordEventSchema,
   recordSourceSchema,
   recordStageSchema,
   sourceKindSchema,
   type RecordProject,
 } from "@buffalo/schema";
 import type {
+  DocumentData,
   DocumentReference,
   DocumentSnapshot,
   Firestore,
@@ -23,6 +23,7 @@ import {
   type ProjectState,
   type TrendDay,
 } from "./core";
+import { readStoredEvent } from "./eventLogStore";
 import { readingsRef } from "./evidenceStore";
 import { listCardOf, type ListCard } from "./listCard";
 import { keptPicture, PICTURE_FIELDS, recordMark } from "./readingsCache";
@@ -203,19 +204,22 @@ async function readParts(db: Firestore, project: RecordProject) {
   let whole = true;
   const readable = <T>(
     docs: readonly DocumentSnapshot[],
-    schema: z.ZodType<T>,
+    read: (data: DocumentData | undefined) => T | null,
   ): T[] =>
     docs.flatMap((d) => {
-      const { data } = schema.safeParse(d.data());
-      whole &&= data !== undefined;
-      return data === undefined ? [] : [data];
+      const found = read(d.data());
+      whole &&= found !== null;
+      return found === null ? [] : [found];
     });
-  const parsedSources = readable(sources.docs, recordSourceSchema);
-  const recentEvents = readable(recent.docs, recordEventSchema);
+  const parsedSources = readable(
+    sources.docs,
+    (data) => recordSourceSchema.safeParse(data).data ?? null,
+  );
+  const recentEvents = readable(recent.docs, readStoredEvent);
   const recentIds = new Set(recentEvents.map((e) => e.id));
   const events = [
     ...recentEvents,
-    ...readable(latest.docs, recordEventSchema).filter(
+    ...readable(latest.docs, readStoredEvent).filter(
       (e) => !recentIds.has(e.id),
     ),
   ];

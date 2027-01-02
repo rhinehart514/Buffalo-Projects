@@ -1,6 +1,5 @@
 import {
   companyFactsOf,
-  recordEventSchema,
   type RecordEvent,
   submissionDataSchema,
   type RecordProject,
@@ -9,6 +8,7 @@ import type { Firestore } from "firebase-admin/firestore";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
 import { authorize, RecordRuleBroken, type ActorGrant } from "./core";
+import { storedEvent } from "./eventLogStore";
 import type { HealthFunding } from "./health";
 import { loadProject, readBrief, type ProjectBrief } from "./store";
 
@@ -94,7 +94,7 @@ async function readSubmissions(
     .limit(200)
     .get();
   return snap.docs
-    .map((d) => recordEventSchema.parse(d.data()))
+    .map((d) => storedEvent(d.data()))
     .sort((a, b) => b.at.localeCompare(a.at));
 }
 

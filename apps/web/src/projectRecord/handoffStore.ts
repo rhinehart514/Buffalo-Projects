@@ -50,7 +50,9 @@ import {
 } from "./collectionsStore";
 import type { People } from "./contracts";
 import {
+  assertReads,
   authorize,
+  limitedTo,
   RecordRuleBroken,
   sha256,
   unread,
@@ -66,6 +68,7 @@ import {
   type Closer,
   type Doer,
 } from "./doneWhen";
+import { readStoredEvent } from "./eventLogStore";
 import { evidenceWriter } from "./evidenceStore";
 import { routeKindWords } from "./handoffRules";
 import {
@@ -727,7 +730,7 @@ async function closeOnAccept(
       .limit(WARM_EVENTS_MAX),
   );
   const events = snap.docs.flatMap((doc) => {
-    const event = recordEventSchema.safeParse(doc.data()).data;
+    const event = readStoredEvent(doc.data());
     return event ? [event] : [];
   });
   return (
@@ -737,6 +740,14 @@ async function closeOnAccept(
 
 function justCompleted(before: Handoff, after: Handoff): boolean {
   return after.state === "completed" && before.state !== "completed";
+}
+
+/**
+ * Whether a caller is who a handoff was sent to outside its project. That is
+ * its person's own, so a key limited to some projects never is.
+ */
+function reachesOutside(grant: ActorGrant, handoff: Handoff): boolean {
+  return limitedTo(grant) === null && actsAsOutside(grant.actor, handoff);
 }
 
 /** Whether a caller may act on what was handed to it from outside the project. */
@@ -763,11 +774,10 @@ export async function updateHandoff(
       handoff?.projectId === projectId ||
       (handoff !== undefined &&
         projectId === OUTSIDE_PROJECT_ID &&
-        actsAsOutside(grant.actor, handoff));
+        reachesOutside(grant, handoff));
     const shown =
       handoff !== undefined &&
-      (shownTo(handoff, grant.principalId) ||
-        actsAsOutside(grant.actor, handoff));
+      (shownTo(handoff, grant.principalId) || reachesOutside(grant, handoff));
     if (!handoff || !reached || !shown) {
       throw new RecordRuleBroken(
         "not-found",
@@ -777,7 +787,7 @@ export async function updateHandoff(
     const project = await loadProject(db, handoff.projectId, tx);
     // Someone outside the project reaches only what was handed to them.
     const fromOutside =
-      actsAsOutside(grant.actor, handoff) && !asksFor(grant.actor, handoff);
+      reachesOutside(grant, handoff) && !asksFor(grant.actor, handoff);
     if (fromOutside) {
       if (!outsideGrant(grant)) {
         throw new RecordRuleBroken("forbidden", "This key can't record");
@@ -852,7 +862,7 @@ async function readWarmStart(
   const sources = sourcesOf(sourceSnap);
   const labels = new Map(sources.map((s) => [s.id, s.label]));
   const events = eventSnap.docs.flatMap((doc) => {
-    const event = recordEventSchema.safeParse(doc.data()).data;
+    const event = readStoredEvent(doc.data());
     return event ? [event] : [];
   });
   const capped = eventSnap.docs.length >= WARM_EVENTS_MAX;
@@ -927,7 +937,8 @@ export async function readHandoff(
     throw new RecordRuleBroken("not-found", "That handoff is unavailable");
   }
   const actor = grant.actor;
-  if (actsAsOutside(actor, handoff) && !asksFor(actor, handoff)) {
+  if (reachesOutside(grant, handoff) && !asksFor(actor, handoff)) {
+    assertReads(grant);
     const people = await readPeople(
       [partyHolder(handoff.from)].filter((uid): uid is string => uid !== null),
     );
@@ -1127,7 +1138,7 @@ async function latestMeasures(db: Firestore, projectId: string) {
     .limit(500)
     .get();
   return snap.docs.flatMap((doc) => {
-    const event = recordEventSchema.safeParse(doc.data()).data;
+    const event = readStoredEvent(doc.data());
     const data =
       event?.kind === "measure" && event.actor.kind === "source"
         ? measureDataSchema.safeParse(event.data).data
@@ -1339,20 +1350,33 @@ const CURSOR_LAG_MS = 60_000;
 /** Delivered lines a read returns. */
 const DELIVERED_SHOWN = 20;
 
-/** A person's own delivered lines, newest first. */
+/**
+ * A person's own delivered lines, newest first. A key limited to some projects
+ * gets only theirs, and nobody gets one whose project has been deleted.
+ */
 export async function readDelivered(
   db: Firestore,
   holderId: string,
+  limit: readonly string[] | null = null,
 ): Promise<DeliveredLine[]> {
   const snap = await delivered(db)
     .where("holderId", "==", holderId)
     .limit(500)
     .get();
-  return snap.docs
-    .flatMap((doc) => {
-      const line = deliveredLineSchema.safeParse(doc.data()).data;
-      return line ? [line] : [];
-    })
+  const lines = snap.docs.flatMap((doc) => {
+    const line = deliveredLineSchema.safeParse(doc.data()).data;
+    return line &&
+      (!limit || (line.projectId !== null && limit.includes(line.projectId)))
+      ? [line]
+      : [];
+  });
+  const ids = [...new Set(lines.flatMap((line) => line.projectId ?? []))];
+  const projects = ids.length
+    ? await db.getAll(...ids.map((id) => projectRef(db, id)))
+    : [];
+  const there = new Set(projects.flatMap((p) => (p.exists ? [p.id] : [])));
+  return lines
+    .filter((line) => line.projectId === null || there.has(line.projectId))
     .sort((a, b) => b.closedAt.localeCompare(a.closedAt))
     .slice(0, DELIVERED_SHOWN);
 }
@@ -1431,6 +1455,7 @@ export async function readWaiting(
       delivered: [],
     };
   }
+  assertReads(grant);
   const mine = actor.kind === "person" ? `p:${actor.id}` : `a:${actor.keyId}`;
   const holder = actor.kind === "person" ? actor.id : actor.holderId;
   // Only open ones, so a long finished history never crowds them out; a
@@ -1462,7 +1487,7 @@ export async function readWaiting(
       .where("checkIn.accepted", "==", true)
       .limit(500)
       .get(),
-    readDelivered(db, holder),
+    readDelivered(db, holder, limitedTo(grant)),
   ]);
   const accepted = parsed(checkInSnap).map(({ handoff }) => handoff);
   const byId = new Map(accepted.map((handoff) => [handoff.id, handoff]));
@@ -1472,7 +1497,7 @@ export async function readWaiting(
     }
   }
   const fromOutside = (h: Handoff) =>
-    actsAsOutside(actor, h) && !asksFor(actor, h);
+    reachesOutside(grant, h) && !asksFor(actor, h);
   const projectIds = [...new Set([...byId.values()].map((h) => h.projectId))];
   const projects = projectIds.length
     ? await db.getAll(...projectIds.map((id) => projectRef(db, id)))
@@ -1592,7 +1617,10 @@ export async function countWaiting(
   now: Date = new Date(),
 ): Promise<number> {
   const actor = grant.actor;
-  if (actor.kind !== "person" && actor.kind !== "agent") {
+  if (
+    (actor.kind !== "person" && actor.kind !== "agent") ||
+    (grant.scopes !== "person" && !grant.scopes.includes("read"))
+  ) {
     return 0;
   }
   const holder = actor.kind === "person" ? actor.id : actor.holderId;

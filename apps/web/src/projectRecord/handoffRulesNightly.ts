@@ -2,7 +2,6 @@ import {
   HANDOFF_LIMITS,
   RECORD_DAYS,
   handoffSchema,
-  recordEventSchema,
   recordProjectSchema,
   type Handoff,
   type RecordProject,
@@ -10,6 +9,7 @@ import {
 import type { Firestore, Transaction } from "firebase-admin/firestore";
 
 import { projectRef, RECORD_COLLECTIONS } from "./collectionsStore";
+import { readStoredEvent } from "./eventLogStore";
 import {
   ownerFor,
   openRuleAsk,
@@ -156,7 +156,7 @@ async function evidenceAt(db: Firestore, projectId: string, at: string) {
     .get();
   return (
     snap.docs
-      .flatMap((doc) => recordEventSchema.safeParse(doc.data()).data ?? [])
+      .flatMap((doc) => readStoredEvent(doc.data()) ?? [])
       .find((event) => event.actor.kind === "source") ?? null
   );
 }

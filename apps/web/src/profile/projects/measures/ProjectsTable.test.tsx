@@ -49,6 +49,7 @@ function project(id: string, name: string): YourProject {
       lines: [],
     },
     role: "owner",
+    canDelete: true,
     ownerName: null,
     team: null,
     people: [],

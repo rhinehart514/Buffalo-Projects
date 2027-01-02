@@ -26,6 +26,7 @@ import {
   type ActorGrant,
 } from "../core";
 import { writeEvents } from "../read/write";
+import { sourceIsHeld } from "../sourceHolderStore";
 import { readProjectFacts } from "../sourceReadStore";
 import {
   noteRead,
@@ -43,7 +44,6 @@ import {
   projectsOf,
   readProjectSources,
   sourceAdapterGrant,
-  sourceIsHeld,
 } from "../store";
 
 import { canSeal, lastFour, seal, SealUnavailable } from "./seal";

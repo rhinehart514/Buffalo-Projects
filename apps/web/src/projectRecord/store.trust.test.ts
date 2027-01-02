@@ -174,7 +174,7 @@ describe("writes after 12/12", () => {
       db,
       ana,
       id,
-      { op: "write", section: "who", text: "Carers" },
+      { op: "write", section: "who", text: "Carers", expectedVersion: 2 },
       later(1),
     );
     // Readers see the owners' notes only.
@@ -199,7 +199,7 @@ describe("writes after 12/12", () => {
         db,
         koda,
         id,
-        { op: "write", section: "who", text: "Mine" },
+        { op: "write", section: "who", text: "Mine", expectedVersion: 3 },
         later(1),
       ),
     ).rejects.toMatchObject({ code: "forbidden" });

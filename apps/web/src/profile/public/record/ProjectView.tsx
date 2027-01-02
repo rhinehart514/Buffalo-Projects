@@ -4,7 +4,8 @@ import { useEffect } from "react";
 
 import { JoinFromLink } from "./People";
 import styles from "./Record.module.css";
-import { factLabel, sourceWord, STAGE } from "./words";
+import { ledeOf, nothingShownLine, type SharedProject } from "./sharedProject";
+import { factLabel, saidBy, sourceWord, STAGE } from "./words";
 
 import { Audience } from "@/components/patterns/Audience";
 import {
@@ -18,36 +19,12 @@ import {
 import { StatusWord } from "@/components/ui/StatusWord";
 import { Thumb } from "@/components/ui/Thumb";
 import { checkedAgo } from "@/profile/public/components/checkedAgo";
-import type { ProjectPage } from "@/projectRecord/publicRead";
 import { authorizedRequest } from "@/services/http/clientRequest";
 import { getIdToken } from "@/services/http/getIdToken";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 function day(iso: string): string {
   return formatBuffaloDate(iso, { month: "short", year: undefined });
-}
-
-/** The owner's words under the name, unless they only repeat it. */
-function ledeOf(project: SharedProject): string | null {
-  const words = project.description.trim();
-  const same = (text: string) => text.toLowerCase().replace(/[.\s]+$/u, "");
-  return words && same(words) !== same(project.name) ? words : null;
-}
-
-/**
- * With no line shown, say what its Stage rests on instead of a zero: an
- * idea no source has checked, one whose owner hasn't confirmed its source,
- * or when and where it was last checked.
- */
-export function nothingShownLine(project: SharedProject): string {
-  const source = project.sources[0];
-  if (project.unconfirmed && !project.lastSourcedAt) {
-    return "Its owner hasn’t confirmed that its source is theirs yet, so nothing read from it shows here.";
-  }
-  if (!source || !project.lastSourcedAt) {
-    return "An idea, not yet checked against a source. Stage moves only when a repo, site or payment says so.";
-  }
-  return `Checked ${day(project.lastSourcedAt)} from ${source.label}.`;
 }
 
 /** How long a shared project must be on screen before it counts as opened. */
@@ -94,24 +71,6 @@ function useSharedOpen(link: string | null) {
       }
     };
   }, [link]);
-}
-
-/**
- * What a project link carries to the browser: the project's own evidence.
- * Never who owns it, their handle or their name (a first account's name is
- * read from its email), and never the address of anyone's own page.
- */
-export interface SharedProject {
-  readonly name: string;
-  readonly description: string;
-  readonly stage: ProjectPage["project"]["stage"];
-  readonly picture: string | null;
-  readonly lastSourcedAt: string | null;
-  readonly sources: ProjectPage["project"]["sources"];
-  readonly facts: ProjectPage["project"]["facts"];
-  readonly lines: ProjectPage["project"]["lines"];
-  /** A source on it is left out until its owner confirms it is theirs. */
-  readonly unconfirmed: boolean;
 }
 
 /**
@@ -162,7 +121,7 @@ export function ProjectView({
                     {fact.value}
                     {fact.unit ? ` ${fact.unit}` : ""}
                     <span className={styles["meta"]}>
-                      {sourceWord(fact.source)} · {checkedAgo(fact.checkedAt)}
+                      {saidBy(fact)} · {checkedAgo(fact.checkedAt)}
                     </span>
                   </span>
                 </DetailProperty>
@@ -230,7 +189,7 @@ export function ProjectView({
                 meta={
                   <span className={styles["lineMeta"]}>
                     <span>
-                      {sourceWord(line.source)} · {day(line.at)} ·{" "}
+                      {saidBy(line)} · {day(line.at)} ·{" "}
                       {checkedAgo(line.checkedAt)}
                     </span>
                   </span>

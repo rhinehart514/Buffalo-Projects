@@ -2,6 +2,7 @@ import { readdirSync, existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { keyReaderErrors, personWideErrors, routeFiles, sourceFiles } from "./person-wide-routes.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
@@ -112,6 +113,8 @@ function workspaceChecks() {
     ...docs.filter((path) => existsSync(join(ROOT, path))).flatMap((path) => docCommandErrors(path, readFileSync(join(ROOT, path), "utf8"), rootScripts, webScripts)),
     ...docs.filter((path) => existsSync(join(ROOT, path))).flatMap((path) => docPathErrors(path, readFileSync(join(ROOT, path), "utf8"), trackedFiles)),
     ...docs.filter((path) => existsSync(join(ROOT, path))).flatMap((path) => docLinkErrors(path, readFileSync(join(ROOT, path), "utf8"), (target) => existsSync(join(ROOT, target)))),
+    ...personWideErrors(routeFiles(ROOT)),
+    ...keyReaderErrors(sourceFiles(ROOT)),
     ...staleBaselineKeys(".anti-slop-baseline.json", readJson(".anti-slop-baseline.json"), (file) => existsSync(join(ROOT, file))),
     ...staleBaselineKeys("apps/web/scripts/ui-drift-baseline.json", readJson("apps/web/scripts/ui-drift-baseline.json"), (file) => existsSync(join(ROOT, "apps/web", file))),
   ];

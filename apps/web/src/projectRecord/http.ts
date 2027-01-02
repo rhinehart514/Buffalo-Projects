@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import {
   accountKeyActor,
+  personWideRefusal,
   projectRecordEnabledFor,
   RecordRuleBroken,
   type ActorGrant,
@@ -172,6 +173,30 @@ export async function recordRoute(
     );
     return buildJson({ error: "Unable to complete this operation." }, 503);
   }
+}
+
+/**
+ * An address that answers with what is its person's own rather than one
+ * project's. Every one comes through here, so a key limited to some projects,
+ * or without the scope, is refused before anything is read.
+ * `lint:workspace` holds every route to it.
+ */
+export function personRoute(
+  request: Request,
+  operation: (grant: ActorGrant) => Promise<Response>,
+  options: {
+    readonly scope?: "read" | "record";
+    readonly ports?: RecordCredentialPorts;
+  } = {},
+): Promise<Response> {
+  return recordRoute(
+    request,
+    async (grant) => {
+      const refusal = personWideRefusal(grant, options.scope);
+      return refusal ? buildJson({ error: refusal }, 403) : operation(grant);
+    },
+    options.ports ? { ports: options.ports } : {},
+  );
 }
 
 /** A write of up to 50 events can carry long bodies; 256 KiB covers it. */

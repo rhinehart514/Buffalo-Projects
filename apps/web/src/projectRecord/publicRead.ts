@@ -1,6 +1,5 @@
 import {
   EVENT_KIND_RULES,
-  recordEventSchema,
   recordProjectSchema,
   recordSourceSchema,
   type EventKind,
@@ -22,6 +21,7 @@ import {
   sourceStandsBehind,
   unread,
 } from "./core";
+import { readStoredEvent } from "./eventLogStore";
 import {
   currentStates,
   eachOf,
@@ -39,6 +39,7 @@ import { proofAsk, type ProofAsk } from "./read/proof";
 import { keepPicture } from "./readingsCache";
 import { takenElsewhere } from "./sourceProofStore";
 import { readProjectFacts, type SourceFacts } from "./sourceReadStore";
+import { readStarters } from "./starterStore";
 
 import {
   BuilderHydrationError,
@@ -79,8 +80,13 @@ export interface LineSource {
   readonly label: string;
 }
 
+interface Sourced {
+  /** A source said it that isn't shown to this reader: said, and never which. */
+  readonly sourceHidden?: boolean;
+}
+
 /** One dated thing that happened on a project. */
-export interface PublicLine {
+export interface PublicLine extends Sourced {
   readonly id: string;
   readonly kind: EventKind;
   readonly title: string;
@@ -100,7 +106,7 @@ export interface PublicLine {
 }
 
 /** The newest value of something the record keeps one of: stars, license, users. */
-export interface PublicFact {
+export interface PublicFact extends Sourced {
   readonly id: string;
   readonly name: string;
   readonly value: string;
@@ -196,6 +202,8 @@ export interface ProjectPage {
    * owners added them); null for a link's reader.
    */
   readonly role: MemberRole | null;
+  /** They started it, or took that over: the one person who can delete it. */
+  readonly canDelete: boolean;
 }
 
 export type MemberRole = RecordProject["members"][string];
@@ -209,6 +217,8 @@ export interface ListedProject extends ProjectCard {
 export interface YourListedProject {
   readonly view: ListedProject;
   readonly role: MemberRole;
+  /** They started it, or took that over: the one person who can delete it. */
+  readonly canDelete: boolean;
   /** Whose it is when it isn't theirs: the owner whose handle its address is under. */
   readonly ownerName: string | null;
   readonly memberIds: readonly string[];
@@ -367,13 +377,13 @@ async function readProjectParts(
     readProjectFacts(db, project.id),
   ]);
   const recentEvents = recent.docs.flatMap((d) => {
-    const parsed = recordEventSchema.safeParse(d.data());
-    return parsed.success ? [parsed.data] : [];
+    const event = readStoredEvent(d.data());
+    return event ? [event] : [];
   });
   const seen = new Set(recentEvents.map((e) => e.id));
   const latestEvents = latest.docs.flatMap((d) => {
-    const parsed = recordEventSchema.safeParse(d.data());
-    return parsed.success && !seen.has(parsed.data.id) ? [parsed.data] : [];
+    const event = readStoredEvent(d.data());
+    return event && !seen.has(event.id) ? [event] : [];
   });
   const parsedSources = sources.docs.flatMap((d) => {
     const parsed = recordSourceSchema.safeParse(d.data());
@@ -472,13 +482,22 @@ function compose(
     (owner || (e.published && EVENT_KIND_RULES[e.kind].publishable));
   const visibleEvents = events.filter(shown);
   const base = (e: RecordEvent) => {
-    const source = lineSource(e);
+    const held = lineSource(e);
+    // A line its owner published says its words to everyone. Where it came
+    // from is said only when that source is shown too: a private repository's
+    // name and address stay with the project's own people.
+    const source = owner || (held && countsInPublic(held)) ? held : null;
+    const address =
+      owner || source || e.sourceId === null
+        ? (e.url ?? source?.url ?? null)
+        : null;
     return {
       id: e.id,
       at: e.at,
       checkedAt: e.recordedAt,
-      url: e.url ?? source?.url ?? null,
+      url: address,
       source: source ? { kind: source.kind, label: source.label } : null,
+      sourceHidden: !owner && !source && e.sourceId !== null,
       sourced: sourceStandsBehind(e, source) !== null,
       published: e.published,
       publishable: EVENT_KIND_RULES[e.kind].publishable,
@@ -762,7 +781,11 @@ export async function readYourList(
     on.map(({ project }) => project),
     now,
   );
-  const [pictures, taken] = await Promise.all([
+  const [starters, pictures, taken] = await Promise.all([
+    readStarters(
+      db,
+      on.map(({ project }) => project),
+    ),
     listedPictures(db, states),
     takenElsewhere(
       db,
@@ -795,6 +818,7 @@ export async function readYourList(
               ],
             },
             role,
+            canDelete: starters.get(project.id) === uid,
             ownerName: role === "owner" ? null : owner.name,
             memberIds: project.memberIds,
             createdAt: project.createdAt,
@@ -882,18 +906,18 @@ export async function readProjectPage(
   }
   if (builderVisible(loaded, viewerUid)) {
     const isOwner = viewerUid === loaded.uid && isOwnerOf(project, viewerUid);
-    const view = compose(
-      await readProjectParts(db, project),
-      loaded.builder.handle,
-      isOwner,
-      now,
-    );
+    const [parts, starters] = await Promise.all([
+      readProjectParts(db, project),
+      readStarters(db, [project]),
+    ]);
+    const view = compose(parts, loaded.builder.handle, isOwner, now);
     return view
       ? {
           builder: loaded.builder,
           project: view,
           isOwner,
           role: isOwner ? "owner" : null,
+          canDelete: isOwner && starters.get(project.id) === viewerUid,
         }
       : null;
   }
@@ -915,6 +939,7 @@ export async function readProjectPage(
         project: view,
         isOwner: false,
         role,
+        canDelete: false,
       }
     : null;
 }
@@ -947,6 +972,12 @@ export async function readSharedProject(
     true,
   );
   return view
-    ? { builder: loaded.builder, project: view, isOwner: false, role: null }
+    ? {
+        builder: loaded.builder,
+        project: view,
+        isOwner: false,
+        role: null,
+        canDelete: false,
+      }
     : null;
 }

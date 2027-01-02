@@ -17,7 +17,12 @@ import {
 import type { DocumentReference, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { authorizeTeam, personOnly, type TeamAction } from "./access";
+import {
+  authorizeTeam,
+  personOnly,
+  teamsReached,
+  type TeamAction,
+} from "./access";
 import {
   teamTableSchema,
   type Team,
@@ -67,11 +72,12 @@ async function allowed(
   teamId: string,
   action: TeamAction,
 ): Promise<{ team: Team; role: TeamRole }> {
-  const [member, team] = await Promise.all([
+  const [member, team, [reached]] = await Promise.all([
     membershipOf(db, teamId, grant.principalId),
     readTeam(teamId, db),
+    teamsReached(db, grant, [teamId]),
   ]);
-  authorizeTeam(grant, team ? member : null, action);
+  authorizeTeam(grant, team && reached ? member : null, action);
   return { team: team!, role: member!.role };
 }
 
@@ -89,7 +95,13 @@ export async function listTeams(
   db: Firestore,
   grant: ActorGrant,
 ): Promise<(Team & { role: TeamRole })[]> {
-  const memberships = await teamsOf(grant.principalId, db);
+  const all = await teamsOf(grant.principalId, db);
+  const reached = await teamsReached(
+    db,
+    grant,
+    all.map((member) => member.teamId),
+  );
+  const memberships = all.filter((member) => reached.includes(member.teamId));
   const found = await Promise.all(
     memberships.map(async (member) => {
       try {

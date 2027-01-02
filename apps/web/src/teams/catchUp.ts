@@ -8,7 +8,7 @@ import {
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
-import { authorizeTeam } from "./access";
+import { authorizeTeam, teamsReached } from "./access";
 import { membershipOf, readTeam } from "./store";
 
 import { projectRef } from "@/projectRecord/collectionsStore";
@@ -108,11 +108,12 @@ export async function readTeamCatchUp(
   since: string | undefined,
   now: Date,
 ): Promise<TeamCatchUp> {
-  const [team, member] = await Promise.all([
+  const [team, member, [reached]] = await Promise.all([
     readTeam(teamId, db),
     membershipOf(db, teamId, grant.principalId),
+    teamsReached(db, grant, [teamId]),
   ]);
-  authorizeTeam(grant, team ? member : null, "read");
+  authorizeTeam(grant, team && reached ? member : null, "read");
   const reach = grant.scopes === "person" ? null : grant.projectIds;
   const ids = (await teamLinks(db, teamId))
     .map((link) => link.projectId)
