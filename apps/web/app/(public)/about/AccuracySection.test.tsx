@@ -8,7 +8,11 @@ import type { JobsAccuracyHistory } from "@/reports/jobsAccuracy";
 
 describe("AccuracySection", () => {
   it("shows the latest published check, its errors, and every past week", () => {
-    render(<AccuracySection history={JOBS_ACCURACY_HISTORY} />);
+    // A new week is published by the refresh, so pin the two this one reads.
+    const weeks = JOBS_ACCURACY_HISTORY.weeks.filter(
+      ({ week }) => week <= "2026-W44",
+    );
+    render(<AccuracySection history={{ schemaVersion: 1, weeks }} />);
     expect(
       screen.getByRole("heading", { level: 2, name: "Accuracy" }),
     ).toBeVisible();

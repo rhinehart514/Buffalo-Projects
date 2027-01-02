@@ -101,9 +101,11 @@ refresh_main() {
   SOURCE_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/refresh-sources-XXXXXX")"
   SNAPSHOT_MODE=bundled
   BASE_DIR="$REPO_ROOT/apps/web/.cache/snapshot-base"
-  # Where a monthly jobs edition writes: its JSON, the generated registries,
-  # and its CSV (apps/web/scripts/monthly-jobs-edition.ts).
+  # Where the reports write: a monthly jobs edition's JSON, the generated
+  # registries and its CSV (apps/web/scripts/monthly-jobs-edition.ts), and a
+  # week's accuracy check (apps/web/scripts/jobs-accuracy-audit.ts).
   EDITION_PATHS=(apps/web/src/data/reports apps/web/public/reports)
+  ACCURACY_HISTORY=apps/web/src/data/reports/jobs-accuracy-history.json
   trap on_exit EXIT
 
   if [[ -n "${REFRESH_GITHUB_TOKEN:-}" ]]; then
@@ -170,7 +172,7 @@ refresh_main() {
 
   # Early each month, freeze last month's jobs report from the snapshot this
   # run starts from (the last one published), before collection replaces it.
-  # It ships as its own commit (publish_edition). A failed freeze leaves no
+  # It ships as its own commit (publish_reports). A failed freeze leaves no
   # partial files and never fails the refresh; the freshness check reports
   # the missing edition.
   step "Freeze the monthly jobs edition"
@@ -182,6 +184,20 @@ refresh_main() {
       echo "Monthly jobs edition failed; the refresh goes on without it."
       git checkout --quiet -- "${EDITION_PATHS[@]}" 2>/dev/null || true
       git clean -fdq -- "${EDITION_PATHS[@]}"
+    }
+  fi
+  # Once a week, compare a sample of what the site shows right now with the
+  # employers' live postings. It runs before collection, so it measures what
+  # people were reading, not what this run just fetched. Nothing is published
+  # when it fails, and the refresh goes on.
+  step "Check this week's job accuracy"
+  if [[ "$RUNNER" == cloud && -z "${REFRESH_GITHUB_TOKEN:-}" ]]; then
+    echo "No REFRESH_GITHUB_TOKEN: the server does not publish the accuracy check."
+  else
+    pnpm --filter @buffalo/web jobs:audit --weekly || {
+      echo "The accuracy check failed; the refresh goes on without it."
+      git checkout --quiet -- "$ACCURACY_HISTORY"
+      git clean -fdq -- "${ACCURACY_HISTORY%history.json}"*
     }
   fi
   step "Check page freshness"
@@ -224,7 +240,7 @@ refresh_main() {
     cp apps/web/artifacts/*.json apps/web/artifacts/*.md "$REFRESH_ARTIFACT_DIR/" 2>/dev/null || true
   fi
 
-  publish_edition
+  publish_reports
   if [[ "$SNAPSHOT_MODE" == storage ]]; then
     publish_to_store
   else
@@ -475,29 +491,34 @@ failure_detail() {
   echo "$file"
 }
 
-# A new monthly jobs edition is code the site builds from, not a snapshot, so
-# in either mode it ships as its own commit on main; App Hosting deploys it. Runs
-# after validation, so the edition passed the typecheck and report tests.
-publish_edition() {
+# A new monthly jobs edition or weekly accuracy check is code the site builds
+# from, not a snapshot, so in either mode it ships as its own commit on main;
+# App Hosting deploys it. Runs after validation, so it passed the typecheck and
+# report tests.
+publish_reports() {
   if [[ -z "$(git status --porcelain -- "${EDITION_PATHS[@]}")" ]]; then
     return 0
   fi
-  step "Publish the monthly jobs edition"
+  step "Publish the new reports"
   if [[ "$PUSH" != 1 ]]; then
-    echo "--no-push: the new edition stays in the working tree."
+    echo "--no-push: the new reports stay in the working tree."
     return 0
   fi
   require_lease
   git add -- "${EDITION_PATHS[@]}"
   local unexpected
-  unexpected="$(git diff --cached --name-only | grep -vE '^apps/web/(src/data/reports/(jobs-[0-9]{4}-[0-9]{2}\.json|jobsEdition(Files|Index)\.ts)|public/reports/buffalo-jobs-[a-z]+-[0-9]{4}\.csv)$' || true)"
+  unexpected="$(git diff --cached --name-only | grep -vE '^apps/web/(src/data/reports/(jobs-[0-9]{4}-[0-9]{2}\.json|jobs-accuracy-([0-9]{4}-W[0-9]{2}|history)\.json|jobsEdition(Files|Index)\.ts)|public/reports/buffalo-jobs-[a-z]+-[0-9]{4}\.csv)$' || true)"
   if [[ -n "$unexpected" ]]; then
-    echo "Not publishing the edition; unexpected paths are staged:"
+    echo "Not publishing the reports; unexpected paths are staged:"
     echo "$unexpected"
     git reset --quiet -- "${EDITION_PATHS[@]}"
     return 0
   fi
-  git commit --quiet --no-verify -m "feat(reports): publish the monthly Buffalo jobs edition"
+  local message="feat(reports): publish the monthly Buffalo jobs edition"
+  if ! git diff --cached --name-only | grep -qE '/reports/jobs-[0-9]{4}-[0-9]{2}\.json$'; then
+    message="chore(reports): publish this week's job accuracy check"
+  fi
+  git commit --quiet --no-verify -m "$message"
   # The refreshed snapshots are still uncommitted here; carry them across.
   fetch_main
   git rebase --quiet --autostash origin/main

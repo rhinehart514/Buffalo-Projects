@@ -24,9 +24,37 @@ const NOT_BASE_PAY =
 const ON_TOP_OF_BASE =
   /(?:\bplus|\+)\s+(?:[^\s.;]+\s+){0,3}?(?:commissions?|bonus(?:es)?|tips|gratuit(?:y|ies))\b/giu;
 
-/** True when pay wording describes commission, averages, OTE, bonus or tips. */
+/** Words that name an amount as the base itself: "Starting Wage: $27.50". */
+const NAMES_BASE_PAY =
+  /\b(?:(?:starting|base|hourly|pay|salary|wage) (?:pay|rate|range|wage|salary)|rate of pay|salary|wages?)\b/iu;
+
+/**
+ * True when pay wording describes commission, averages, OTE, bonus or tips.
+ *
+ * A quote often carries the sentences around the amount. When the amount's own
+ * sentence names it as base pay, the others don't count against it: Aldi's
+ * "Average Hours: 38 hours per week / Starting Wage: $27.50 per hour" is a
+ * wage, and Andersen's "This position earns commission in addition to base
+ * pay. Your hourly rate will be $18/hr" is an hourly rate.
+ */
 export function quotesNonBasePay(text: string | null | undefined): boolean {
-  return Boolean(text) && NOT_BASE_PAY.test(text!.replace(ON_TOP_OF_BASE, ""));
+  if (!text) {
+    return false;
+  }
+  const words = text.replace(ON_TOP_OF_BASE, "");
+  if (!NOT_BASE_PAY.test(words)) {
+    return false;
+  }
+  const amounts = words
+    .split(/\n+|(?<=[.!?])\s+(?=[A-Z*•])/u)
+    .filter((sentence) => /\$\s?\d/u.test(sentence));
+  return (
+    amounts.length === 0 ||
+    amounts.some(
+      (sentence) =>
+        NOT_BASE_PAY.test(sentence) || !NAMES_BASE_PAY.test(sentence),
+    )
+  );
 }
 
 /** The parts of a hiring system's pay field every snapshot version carries. */

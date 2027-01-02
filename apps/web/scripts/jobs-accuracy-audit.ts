@@ -6,6 +6,8 @@
  *   pnpm jobs:audit                  sample this ISO week, print the report
  *   pnpm jobs:audit --write          also write the week's report
  *   pnpm jobs:audit --week=2026-W43  a named week (the seed)
+ *   pnpm jobs:audit --weekly         write this ISO week's report unless it
+ *                                    exists: what the daily refresh runs
  *   pnpm jobs:audit --write --replace  overwrite an existing week's report
  *   pnpm jobs:audit --rendered       also read each job's live page on
  *                                    buffaloprojects.com (--site=URL to
@@ -19,7 +21,7 @@
  * `--dry-run` is accepted and changes nothing: it is the default.
  *
  * With --write, writes src/data/reports/jobs-accuracy-<week>.json and rebuilds
- * src/data/reports/jobs-accuracy-history.json, which the methodology page
+ * src/data/reports/jobs-accuracy-history.json, which the About page
  * reads. Prints a Markdown summary and, for each source over the alert
  * rate, a GitHub issue body to paste. Runbook: docs/operations.md#audits.
  *
@@ -47,7 +49,7 @@ import {
 import type { JobAuditResult } from "../src/jobs/accuracy/schema";
 import { readSource } from "../src/jobs/accuracy/sourceRead";
 import { fetchTextWithStatus } from "@/lib/http/collectionTransport";
-import { HostThrottle } from "@/lib/http/hostThrottle";
+import { HostThrottle, hostLimit } from "@/lib/http/hostThrottle";
 import { JobDescriptionsSchema } from "../src/jobs/descriptionsSchema";
 import { isEmployerOptedOut } from "../src/jobs/employerOptOuts";
 import { jobPath } from "../src/jobs/publicPresentation";
@@ -60,6 +62,7 @@ import {
   sourceIssueBodies,
   type JobsAccuracyReport,
 } from "../src/reports/jobsAccuracy";
+import { mapLimited } from "../src/services/jev";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dataDir = join(appRoot, "src", "data");
@@ -72,6 +75,8 @@ const USER_AGENT =
   "BuffaloProjectsAccuracyAudit/1.0 (+https://buffaloprojects.com/about)";
 /** One request at a time per host, at least this far apart. */
 const HOST_GAP_MS = 1_500;
+/** Jobs read at once; the throttle still holds each host to one request. */
+const JOBS_AT_ONCE = 12;
 const TIMEOUT_MS = 15_000;
 
 function flag(name: string): boolean {
@@ -112,7 +117,12 @@ async function main(): Promise<void> {
   if (!/^\d{4}-W\d{2}$/u.test(week)) {
     throw new Error(`--week must be YYYY-Www, got ${week}`);
   }
-  const write = flag("write");
+  const weekly = flag("weekly");
+  if (weekly && existsSync(reportPath(week))) {
+    console.log(`Jobs accuracy ${week}: already published.`);
+    return;
+  }
+  const write = weekly || flag("write");
   if (write && flag("dry-run")) {
     throw new Error("--write and --dry-run contradict each other.");
   }
@@ -163,20 +173,21 @@ async function main(): Promise<void> {
     throw new Error(`No published jobs from ${sources.join(", ")}.`);
   }
   console.log(
-    `Sampled ${sample.length} of ${population.length} jobs for ${week}${sources ? ` from ${sources.join(", ")}` : ""}; reading sources one host at a time.`,
+    `Sampled ${sample.length} of ${population.length} jobs for ${week}${sources ? ` from ${sources.join(", ")}` : ""}; one request at a time to each site.`,
   );
 
-  const throttle = new HostThrottle(() => ({
+  // A site that asks for longer between requests gets it.
+  const throttle = new HostThrottle((group) => ({
     concurrency: 1,
-    minIntervalMs: HOST_GAP_MS,
+    minIntervalMs: Math.max(HOST_GAP_MS, hostLimit(group).minIntervalMs),
   }));
-  const results: JobAuditResult[] = [];
   const renderedMismatches: {
     job: string;
     page: string;
     mismatches: RenderedMismatch[];
   }[] = [];
-  for (const [index, job] of sample.entries()) {
+  let read = 0;
+  const results = await mapLimited(sample, JOBS_AT_ONCE, async (job) => {
     const shown = shownJob(job, descriptionIds);
     const observation = await readSource(job, {
       userAgent: USER_AGENT,
@@ -184,8 +195,7 @@ async function main(): Promise<void> {
       retries: 1,
       throttle,
     });
-    const result = classifyJob(shown, observation, checkedOn);
-    results.push(result);
+    const result: JobAuditResult = classifyJob(shown, observation, checkedOn);
     if (rendered && observation.kind === "posting") {
       const page = `${site}${jobPath(job)}`;
       try {
@@ -223,10 +233,12 @@ async function main(): Promise<void> {
         : result.verdict === "unverifiable"
           ? result.reason
           : "";
+    read += 1;
     console.log(
-      `[${index + 1}/${sample.length}] ${result.verdict.padEnd(12)} ${job.employer ?? "?"}: ${job.title ?? "?"}${note ? ` (${note})` : ""}`,
+      `[${read}/${sample.length}] ${result.verdict.padEnd(12)} ${job.employer ?? "?"}: ${job.title ?? "?"}${note ? ` (${note})` : ""}`,
     );
-  }
+    return result;
+  });
 
   // Stop rule: when nothing could be reached, the network is the problem,
   // not the sources; a week of "unreachable" would be noise in the history.

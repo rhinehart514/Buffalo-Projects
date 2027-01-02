@@ -19,6 +19,9 @@ const ERROR_LABELS: Record<AccuracyErrorType, string> = {
   "apply-link": "Broken apply link",
 };
 
+/** About a season of weekly checks; older ones stay in the reports. */
+const WEEKS_SHOWN = 12;
+
 function longDate(isoDate: string): string {
   return new Date(`${isoDate}T12:00:00Z`).toLocaleDateString("en-US", {
     month: "long",
@@ -49,11 +52,11 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
   return (
     <DetailSection id="accuracy" title="Accuracy">
       <p>
-        We take a sample of listings and compare each one with the employer’s
-        live posting: whether it is still open, the title, location, pay,
-        full-time or part-time, posted date, description, and apply link. A job
-        counts as exactly right only if nothing we checked disagrees with the
-        source.
+        Once a week we take a sample of listings and compare each one with the
+        employer’s live posting: whether it is still open, the title, location,
+        pay, full-time or part-time, posted date, description, and apply link. A
+        job counts as exactly right only if nothing we checked disagrees with
+        the source.
       </p>
       {latest ? (
         <>
@@ -120,7 +123,7 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
             </tr>
           </thead>
           <tbody>
-            {history.weeks.map((week) => (
+            {history.weeks.slice(0, WEEKS_SHOWN).map((week) => (
               <tr key={week.week} className="border-b border-line">
                 <td className="py-2 pr-4">{longDate(week.checkedOn)}</td>
                 <td className="py-2 pr-4 tabular-nums">{weekResult(week)}</td>
