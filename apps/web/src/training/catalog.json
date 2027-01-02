@@ -2515,5 +2515,987 @@
         "checkedAt": "2027-01-01"
       }
     ]
+  },
+  {
+    "id": "trocaire-practical-nursing",
+    "provider": "Trocaire College",
+    "name": "Certificate in Practical Nursing",
+    "trades": ["licensed-practical-and-licensed-vocational-nurses"],
+    "towns": ["Buffalo"],
+    "url": "https://trocaire.edu/academics/academic-program/nursing/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "18 months.",
+        "until": null,
+        "quote": "Our Certificate in Practical Nursing prepares students to work as an integral part of a healthcare team in just 18 months.",
+        "url": "https://trocaire.edu/academics/academic-program/nursing/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "A high school diploma with at least a 75% average, or a GED score of 165.",
+        "until": null,
+        "quote": "High School diploma with a minimum CGPA of 75% or minimum GED Diploma score of 165 or its equivalent.",
+        "url": "https://trocaire.edu/academics/academic-program/nursing/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "For fall 2027, complete applications are due July 15, 2027.",
+        "until": "2027-07-15",
+        "quote": "Complete applications (application, transcripts, successful HESI A2 scores) must be received on or before July 15, 2027.",
+        "url": "https://trocaire.edu/academics/academic-program/nursing/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "caboces-practical-nursing",
+    "provider": "Cattaraugus-Allegany BOCES",
+    "name": "Licensed Practical Nursing (LPN) Program",
+    "trades": ["licensed-practical-and-licensed-vocational-nurses"],
+    "towns": ["Olean"],
+    "url": "https://caboces.org/education/adult-education/adult-education-10-month-lpn-program/lpn-program-enrollment/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "$20,000 for 2026-2027, textbooks included.",
+        "until": "2027-06-30",
+        "quote": "Tuition for 2026-2027 will be $20,000 (that includes the cost of textbooks).",
+        "url": "https://caboces.org/education/adult-education/adult-education-10-month-lpn-program/lpn-program-enrollment/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Applications for the next class are closed; details on the next round are to come.",
+        "until": null,
+        "quote": "The application for our next LPN Program has closed. Stay tuned for details on the next application process",
+        "url": "https://caboces.org/education/adult-education/adult-education-10-month-lpn-program/lpn-program-enrollment/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "You take the TEAS entrance exam; they look for a combined score of 55.",
+        "until": null,
+        "quote": "We look for a combined overall score of 55 on the TEAS exam to be considered for the program",
+        "url": "https://caboces.org/education/adult-education/adult-education-10-month-lpn-program/lpn-program-enrollment/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "heritage-ministries-cna",
+    "provider": "Heritage Ministries",
+    "name": "CNA Training Program",
+    "trades": ["nursing-assistants"],
+    "towns": [],
+    "url": "https://www.heritage1886.org/cna-training/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "pays",
+        "text": "You are paid hourly for time spent in class.",
+        "until": null,
+        "quote": "Hourly rates for time spent in class",
+        "url": "https://www.heritage1886.org/cna-training/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "The program's tuition is paid in full for you.",
+        "until": null,
+        "quote": "Full payment of program tuition",
+        "url": "https://www.heritage1886.org/cna-training/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "You work 30 days as a unit attendant before the CNA class begins.",
+        "until": null,
+        "quote": "START AND WORK 30 DAYS AS A UNIT ATTENDANT BEFORE BEGINNING CNA CLASS",
+        "url": "https://www.heritage1886.org/cna-training/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "No previous experience or degree needed.",
+        "until": null,
+        "quote": "No previous experience or degrees required",
+        "url": "https://www.heritage1886.org/cna-training/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "A CNA job once you graduate and are certified.",
+        "until": null,
+        "quote": "Guaranteed CNA position upon successful graduation and certification",
+        "url": "https://www.heritage1886.org/cna-training/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "mcguire-training-center-cna",
+    "provider": "McGuire Training Center (Living Legends)",
+    "name": "Certified Nursing Assistant Training",
+    "trades": ["nursing-assistants"],
+    "towns": ["Buffalo"],
+    "url": "https://livinglegendshealth.com/certified-nursing-assistant-training-cnat/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "12 days, at least 75 hours.",
+        "until": null,
+        "quote": "12 days/minimum 75 hours of training.",
+        "url": "https://livinglegendshealth.com/certified-nursing-assistant-training-cnat/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "A new class starts every three weeks.",
+        "until": null,
+        "quote": "Every three weeks we start a new class.",
+        "url": "https://livinglegendshealth.com/certified-nursing-assistant-training-cnat/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "pays",
+        "text": "Paid: you are employed at one of their facilities.",
+        "until": null,
+        "quote": "Is this paid training? Yes, you will be employed at one of our facilities.",
+        "url": "https://livinglegendshealth.com/certified-nursing-assistant-training-cnat/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "You apply for a job at one of their facilities first; they train employees.",
+        "until": null,
+        "quote": "We train employees, so the first step is to apply for employment at one of our facilities.",
+        "url": "https://livinglegendshealth.com/certified-nursing-assistant-training-cnat/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "You are scheduled for the New York State certification exam after graduating.",
+        "until": null,
+        "quote": "You will be scheduled for the New York State certification exam within 10 days of graduation",
+        "url": "https://livinglegendshealth.com/certified-nursing-assistant-training-cnat/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "catholic-health-cna-hha",
+    "provider": "Catholic Health",
+    "name": "CNA and Home Health Aide training",
+    "trades": ["nursing-assistants", "home-health-aides"],
+    "towns": [],
+    "url": "https://www.chsbuffalo.org/education/cna-hha-training/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "Free.",
+        "until": null,
+        "quote": "Our training programs are free and require minimal qualifications.",
+        "url": "https://www.chsbuffalo.org/education/cna-hha-training/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "NYS certification, then a position in their long-term care or home care.",
+        "until": null,
+        "quote": "receiving a NYS certification, associates will be transitioned to a position at one of our long-term care facilities (located in Orchard Park, Lackawanna, Kenmore, or Buffalo), or within our Mercy Home Care Division.",
+        "url": "https://www.chsbuffalo.org/education/cna-hha-training/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Openings are posted on their careers page when available.",
+        "until": null,
+        "quote": "Training for Home Health Aides, Certified Nursing Assistants, and Personal Care Aides can be found on our careers page when available.",
+        "url": "https://www.chsbuffalo.org/education/cna-hha-training/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "venture-forthe-pca",
+    "provider": "Venture Forthe",
+    "name": "PCA Certification Training",
+    "trades": ["personal-care-aides"],
+    "towns": ["Buffalo"],
+    "url": "https://www.ventureforthe.com/new-york/locations/venture-forthe-buffalo/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "cost",
+        "text": "Free at the Buffalo location.",
+        "until": null,
+        "quote": "We provide all the training you need, free of charge, at this location!",
+        "url": "https://www.ventureforthe.com/new-york/locations/venture-forthe-buffalo/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "A New York State PCA certification, through a Department of Health-approved course.",
+        "until": null,
+        "quote": "Our training program is a Department of Health-approved curriculum for a New York State PCA Certification.",
+        "url": "https://www.ventureforthe.com/new-york/locations/venture-forthe-buffalo/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "trocaire-medical-assistant",
+    "provider": "Trocaire College",
+    "name": "Medical Assistant certificate",
+    "trades": ["medical-assistants"],
+    "towns": ["Buffalo"],
+    "url": "https://trocaire.edu/academics/academic-program/medical-assistant/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "10 months is the normal time to finish the certificate.",
+        "until": null,
+        "quote": "Normal Time to Completion: 10 months",
+        "url": "https://trocaire.edu/academics/academic-program/medical-assistant/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "A high school diploma with at least a 75% average, or a GED score of 145.",
+        "until": null,
+        "quote": "High School Diploma (minimum 75% average) or GED Diploma score of 145 or its equivalent.",
+        "url": "https://trocaire.edu/academics/academic-program/medical-assistant/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Day classes start in fall only; evening classes in spring only.",
+        "until": null,
+        "quote": "Days-Fall Start Only Evenings-Spring Start Only",
+        "url": "https://trocaire.edu/academics/academic-program/medical-assistant/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "trocaire-phlebotomy",
+    "provider": "Trocaire College",
+    "name": "Phlebotomy Plus Program",
+    "trades": ["phlebotomists"],
+    "towns": ["Buffalo"],
+    "url": "https://trocaire.edu/academics/workforce-development/phlebotomy/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "A 10-week course, plus three weeks of full-time clinical hours.",
+        "until": null,
+        "quote": "this 10-week course provides both quality classroom instruction and hands-on laboratory experiences. Three weeks of full-time clinical hours",
+        "url": "https://trocaire.edu/academics/workforce-development/phlebotomy/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "$2,000; scholarships are offered when available.",
+        "until": null,
+        "quote": "$2,000 **Scholarships offered",
+        "url": "https://trocaire.edu/academics/workforce-development/phlebotomy/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Offered four times a year: January, April, July and October.",
+        "until": null,
+        "quote": "The Phlebotomy Plus Program is offered four times a year (January, April, July, October).",
+        "url": "https://trocaire.edu/academics/workforce-development/phlebotomy/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Eligibility to sit for the national certifying exam.",
+        "until": null,
+        "quote": "give them eligibility to sit for the National Certifying Exam.",
+        "url": "https://trocaire.edu/academics/workforce-development/phlebotomy/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "upmc-chautauqua-school-of-radiology",
+    "provider": "UPMC Chautauqua",
+    "name": "School of Radiology",
+    "trades": ["radiologic-technologists-and-technicians"],
+    "towns": ["Jamestown"],
+    "url": "https://www.upmc.com/locations/hospitals/chautauqua/careers-training/school-of-radiology",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Clinical experience runs through the 22 months.",
+        "until": null,
+        "quote": "clinical experience through the 22 months.",
+        "url": "https://www.upmc.com/locations/hospitals/chautauqua/careers-training/school-of-radiology",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "$4,500 a year, $9,000 for the program, for 2027-2028.",
+        "until": "2028-06-30",
+        "quote": "School year 2027-2028 Four thousand dollars and five hundred dollars ($4500) per year or nine thousand dollars ($9000) for the program.",
+        "url": "https://www.upmc.com/locations/hospitals/chautauqua/careers-training/school-of-radiology",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "The class of 2029 starts August 16, 2027.",
+        "until": "2027-08-16",
+        "quote": "August 16 – Trimesters I and IV begin (First Day of Class for Class of 2029)",
+        "url": "https://www.upmc.com/locations/hospitals/chautauqua/careers-training/school-of-radiology",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "alfred-state-radiologic-technology",
+    "provider": "Alfred State College",
+    "name": "Radiologic Technology (AAS)",
+    "trades": ["radiologic-technologists-and-technicians"],
+    "towns": ["Alfred"],
+    "url": "https://www.alfredstate.edu/academics/majors-and-programs/radiologic-technology",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "2 years.",
+        "until": null,
+        "quote": "Length of Program: 2 years",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/radiologic-technology",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "High school diploma or its equivalent.",
+        "until": null,
+        "quote": "Applicants for the radiologic technology program must possess a recognized high school diploma or its equivalent.",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/radiologic-technology",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Associate of applied science.",
+        "until": null,
+        "quote": "2 Years Associate of Applied Science",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/radiologic-technology",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "trocaire-diagnostic-medical-sonography",
+    "provider": "Trocaire College",
+    "name": "Diagnostic Medical Sonography (certificate)",
+    "trades": ["diagnostic-medical-sonographers"],
+    "towns": ["Buffalo"],
+    "url": "https://trocaire.edu/academic-program/diagnostic-medical-sonography/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "36 credit hours.",
+        "until": null,
+        "quote": "The program of study includes thirty-six (36) credit hours of didactic, college laboratory, and clinical sessions.",
+        "url": "https://trocaire.edu/academic-program/diagnostic-medical-sonography/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Graduates of an associate or bachelor's degree in a patient-care health field.",
+        "until": null,
+        "quote": "Candidates for admission to this program must be a graduate from a Baccalaureate or Associate Degree in a patient facing, direct patient care Allied Health/Life Sciences program",
+        "url": "https://trocaire.edu/academic-program/diagnostic-medical-sonography/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Eligible to sit for ARDMS exams in physics, abdominal and OB/GYN sonography.",
+        "until": null,
+        "quote": "The graduate is eligible to sit for the American Registry of Diagnostic Medical Sonography Certifying Examinations for Physics, Abdominal, and OB/GYN Sonography.",
+        "url": "https://trocaire.edu/academic-program/diagnostic-medical-sonography/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "trocaire-echocardiography",
+    "provider": "Trocaire College",
+    "name": "Echocardiography (certificate)",
+    "trades": ["diagnostic-medical-sonographers"],
+    "towns": ["Buffalo"],
+    "url": "https://trocaire.edu/academic-program/echocardiography/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "36 credit hours.",
+        "until": null,
+        "quote": "The program of study includes thirty-six (36) credit hours of didactic, college laboratory and clinical sessions.",
+        "url": "https://trocaire.edu/academic-program/echocardiography/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Graduates of an associate or bachelor's degree in a patient-care health field.",
+        "until": null,
+        "quote": "Candidates for admission to this program must be a graduate from a Baccalaureate or Associate Degree in a patient facing, direct patient care Allied Health/Life Sciences program",
+        "url": "https://trocaire.edu/academic-program/echocardiography/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Eligible to sit for ARDMS exams in adult and pediatric echocardiography.",
+        "until": null,
+        "quote": "the graduate is eligible to sit for the American Registry of Diagnostic Medical Sonography Certifying Examinations for Cardiovascular Principles and Instrumentation, Adult and Pediatric Echocardiography.",
+        "url": "https://trocaire.edu/academic-program/echocardiography/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-erie-clinical-laboratory-technician",
+    "provider": "SUNY Erie",
+    "name": "Clinical Laboratory Technician (AAS)",
+    "trades": ["medical-and-clinical-laboratory-technicians"],
+    "towns": ["Williamsville"],
+    "url": "https://www.ecc.edu/academics/clinical-laboratory-technician.html",
+    "windows": [],
+    "facts": [
+      {
+        "field": "who",
+        "text": "High school diploma or equivalency, with an 85% average in the last five years.",
+        "until": null,
+        "quote": "A high school degree or HSE (High School Equivalency) - Overall high school average of 85% within the last five years",
+        "url": "https://www.ecc.edu/academics/clinical-laboratory-technician.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Graduates can take the ASCP certification exam New York accepts for licensure.",
+        "until": null,
+        "quote": "Graduates are eligible to take the American Society for Clinical Pathology (ASCP) Board of Certification examination, which is accepted by New York State for licensure.",
+        "url": "https://www.ecc.edu/academics/clinical-laboratory-technician.html",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "suny-erie-occupational-therapy-assistant",
+    "provider": "SUNY Erie",
+    "name": "Occupational Therapy Assistant (AAS)",
+    "trades": ["occupational-therapy-assistants"],
+    "towns": ["Williamsville"],
+    "url": "https://www.ecc.edu/academics/programs/occupational-therapy-assistant.html",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Designed to be completed in two years.",
+        "until": null,
+        "quote": "The OTA program is designed to be completed in two years.",
+        "url": "https://www.ecc.edu/academics/programs/occupational-therapy-assistant.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Without college credit: an 80% or better high school average from the last five years.",
+        "until": null,
+        "quote": "Applicants should have a 80 percent or above high school average within five years of prospective admission for applicants without any college credit.",
+        "url": "https://www.ecc.edu/academics/programs/occupational-therapy-assistant.html",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "You can apply to take the NBCOT exam and for a license.",
+        "until": null,
+        "quote": "Upon graduation from the program, an individual is eligible to apply to take the NBCOT OTA Certification Exam and to apply for licensure.",
+        "url": "https://www.ecc.edu/academics/programs/occupational-therapy-assistant.html",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "jcc-occupational-therapy-assistant",
+    "provider": "Jamestown Community College",
+    "name": "Occupational Therapy Assistant (AAS)",
+    "trades": ["occupational-therapy-assistants"],
+    "towns": ["Jamestown"],
+    "url": "https://www.sunyjcc.edu/programs/occupational-therapy-assistant-aas",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two years.",
+        "until": null,
+        "quote": "Earn an in-demand degree in a healthcare profession in only two years",
+        "url": "https://www.sunyjcc.edu/programs/occupational-therapy-assistant-aas",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "New York adult students may be eligible to study free through SUNY Reconnect.",
+        "until": null,
+        "quote": "NYS adult students may be eligible to study for free as part of SUNY Reconnect",
+        "url": "https://www.sunyjcc.edu/programs/occupational-therapy-assistant-aas",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Graduates can sit for the national OTA certification exam.",
+        "until": null,
+        "quote": "graduates are eligible to sit for the National Certification Examination for the Occupational Therapy Assistant, administered by NBCOT.",
+        "url": "https://www.sunyjcc.edu/programs/occupational-therapy-assistant-aas",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "villa-maria-occupational-therapy-assistant",
+    "provider": "Villa Maria College",
+    "name": "Occupational Therapy Assistant (AAS)",
+    "trades": ["occupational-therapy-assistants"],
+    "towns": ["Buffalo"],
+    "url": "https://www.villa.edu/programs/occupational-therapy-assistant/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two years.",
+        "until": null,
+        "quote": "Villa Maria’s accredited, two-year program",
+        "url": "https://www.villa.edu/programs/occupational-therapy-assistant/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Graduates can sit for the national OTA certification exam.",
+        "until": null,
+        "quote": "Graduates of the program will be eligible to sit for the national certification examination for the occupational therapy assistant",
+        "url": "https://www.villa.edu/programs/occupational-therapy-assistant/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "genesee-cc-physical-therapist-assistant",
+    "provider": "Genesee Community College",
+    "name": "Physical Therapist Assistant (AAS)",
+    "trades": ["physical-therapist-assistants"],
+    "towns": ["Batavia"],
+    "url": "https://www.genesee.edu/academics/programs/physical-therapist-assistant/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "As little as two years full time, with a part-time option.",
+        "until": null,
+        "quote": "You can complete the degree in as little as two years of full-time study, or you can choose a more flexible part-time class schedule",
+        "url": "https://www.genesee.edu/academics/programs/physical-therapist-assistant/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "A new class starts the technical courses every fall.",
+        "until": null,
+        "quote": "A new class of students starts the technical course sequence every fall semester.",
+        "url": "https://www.genesee.edu/academics/programs/physical-therapist-assistant/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Graduation makes you eligible for the national PTA licensing exam.",
+        "until": null,
+        "quote": "Graduation from an accredited PTA program is a requirement for eligibility to take the national PTA licensing exam.",
+        "url": "https://www.genesee.edu/academics/programs/physical-therapist-assistant/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "bryant-stratton-orchard-park-physical-therapist-assistant",
+    "provider": "Bryant & Stratton College",
+    "name": "Physical Therapist Assistant (AAS)",
+    "trades": ["physical-therapist-assistants"],
+    "towns": ["Orchard Park"],
+    "url": "https://www.bryantstratton.edu/degrees/healthcare/aas-physical-therapist-assistant/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "About 20 months.",
+        "until": null,
+        "quote": "20 months Approximate Program Length",
+        "url": "https://www.bryantstratton.edu/degrees/healthcare/aas-physical-therapist-assistant/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree, the minimum to sit for the national PTA exam.",
+        "until": null,
+        "quote": "An associate-level degree is the minimum education required to sit for the National Physical Therapy Exam for PTAs",
+        "url": "https://www.bryantstratton.edu/degrees/healthcare/aas-physical-therapist-assistant/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "alfred-state-welding-technology",
+    "provider": "Alfred State College",
+    "name": "Welding Technology (AOS)",
+    "trades": ["welders-cutters-solderers-and-brazers"],
+    "towns": ["Wellsville"],
+    "url": "https://www.alfredstate.edu/academics/majors-and-programs/welding-technology",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two years.",
+        "until": null,
+        "quote": "Length of Program: 2 years",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/welding-technology",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Strong basic math is recommended.",
+        "until": null,
+        "quote": "Entrance Requirements Recommended In-depth knowledge of basic math skills",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/welding-technology",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree, with AWS Level I and Level II certifications.",
+        "until": null,
+        "quote": "You'll also earn AWS Level I and Level II certifications",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/welding-technology",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "alfred-state-cnc-manufacturing",
+    "provider": "Alfred State College",
+    "name": "CNC Manufacturing and Machining (AOS)",
+    "trades": ["machinists", "computer-numerically-controlled-tool-operators"],
+    "towns": ["Wellsville", "Alfred"],
+    "url": "https://www.alfredstate.edu/academics/majors-and-programs/cnc-manufacturing-and-machining",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two years.",
+        "until": null,
+        "quote": "Length of Program: 2 years",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/cnc-manufacturing-and-machining",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Algebra is recommended.",
+        "until": null,
+        "quote": "Entrance Requirements Recommended Algebra",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/cnc-manufacturing-and-machining",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree covering how to operate and program lathes, milling machines and other tools.",
+        "until": null,
+        "quote": "The CNC Manufacturing and Machining AOS gives you hands-on training in operating and programming advanced tools, including lathes, milling machines, drill presses, and saws.",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/cnc-manufacturing-and-machining",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "alfred-state-automotive-service-technician",
+    "provider": "Alfred State College",
+    "name": "Automotive Service Technician (AOS)",
+    "trades": ["automotive-service-technicians-and-mechanics"],
+    "towns": ["Wellsville"],
+    "url": "https://www.alfredstate.edu/academics/majors-and-programs/automotive-service-technician",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two years.",
+        "until": null,
+        "quote": "Length of Program: 2 years",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/automotive-service-technician",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Algebra is recommended.",
+        "until": null,
+        "quote": "Admissions Requirements Recommended Algebra",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/automotive-service-technician",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree, trained on licensed vehicles with daily lab work.",
+        "until": null,
+        "quote": "you'll work on licensed vehicles under the guidance of experienced instructors, combining daily hands-on lab work with project-based learning.",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/automotive-service-technician",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "alfred-state-autobody-repair",
+    "provider": "Alfred State College",
+    "name": "Autobody Repair (AOS)",
+    "trades": ["automotive-body-and-related-repairers"],
+    "towns": ["Wellsville"],
+    "url": "https://www.alfredstate.edu/academics/majors-and-programs/autobody-repair",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two years.",
+        "until": null,
+        "quote": "Length of Program: 2 years",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/autobody-repair",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Algebra is recommended.",
+        "until": null,
+        "quote": "Admissions Requirements Recommended Algebra",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/autobody-repair",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree covering collision repair, estimating, painting, rust repair and frame straightening.",
+        "until": null,
+        "quote": "The Autobody Repair AOS gives you hands-on experience in spot and collision repair, estimating, specialized painting, rust repair, and frame straightening.",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/autobody-repair",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "alfred-state-electrical-wellsville",
+    "provider": "Alfred State College",
+    "name": "Electrical Construction and Maintenance Electrician (AOS), Wellsville campus",
+    "trades": ["electricians"],
+    "towns": ["Wellsville"],
+    "url": "https://www.alfredstate.edu/academics/majors-and-programs/electrical-construction-and-maintenance-electrician",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "Two years.",
+        "until": null,
+        "quote": "Length of Program: 2 years",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/electrical-construction-and-maintenance-electrician",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "An associate degree; the work ends in automated systems with PLCs, pneumatics and process controls.",
+        "until": null,
+        "quote": "culminating with work in automated systems that use PLCs, pneumatics, and process controls.",
+        "url": "https://www.alfredstate.edu/academics/majors-and-programs/electrical-construction-and-maintenance-electrician",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "jcc-machine-tool-technology-certificate",
+    "provider": "Jamestown Community College",
+    "name": "Machine Tool Technology (Certificate)",
+    "trades": ["machinists", "computer-numerically-controlled-tool-operators"],
+    "towns": ["Jamestown", "Olean"],
+    "url": "https://www.sunyjcc.edu/programs/machine-tool-technology-certificate",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "One year.",
+        "until": null,
+        "quote": "1 Year Career Ready JCC's Machine Tool Technology certificate",
+        "url": "https://www.sunyjcc.edu/programs/machine-tool-technology-certificate",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "A certificate; entry-level work as a manual or CNC machinist.",
+        "until": null,
+        "quote": "You'll be able to enter the workforce immediately after graduation as an entry-level manual machinist or CNC machinist.",
+        "url": "https://www.sunyjcc.edu/programs/machine-tool-technology-certificate",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "genesee-cc-welding-level-1",
+    "provider": "Genesee Community College",
+    "name": "Welding, Level 1",
+    "trades": ["welders-cutters-solderers-and-brazers"],
+    "towns": ["Batavia"],
+    "url": "https://www.genesee.edu/about/offices-departments/best-center/techical-programs/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "A 96-hour introductory course.",
+        "until": null,
+        "quote": "this hands-on, 96-hour introductory course designed for individuals beginning a career in the skilled trades",
+        "url": "https://www.genesee.edu/about/offices-departments/best-center/techical-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "Tuition listed at $4,500.",
+        "until": null,
+        "quote": "Sal Bonafide $4,500",
+        "url": "https://www.genesee.edu/about/offices-departments/best-center/techical-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Basic skills in MIG, stick and TIG welding.",
+        "until": null,
+        "quote": "Students will develop fundamental skills in Gas Metal Arc Welding (MIG), Shielded Metal Arc Welding (Stick), and Gas Tungsten Arc Welding (TIG)",
+        "url": "https://www.genesee.edu/about/offices-departments/best-center/techical-programs/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "genesee-cc-hvacr-fundamentals",
+    "provider": "Genesee Community College",
+    "name": "HVAC/R Fundamentals",
+    "trades": [
+      "heating-air-conditioning-and-refrigeration-mechanics-and-installers"
+    ],
+    "towns": ["Batavia"],
+    "url": "https://www.genesee.edu/about/offices-departments/best-center/techical-programs/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "30 contact hours.",
+        "until": null,
+        "quote": "Course Contact Hours: 30 Instructor: Bill Hayes",
+        "url": "https://www.genesee.edu/about/offices-departments/best-center/techical-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "Tuition listed at $1,299.",
+        "until": null,
+        "quote": "Bill Hayes 5 $1,299",
+        "url": "https://www.genesee.edu/about/offices-departments/best-center/techical-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "Basics of heating, ventilation, air conditioning, refrigeration, electrical systems and troubleshooting.",
+        "until": null,
+        "quote": "Learn the fundamentals of heating, ventilation, air conditioning, refrigeration, electrical systems, troubleshooting",
+        "url": "https://www.genesee.edu/about/offices-departments/best-center/techical-programs/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "caboces-cdl-class-a",
+    "provider": "Cattaraugus-Allegany BOCES Adult Education",
+    "name": "CDL Class A (tractor-trailer)",
+    "trades": ["heavy-and-tractor-trailer-truck-drivers"],
+    "towns": ["Olean", "Belmont", "Ellicottville"],
+    "url": "https://caboces.org/education/adult-education/adult-education-driving-programs/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "100 hours of yard training and driving.",
+        "until": null,
+        "quote": "100-hour training that consists of yard training and driving.",
+        "url": "https://caboces.org/education/adult-education/adult-education-driving-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "$7,000, or $4,000 to upgrade from a CDL B.",
+        "until": null,
+        "quote": "Class A training costs $7,000; if you have a CDL B and want to upgrade to a CDL A, that will cost $4,000.",
+        "url": "https://caboces.org/education/adult-education/adult-education-driving-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "who",
+        "text": "Age 21, or 18 to 20 if you can document 200 added hours with another CDL A driver.",
+        "until": null,
+        "quote": "Minimum of 21 years of age; anyone between 18 and 20 will need to provide proof that they will be able to document 200 additional hours with another CDL A licensed driver",
+        "url": "https://caboces.org/education/adult-education/adult-education-driving-programs/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "leads-to",
+        "text": "The class includes the road test on their equipment.",
+        "until": null,
+        "quote": "This class includes the Road Test on our equipment.",
+        "url": "https://caboces.org/education/adult-education/adult-education-driving-programs/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "id": "stevens-truck-school-class-a",
+    "provider": "Stevens Truck School",
+    "name": "Class A Driver Training Program",
+    "trades": ["heavy-and-tractor-trailer-truck-drivers"],
+    "towns": ["West Seneca"],
+    "url": "https://www.stevensdrivingschool.com/stevens-truck-school/courses/",
+    "windows": [],
+    "facts": [
+      {
+        "field": "length",
+        "text": "34 hours of training and two road tests.",
+        "until": null,
+        "quote": "34 Hours of Training & Two (2) Road Test",
+        "url": "https://www.stevensdrivingschool.com/stevens-truck-school/courses/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "cost",
+        "text": "$5,900, or $6,100 by credit card.",
+        "until": null,
+        "quote": "ELDT Included – $5900 Credit Card Price – $6100",
+        "url": "https://www.stevensdrivingschool.com/stevens-truck-school/courses/",
+        "checkedAt": "2027-01-01"
+      },
+      {
+        "field": "starts",
+        "text": "Rolling enrollment.",
+        "until": null,
+        "quote": "Rolling enrollment means minimal wait time before your CDL training starts",
+        "url": "https://www.stevensdrivingschool.com/stevens-truck-school/courses/",
+        "checkedAt": "2027-01-01"
+      }
+    ]
   }
 ]

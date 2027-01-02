@@ -34,7 +34,7 @@ const NAMES_BASE_PAY =
  * salary plus earned commissions", "Total Potential Annual Earnings".
  */
 const TOTAL_EARNINGS =
-  /\b(?:total (?:[a-z]+ ){0,3}?(?:compensation|earnings|cash|pay|income)|gross pay|(?:first[- ]year|potential|typical|annual) (?:[a-z]+ ){0,2}?earnings)\b/iu;
+  /\b(?:total (?:[a-z]+ ){0,3}?(?:compensation|earnings|cash|pay|income)|gross pay|(?:first[- ]year|potential|typical|annual) (?:[a-z]+ ){0,2}?earnings)\b(?! package)/iu;
 const EXTRA_MONEY =
   /\b(?:commissions?|bonus(?:es)?|tips|gratuit(?:y|ies)|incentives?)\b/iu;
 
@@ -44,11 +44,11 @@ const EXTRA_MONEY =
  * reflects average tips.", "Pay is commission based."
  */
 const MADE_OF_OTHER_MONEY = [
-  /(?:^|\b(?:this|that|these|it|which|figures?|amounts?|ranges?|rates?|pay|salary|salaries|wages?|earnings|(?<!total )compensation)\b[^.!?]*?)\W*\b(?:includ(?:es?|ing)|inclusive of|made up of|consists? of|comprise[sd]?|combin(?:es?|ing|ation)|reflects?|assum(?:es?|ing)|factors? in|based on|depends? on|(?:is|are) (?:an? |the )?(?:estimated )?(?:average|on[- ]target|OTE))\b/iu,
+  /(?:^|\b(?:(?:this|that|these|it|which)(?! (?:position|role|job|opportunity|career|company|team))|figures?|amounts?|ranges?|rates?|pay|salary|salaries|wages?|earnings|(?<!total )compensation)\b[^.!?]*?)\W*\b(?:includ(?:es?|ing)|inclusive of|made up of|consists? of|comprise[sd]?|combin(?:es?|ing|ation)|reflects?|assum(?:es?|ing)|factors? in|based on|depends? on|(?:is|are) (?:an? |the )?(?:estimated )?(?:average|on[- ]target|OTE))\b/iu,
   /\b(?:commissions?|bonus(?:es)?|tips|gratuit(?:y|ies))(?: (?:is|are))?[- ](?:based|included|only)\b/iu,
 ];
 const LEAVES_IT_OUT =
-  /\b(?:not|n['’]t|never|without|exclud(?:es?|ing))\b[^.!?]*\b(?:includ|inclusive|commission|bonus|tips|gratuit)|\bexclusive of\b/iu;
+  /\b(?:not|n['’]t|never|without|exclud(?:es?|ing))\b[^.!?]*\b(?:includ|inclusive|commission|bonus|tips|gratuit)|\bexclusive of\b|\bin addition to\b/iu;
 
 const STATES_AMOUNT = /\$\s?\d/u;
 
@@ -82,7 +82,9 @@ export function quotesNonBasePay(text: string | null | undefined): boolean {
     EXTRA_MONEY.test(text) &&
     sentencesOf(text).some(
       (sentence) =>
-        STATES_AMOUNT.test(sentence) && TOTAL_EARNINGS.test(sentence),
+        STATES_AMOUNT.test(sentence) &&
+        // The words before the amount are the ones that name it.
+        TOTAL_EARNINGS.test(sentence.split("$", 1)[0] ?? ""),
     )
   ) {
     return true;
