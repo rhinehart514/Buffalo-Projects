@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import { RETIRED_ADDRESSES, retiredAddress } from "../retiredAddresses";
 
+import { TECH_PULSE_REPORT_INDEX } from "@/data/reports/techPulseReportIndex";
+
 const SITE = "https://buffaloprojects.com";
 
 function at(path: string) {
@@ -33,6 +35,14 @@ const EVERY_ADDRESS: readonly (readonly [string, number, string])[] = [
     "/data/jobs/cite/29-1141?via=mcp",
     301,
     "/data/jobs/cite?occupation=29-1141&via=mcp",
+  ],
+  ["/jobs/full-time?ref=x", 301, "/jobs?show=full-time&ref=x"],
+  ["/jobs/part-time?page=2", 301, "/jobs?show=part-time&page=2"],
+  ["/jobs/remote", 301, "/jobs?show=remote"],
+  [
+    "/reports/tech-hiring-pulse?ref=x",
+    307,
+    `${TECH_PULSE_REPORT_INDEX[0]!.path}?ref=x`,
   ],
   [
     "/jobs/part-time/amherst?page=2",
@@ -245,10 +255,14 @@ describe("links inside the site", () => {
         [
           ...readFileSync(file, "utf8")
             .replace(/^\s*(?:\*|\/\*|\/\/).*$/gmu, "")
-            .matchAll(/["'`](\/(?:[a-z?][^"'`\s$]*)?)/gu),
+            .matchAll(/["'`](\/(?:[a-z?][^"'`\s$]*)?)(\$\{)?/gu),
         ]
+          // `/jobs/${slug}` links under /jobs, not to /jobs itself.
+          .filter(
+            ([, path, filled]) =>
+              at(path!) !== null && (!filled || at(`${path}x`) !== null),
+          )
           .map((match) => match[1]!)
-          .filter((href) => at(href) !== null)
           .map((href) => `${file.slice(process.cwd().length + 1)}: ${href}`),
       )
       .filter((link) => !NOT_LINKS.has(link));

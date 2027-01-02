@@ -88,6 +88,9 @@ export default async function PublicMapPageRoute() {
           { href: "/events", label: "All Buffalo and WNY events" },
           { href: "/events?when=weekend", label: "This weekend in Buffalo" },
           ...holidayBrowseLinks(eventContext.events, eventContext.today),
+          { href: "/jobs?show=full-time", label: "Full-time jobs" },
+          { href: "/jobs?show=part-time", label: "Part-time jobs" },
+          { href: "/jobs?show=remote", label: "Remote and hybrid jobs" },
           ...listIndexableJobFacetPages(context.sourceProjection).map(
             (page) => ({ href: page.path, label: jobFacetHeading(page) }),
           ),

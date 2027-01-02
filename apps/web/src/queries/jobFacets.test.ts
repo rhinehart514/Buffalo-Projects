@@ -40,18 +40,11 @@ function job(overrides: Partial<BuffaloNowJob>): BuffaloNowJob {
 
 describe("job facet gating", () => {
   it("indexes a Buffalo-wide facet page only at the minimum", () => {
-    const partTime = now.data.jobs.filter(
-      (entry) => entry.employmentType === "part_time",
+    const interns = Array.from({ length: MIN_INDEXABLE_FACET_JOBS }, (_, i) =>
+      job({ id: `intern-${i}`, employmentType: "internship" }),
     );
-    expect(partTime.length).toBeGreaterThanOrEqual(MIN_INDEXABLE_FACET_JOBS);
-    const below = getJobFacetPage(
-      "part-time",
-      withJobs(partTime.slice(0, MIN_INDEXABLE_FACET_JOBS - 1)),
-    );
-    const at = getJobFacetPage(
-      "part-time",
-      withJobs(partTime.slice(0, MIN_INDEXABLE_FACET_JOBS)),
-    );
+    const below = getJobFacetPage("internships", withJobs(interns.slice(1)));
+    const at = getJobFacetPage("internships", withJobs(interns));
     expect(below?.projection.data.collection.indexable).toBe(false);
     expect(at?.projection.data.collection.indexable).toBe(true);
     expect(
@@ -144,13 +137,7 @@ describe("job facet gating", () => {
 
   it("keeps the facet paths out of the closed-job redirects", () => {
     const table = retiredJobRedirectTable();
-    for (const slug of [
-      "part-time",
-      "remote",
-      "no-degree",
-      "internships",
-      "tech",
-    ]) {
+    for (const slug of ["no-degree", "internships", "tech"]) {
       expect(retiredJobDestination(slug, table)).toBeNull();
     }
   });
@@ -220,26 +207,24 @@ describe("facet pages", () => {
         }),
       );
     const projection = withJobs([
-      ...openings("Kenmore", "full_time", 8),
+      ...openings("Kenmore", "internship", 8),
       ...openings("Kenmore", "part_time", 3),
-      ...openings("Hamburg", "full_time", 1),
+      ...openings("Hamburg", "internship", 1),
     ]);
-    const towns = (facet: "full-time" | "part-time") =>
-      getJobFacetPage(facet, projection)!.projection.data.relatedGroups.find(
-        (group) => group.title.endsWith("by town"),
-      )!.links;
+    const towns = getJobFacetPage(
+      "internships",
+      projection,
+    )!.projection.data.relatedGroups.find((group) =>
+      group.title.endsWith("by town"),
+    )!.links;
     // Hamburg's own page is too small to send anyone to.
-    expect(towns("full-time")).toEqual([
+    expect(towns).toEqual([
       {
-        href: "/jobs/location/kenmore?show=full-time",
+        href: "/jobs/location/kenmore?show=internships",
         label: "Kenmore",
         count: 8,
       },
     ]);
-    expect(towns("part-time")[0]).toMatchObject({
-      href: "/jobs/location/kenmore?show=part-time",
-      count: 3,
-    });
   });
 
   it("keeps every facet description within 160 characters and includes the page scope", () => {

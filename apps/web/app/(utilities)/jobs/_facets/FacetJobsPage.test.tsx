@@ -9,10 +9,8 @@ import LocationJobsPage, {
   generateMetadata as locationMetadata,
 } from "../location/[location]/page";
 import JobsSearchPage from "../search/page";
-import PartTimeJobsPage from "../part-time/page";
 
 import TechJobsPage from "../tech/page";
-import RemoteJobsPage from "../remote/page";
 import NoDegreeJobsPage from "../no-degree/page";
 import InternshipsPage from "../internships/page";
 import { JobCollectionPage } from "../_components/JobCollectionPage";
@@ -117,21 +115,6 @@ describe("part-time and town job pages", () => {
       screen.getByRole("link", { name: `See all ${without.length}` }),
     ).toHaveAttribute("href", path);
   });
-
-  it("renders the Buffalo-wide part-time page with its answers", async () => {
-    render(await PartTimeJobsPage());
-    expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "Part-time jobs in Buffalo and Western New York",
-      }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        "Who is hiring part-time in Buffalo and Western New York?",
-      ),
-    ).toBeTruthy();
-  });
 });
 
 const graphSchema = z.object({
@@ -154,7 +137,6 @@ const graphSchema = z.object({
 describe("head hub rendering and metadata", () => {
   it.each([
     ["tech", TechJobsPage],
-    ["remote", RemoteJobsPage],
     ["no-degree", NoDegreeJobsPage],
     ["internships", InternshipsPage],
   ] as const)(

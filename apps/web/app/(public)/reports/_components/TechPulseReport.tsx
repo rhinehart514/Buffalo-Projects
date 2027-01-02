@@ -34,7 +34,6 @@ import {
 } from "@/reports/techPulse";
 import { techPulsePath } from "@/reports/techPulsePaths";
 
-const TECH_PULSE_PATH = "/reports/tech-hiring-pulse";
 const SITE_URL = PUBLIC_SITE_URL;
 
 /** Medians over fewer disclosed postings than this are left unpublished. */
@@ -718,7 +717,7 @@ export function TechPulseReport({
       },
       breadcrumbList([
         { name: "Buffalo Projects", url: SITE_URL },
-        { name: "WNY tech hiring", url: `${SITE_URL}${TECH_PULSE_PATH}` },
+        { name: "Reports", url: `${SITE_URL}/reports` },
         { name: editionName(edition), url },
       ]),
     ],
@@ -728,7 +727,7 @@ export function TechPulseReport({
     <DetailPage
       trail={[
         { label: "Buffalo Projects", href: "/" },
-        { label: "WNY tech hiring", href: TECH_PULSE_PATH },
+        { label: "Reports", href: "/reports" },
         { label: editionName(edition) },
       ]}
       head={{
