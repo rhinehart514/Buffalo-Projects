@@ -17,6 +17,11 @@ import {
 } from "@/events/hostHistory";
 import { getIndexableEvents } from "@/events/publicIndex";
 import { type EventReadContext, readEventContext } from "@/events/readContext";
+import {
+  listEventSeries,
+  MIN_SERIES_OCCURRENCES,
+  seriesPath,
+} from "@/events/series";
 import { fundingProgramPath, listOpenFunding } from "@/funding/catalog";
 import { FUNDING_KIND_LABELS } from "@/funding/contracts";
 import { fundingAward, fundingWhen } from "@/funding/display";
@@ -56,6 +61,8 @@ import {
   hiringFaqPage,
 } from "@/queries/employerCareers";
 import { EmployerHiring } from "@/queries/EmployerHiring";
+import { employerRolesSentence } from "@/queries/employerRoles";
+import { EmployerWork } from "@/queries/EmployerWork";
 import {
   getJobCollectionProjection,
   type JobCollectionProjection,
@@ -98,6 +105,26 @@ async function employerJobs(
     : { href: path, here: null };
 }
 
+/** What kinds of work it hires for, for its search description. */
+async function hiringSentence(
+  projection: OrganizationPublicProjectionV1,
+): Promise<string | null> {
+  if (projection.jobs.length === 0) {
+    return null;
+  }
+  const [jobs, events] = await Promise.all([
+    readJobsSnapshot(),
+    readEventContext(),
+  ]);
+  const { here } = await employerJobs(
+    projection,
+    buffaloNowProjection(jobs, events),
+  );
+  return here
+    ? employerRolesSentence(projection.organization.displayName, here.data.jobs)
+    : null;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const projection = await loadOrganization(slug);
@@ -108,7 +135,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
   }
   const url = organizationPageUrl(projection.organization.slug);
-  const description = metaDescription(organizationDescription(projection));
+  const description = metaDescription(
+    projection.organization.authoredDescription
+      ? organizationDescription(projection)
+      : ((await hiringSentence(projection)) ??
+          organizationDescription(projection)),
+  );
   const title = pageTitle(organizationTitle(projection));
   return publicPageMetadata({
     title: { absolute: title },
@@ -219,6 +251,19 @@ function runsFunding(
       award: fundingAward(program),
     };
   });
+}
+
+/** The page that lists every date of a repeated event, by each date's id. */
+function seriesHrefs(
+  events: EventReadContext,
+): Readonly<Record<string, string>> {
+  return Object.fromEntries(
+    listEventSeries(events.events, events.today).flatMap((series) =>
+      series.upcoming.length >= MIN_SERIES_OCCURRENCES
+        ? series.members.map((event) => [event.id, seriesPath(series.slug)])
+        : [],
+    ),
+  );
 }
 
 /** Each listed event's own cover, by its record id; null shows the host's letter. */
@@ -359,6 +404,8 @@ export function createOrganizationPage(
           sinceEvents={sinceEvents}
           eventRecord={eventRecord?.line ?? null}
           eventMonths={eventRecord?.months ?? []}
+          work={hiring.here ? <EmployerWork projection={hiring.here} /> : null}
+          seriesHrefs={seriesHrefs(events)}
           eventCovers={eventCovers(projection, events)}
           nowMs={Date.now()}
         >

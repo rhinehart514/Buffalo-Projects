@@ -1215,6 +1215,11 @@ function UrlSortedGrid<Key extends string>(props: GridProps<Key>) {
  * address once the page is in the browser.
  */
 export function Grid<Key extends string>(props: GridProps<Key>) {
+  // Nothing to sort, so nothing to read from the address: a table like this
+  // works on a page that has no address-state provider.
+  if (!props.columns.some((column) => column.sortable)) {
+    return <GridView {...props} sort={null} onSort={null} />;
+  }
   return (
     <Suspense fallback={<GridView {...props} sort={null} onSort={null} />}>
       <UrlSortedGrid {...props} />

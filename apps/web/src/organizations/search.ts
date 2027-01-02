@@ -78,11 +78,15 @@ export function organizationTitle(
       : null,
   ].filter(Boolean);
   const name = projection.organization.displayName;
+  if (listed.length === 0) {
+    return name;
+  }
   // Long names keep the name and drop the qualifiers Google would cut off.
+  // No "in Buffalo": many are in Batavia, Dunkirk or North Tonawanda.
   const candidates = [
-    listed.length > 0 ? `${name} in Buffalo: ${listed.join(" and ")}` : null,
-    `${name} in Buffalo`,
-  ].filter((candidate): candidate is string => candidate !== null);
+    `${name}: ${listed.join(" and ")}`,
+    `${name}: ${listed[0]}`,
+  ];
   return (
     candidates.find((candidate) => candidate.length <= TITLE_LIMIT) ?? name
   );

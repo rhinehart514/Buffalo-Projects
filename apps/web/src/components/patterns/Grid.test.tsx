@@ -88,6 +88,18 @@ function bodyRows() {
 }
 
 describe("Grid", () => {
+  it("works on a page without an address-state provider when nothing sorts", () => {
+    render(
+      <Grid
+        label="Openings"
+        look="table"
+        columns={COLUMNS.map((column) => ({ ...column, sortable: false }))}
+        rows={ROWS}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Welder" })).toBeVisible();
+  });
+
   it("is a table with a number, a checkbox and the row's actions on every row", () => {
     renderGrid();
     const rows = bodyRows();

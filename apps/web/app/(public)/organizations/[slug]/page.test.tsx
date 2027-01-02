@@ -169,7 +169,7 @@ describe("OrganizationPage", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("gives every date of a repeating event its cover", async () => {
+  it("gives a repeating event one line, with its later dates", async () => {
     const context = bundledEventContext();
     const [event] = context.events;
     const dates = ["2099-01-05", "2099-01-12"];
@@ -203,7 +203,12 @@ describe("OrganizationPage", () => {
         params: Promise.resolve({ slug: "test-organization" }),
       }),
     );
-    expect(container.querySelectorAll('img[src*="night.jpg"]')).toHaveLength(2);
+    expect(container.querySelectorAll('img[src*="night.jpg"]')).toHaveLength(1);
+    expect(screen.getByText("Also Jan 12")).toBeVisible();
+    const show = screen.getByText("Also Jan 12").closest("li")!;
+    expect(within(show).getAllByRole("link")[0]!.getAttribute("href")).toMatch(
+      /^\/events\/series\//u,
+    );
     load.mockRestore();
   });
 
@@ -417,7 +422,7 @@ describe("OrganizationPage", () => {
 
     // Past 60 characters the site name goes, so the page's own words show.
     expect(metadata.title).toEqual({
-      absolute: "Test Organization in Buffalo: 1 open job and 1 event",
+      absolute: "Test Organization: 1 open job and 1 event | Buffalo Projects",
     });
     expect(metadata.alternates).toEqual({
       canonical: "https://buffaloprojects.com/organizations/test-organization",
@@ -440,7 +445,7 @@ describe("OrganizationPage", () => {
     });
 
     expect(metadata.title).toEqual({
-      absolute: "Test Organization in Buffalo | Buffalo Projects",
+      absolute: "Test Organization | Buffalo Projects",
     });
     expect(metadata.robots).toEqual({ index: false, follow: true });
   });

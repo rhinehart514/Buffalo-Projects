@@ -115,9 +115,9 @@ describe("organization search helpers", () => {
   });
 
   it("titles the page by what it lists", () => {
-    expect(organizationTitle(projection())).toBe("Acme in Buffalo");
+    expect(organizationTitle(projection())).toBe("Acme");
     expect(organizationTitle(projection({ jobs: [job("Nurse")] }))).toBe(
-      "Acme in Buffalo: 1 open job",
+      "Acme: 1 open job",
     );
   });
 
@@ -126,7 +126,7 @@ describe("organization search helpers", () => {
       projection({ jobs: [job("Nurse")] }, { displayName });
     expect(
       organizationTitle(named("Roswell Park Comprehensive Cancer Center")),
-    ).toBe("Roswell Park Comprehensive Cancer Center in Buffalo");
+    ).toBe("Roswell Park Comprehensive Cancer Center: 1 open job");
     const longName =
       "UB Alumni Lifelong Learning and Center for Entrepreneurial Leadership";
     expect(organizationTitle(named(longName))).toBe(longName);
