@@ -343,8 +343,8 @@ describe("public discovery metadata", () => {
     expect(paths).toEqual(
       expect.arrayContaining([
         "/jobs",
-        "/jobs/part-time",
-        "/jobs/full-time",
+        "/jobs?show=part-time",
+        "/jobs?show=full-time",
         "/events",
         "/events?when=weekend",
       ]),
@@ -352,7 +352,7 @@ describe("public discovery metadata", () => {
     expect(
       paths.every(
         (path) =>
-          /^\/jobs(?:\/(?:part-time|full-time|remote|no-degree|internships|tech))?$/u.test(
+          /^\/jobs(?:\/(?:no-degree|internships|tech)|\?show=(?:part-time|full-time|remote))?$/u.test(
             path,
           ) || /^\/events(?:\/[a-z0-9-]+)*(?:\?when=weekend)?$/u.test(path),
       ),

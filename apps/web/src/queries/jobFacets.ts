@@ -26,21 +26,15 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /**
  * Job pages cut by one published field instead of by employer, town, field or
- * role: full-time, part-time, remote and hybrid, no degree required, tech
- * occupations and internships, each Buffalo-wide. One town's are a chip on
- * the town's own page. Each page lists only openings whose record
- * carries the field. A title alone never qualifies a job. A page is
+ * role: no degree required, tech occupations and internships, each
+ * Buffalo-wide. Full-time, part-time and remote are chips on /jobs and on
+ * each town's page, never pages of their own. Each page lists only openings
+ * whose record carries the field. A title alone never qualifies a job. A page is
  * indexable only while it has enough openings to be worth a search result,
  * and every answer on it is counted from its own openings.
  */
 
-export type JobFacet =
-  | "part-time"
-  | "full-time"
-  | "tech"
-  | "remote"
-  | "no-degree"
-  | "internships";
+export type JobFacet = "tech" | "no-degree" | "internships";
 
 /** Buffalo-wide facet pages need this many openings to be listed in search. */
 export const MIN_INDEXABLE_FACET_JOBS = 8;
@@ -76,6 +70,15 @@ export function isInternship(job: BuffaloNowJob): boolean {
   );
 }
 
+/** What each chip and typed job type on /jobs keeps. */
+export const JOB_FILTERS = {
+  "full-time": (job: BuffaloNowJob) => job.employmentType === "full_time",
+  "part-time": isPartTime,
+  remote: isRemoteOrHybrid,
+  "no-degree": needsNoDegree,
+  internships: isInternship,
+} as const satisfies Readonly<Record<string, (job: BuffaloNowJob) => boolean>>;
+
 interface FacetDefinition {
   readonly path: string;
   readonly matches: (job: BuffaloNowJob) => boolean;
@@ -94,27 +97,6 @@ interface FacetDefinition {
 }
 
 export const JOB_FACETS: Readonly<Record<JobFacet, FacetDefinition>> = {
-  "full-time": {
-    path: "/jobs/full-time",
-    matches: (job) => job.employmentType === "full_time",
-    titleLead: "Full-Time Jobs",
-    heading: "Full-time jobs",
-    opening: ["full-time opening", "full-time openings"],
-    whoQuestion: (scope) => `Who is hiring full-time ${scope}?`,
-    payQuestion: (scope) =>
-      `What pay ranges do employers post for full-time jobs ${scope}?`,
-    rolesQuestion: (scope) => `What full-time jobs are open ${scope}?`,
-  },
-  "part-time": {
-    path: "/jobs/part-time",
-    matches: isPartTime,
-    titleLead: "Part-Time Jobs",
-    heading: "Part-time jobs",
-    opening: ["part-time opening", "part-time openings"],
-    whoQuestion: (scope) => `Who is hiring part-time ${scope}?`,
-    payQuestion: (scope) => `How much do part-time jobs ${scope} pay?`,
-    rolesQuestion: (scope) => `What part-time jobs are open ${scope}?`,
-  },
   tech: {
     path: "/jobs/tech",
     matches: (job) =>
@@ -125,16 +107,6 @@ export const JOB_FACETS: Readonly<Record<JobFacet, FacetDefinition>> = {
     whoQuestion: (scope) => `Who is hiring for tech jobs ${scope}?`,
     payQuestion: (scope) => `How much do tech jobs ${scope} pay?`,
     rolesQuestion: (scope) => `Which tech roles are open ${scope}?`,
-  },
-  remote: {
-    path: "/jobs/remote",
-    matches: isRemoteOrHybrid,
-    titleLead: "Remote & Hybrid Jobs",
-    heading: "Remote and hybrid jobs",
-    opening: ["remote or hybrid opening", "remote or hybrid openings"],
-    whoQuestion: (scope) => `Who is hiring for remote or hybrid work ${scope}?`,
-    payQuestion: (scope) => `How much do remote and hybrid jobs ${scope} pay?`,
-    rolesQuestion: (scope) => `What remote and hybrid jobs are open ${scope}?`,
   },
   "no-degree": {
     path: "/jobs/no-degree",
@@ -411,14 +383,7 @@ export const listIndexableJobFacetPages = perProjection(
   function listIndexableJobFacetPages(
     buffaloNow: BuffaloNowProjection,
   ): readonly JobFacetPage[] {
-    const facets: readonly JobFacet[] = [
-      "part-time",
-      "full-time",
-      "tech",
-      "remote",
-      "no-degree",
-      "internships",
-    ];
+    const facets: readonly JobFacet[] = ["tech", "no-degree", "internships"];
     return facets
       .flatMap((facet) => getJobFacetPage(facet, buffaloNow) ?? [])
       .filter((page) => page.projection.data.collection.indexable);
@@ -489,14 +454,8 @@ export function jobFacetDescription(page: JobFacetPage): string {
 /** How the facet is read, in words the page shows under its heading. */
 export function jobFacetBasis(facet: JobFacet): string {
   switch (facet) {
-    case "full-time":
-      return "Listed when the employer's hiring system or the posting itself calls the role full-time.";
-    case "part-time":
-      return "Listed when the employer's hiring system or the posting itself calls the role part-time.";
     case "tech":
       return "Find software development, IT support and data jobs across industries. We group openings by the work involved, including tech roles at banks, hospitals and other employers.";
-    case "remote":
-      return "Listed when the posting, as read from its own words, describes the role as remote or hybrid. Hybrid roles still expect some days on site.";
     case "no-degree":
       return "Listed when the posting asks for at most a high school diploma or GED, or says no degree is needed, as read from each posting. Check the posting's requirements before you apply.";
     case "internships":
@@ -548,53 +507,24 @@ export function jobFacetAnswers(page: JobFacetPage): readonly HiringAnswer[] {
     });
   }
 
-  if (page.facet === "part-time") {
-    const towns = townsOf(jobs).slice(0, 3);
-    if (towns.length > 1) {
-      answers.push({
-        question: "Which towns have the most part-time jobs?",
-        answer: `${withCounts(towns.map((town) => [town.label, town.jobs.length]))}.`,
-      });
-    }
-  }
-  if (page.facet === "remote") {
-    const remote = jobs.filter((job) => job.workMode === "remote");
-    const hybrid = jobs.length - remote.length;
-    const localRemote = remote.filter((job) => job.locationPath).length;
+  const schedule = [
+    [facts.fullTime, "full-time"],
+    [facts.partTime, "part-time"],
+  ] as const;
+  const stated = schedule.filter(([n]) => n > 0);
+  if (stated.length) {
+    const other = jobs.length - facts.fullTime - facts.partTime;
     answers.push({
-      question: "Are these fully remote?",
-      answer: `${counted(remote.length, "opening is", "openings are")} fully remote and ${counted(hybrid, "is", "are")} hybrid.${
-        remote.length
-          ? ` ${localRemote.toLocaleString("en-US")} of the fully remote openings name a Western New York location; the rest do not name a local town.`
+      question:
+        page.facet === "internships"
+          ? "Are the internships full-time or part-time?"
+          : "Are these jobs full-time or part-time?",
+      answer: `${listOf(stated.map(([n, label]) => `${n.toLocaleString("en-US")} ${label}`))}${
+        other
+          ? `; ${counted(other, "listing is", "listings are")} not labeled full-time or part-time`
           : ""
-      }`,
+      }.`,
     });
-  }
-  if (
-    page.facet === "tech" ||
-    page.facet === "internships" ||
-    page.facet === "no-degree" ||
-    page.facet === "remote"
-  ) {
-    const schedule = [
-      [facts.fullTime, "full-time"],
-      [facts.partTime, "part-time"],
-    ] as const;
-    const stated = schedule.filter(([n]) => n > 0);
-    if (stated.length) {
-      const other = jobs.length - facts.fullTime - facts.partTime;
-      answers.push({
-        question:
-          page.facet === "internships"
-            ? "Are the internships full-time or part-time?"
-            : "Are these jobs full-time or part-time?",
-        answer: `${listOf(stated.map(([n, label]) => `${n.toLocaleString("en-US")} ${label}`))}${
-          other
-            ? `; ${counted(other, "listing is", "listings are")} not labeled full-time or part-time`
-            : ""
-        }.`,
-      });
-    }
   }
   answers.push({
     question: "How do I apply?",

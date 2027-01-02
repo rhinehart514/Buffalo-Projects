@@ -284,6 +284,21 @@ export const RETIRED_ADDRESSES: readonly RetiredAddress[] = [
     query: "keep",
   },
 
+  // Chips on /jobs, which list the same openings (January 2027).
+  {
+    from: /^\/jobs\/(full-time|part-time|remote)$/u,
+    find: ([, show]) => `/jobs?show=${show}`,
+    status: 301,
+    query: "keep",
+  },
+  // The newest tech report's own address; its test names the
+  // next one to put here.
+  {
+    from: "/reports/tech-hiring-pulse",
+    to: "/reports/tech-hiring-pulse/2026-09",
+    status: 307,
+    query: "keep",
+  },
   // One page per town (January 2027): full-time and part-time are its chips.
   {
     from: /^\/jobs\/(full-time|part-time)\/([^/]+)$/u,

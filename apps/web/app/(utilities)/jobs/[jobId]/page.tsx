@@ -917,14 +917,9 @@ export default async function JobDetailPage({ params }: Props) {
                 Jobs in {compiledJob.city}
               </Link>
             ) : null}
-            {employmentType === "part_time" ||
-            employmentType === "full_time" ? (
-              <Link
-                href={`/jobs/${employmentType === "part_time" ? "part" : "full"}-time`}
-                className="focus-blue"
-              >
-                {employmentType === "part_time" ? "Part-time" : "Full-time"}{" "}
-                jobs in Buffalo & WNY
+            {schedule ? (
+              <Link href={shownAt("/jobs", schedule[0])} className="focus-blue">
+                {schedule[1]} jobs in Buffalo & WNY
               </Link>
             ) : null}
             {schedule && compiledJob.locationPath && compiledJob.city ? (

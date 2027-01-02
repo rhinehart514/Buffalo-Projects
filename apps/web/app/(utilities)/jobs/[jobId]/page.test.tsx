@@ -483,6 +483,6 @@ describe("job detail links to the head hubs", () => {
     ).toHaveAttribute("href", `${opening.locationPath}?show=part-time`);
     expect(
       screen.getByRole("link", { name: "Part-time jobs in Buffalo & WNY" }),
-    ).toHaveAttribute("href", "/jobs/part-time");
+    ).toHaveAttribute("href", "/jobs?show=part-time");
   });
 });

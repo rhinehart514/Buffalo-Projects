@@ -183,7 +183,7 @@ describe("planSearchNotifications", () => {
   it("announces facet pages, and one page per employer whatever town its openings are in", () => {
     const openings = [
       ...Array.from({ length: 8 }, (_, index) =>
-        job(`remote-${index}`, { workMode: "remote" }),
+        job(`intern-${index}`, { employmentType: "internship" }),
       ),
       ...Array.from({ length: 5 }, (_, index) =>
         job(`amherst-${index}`, {
@@ -202,7 +202,7 @@ describe("planSearchNotifications", () => {
 
     expect(plan.indexNow).toEqual(
       expect.arrayContaining([
-        `${SITE}/jobs/remote`,
+        `${SITE}/jobs/internships`,
         `${SITE}/jobs/employer/m-and-t-bank`,
       ]),
     );

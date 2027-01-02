@@ -1,6 +1,6 @@
 import { matchesWords } from "@/lib/wordMatch";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
-import { JOB_FACETS } from "@/queries/jobFacets";
+import { JOB_FILTERS } from "@/queries/jobFacets";
 import { readMinimumPay } from "@/search/publicSearch";
 
 /**
@@ -68,7 +68,7 @@ const FILLER = new Set([
   "more",
 ]);
 
-/** Words read as a facet that already exists on /jobs. */
+/** Words read as a chip /jobs already has. */
 const FACET_PHRASES: readonly (readonly [JobsFacet, RegExp])[] = [
   ["no-degree", /\bno[\s-]+degrees?(?:\s+(?:required|needed))?\b/giu],
   ["remote", /\bremote\b/giu],
@@ -114,10 +114,10 @@ export function matchesJobsQuery(
   { words, kind, facets, minimumAnnualPay }: JobsQuery,
   fields: readonly (string | null | undefined)[],
 ): boolean {
-  if (kind !== null && !JOB_FACETS[kind].matches(job)) {
+  if (kind !== null && !JOB_FILTERS[kind](job)) {
     return false;
   }
-  if (facets.some((facet) => !JOB_FACETS[facet].matches(job))) {
+  if (facets.some((facet) => !JOB_FILTERS[facet](job))) {
     return false;
   }
   if (

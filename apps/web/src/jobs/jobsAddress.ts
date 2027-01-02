@@ -38,7 +38,7 @@ const JOBS_PARAMS = ["q", "show", "page"] as const;
 export const JOBS_COLLECTION_PARAM = "in";
 
 const COLLECTION =
-  /^\/jobs\/((?:location|sector|role|employer)\/[^/]+|full-time|part-time|tech|remote|no-degree|internships)$/u;
+  /^\/jobs\/((?:location|sector|role|employer)\/[^/]+|tech|no-degree|internships)$/u;
 
 /** The page an address asks for; anything but a whole number past 1 is 1. */
 export function readPage(value: string): number {

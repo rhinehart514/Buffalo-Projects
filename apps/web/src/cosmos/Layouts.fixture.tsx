@@ -58,7 +58,7 @@ function Index() {
           <IndexLinks
             title="Other lists"
             links={[
-              { href: "/jobs/remote", label: "Remote", count: 31 },
+              { href: "/jobs?show=remote", label: "Remote", count: 31 },
               { href: "/jobs/internships", label: "Internships", count: 12 },
             ]}
           />
