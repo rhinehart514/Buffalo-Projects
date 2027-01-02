@@ -35,8 +35,13 @@ import {
 } from "./collectionsStore";
 import {
   applyBriefOp,
+  assertReads,
   authorize,
+  assertMayChangePeople,
   changeMembers,
+  isLeaving,
+  limitedTo,
+  type MembersChange,
   type TrendDay,
   contentHash,
   ownersNotes,
@@ -50,7 +55,7 @@ import {
   type ProjectState,
   type PublicReader,
 } from "./core";
-import { writeInternalEvent } from "./eventLogStore";
+import { storedEvent, writeInternalEvent } from "./eventLogStore";
 import { evidenceWriter } from "./evidenceStore";
 import { currentStates, foldNow, keepFold, readRecordMark } from "./foldStore";
 import { forgetHandoffRulesOf, prepareSiteDown } from "./handoffRulesStore";
@@ -69,6 +74,7 @@ import {
 import { prepareMembers } from "./membersStore";
 import { deleteProjectTree } from "./projectTreeStore";
 import { forgetBoardGrants, leaveSharedBoards } from "./sharedBoardsStore";
+import { holderOfKey, holdersOf } from "./sourceHolderStore";
 import {
   githubOwnerOf,
   mayWait,
@@ -83,6 +89,8 @@ import {
   sourceSecretIn,
   type HeldKey,
 } from "./sourceSecretStore";
+import { readStarters, starterIn } from "./starterStore";
+import { forgetTeamValues, teamPlaceIn } from "./teamPlaceStore";
 
 import { counted } from "@/lib/counted";
 
@@ -155,17 +163,42 @@ export async function createProject(
   return project;
 }
 
+/**
+ * What changes, and what the writer saw first: the whole record's revision,
+ * or the very fields being changed, so a change elsewhere on the project
+ * doesn't refuse it and one to the same words always does.
+ */
+type ProjectPatch = Partial<
+  Pick<RecordProject, "name" | "line" | "status" | "visibility">
+> &
+  (
+    | { readonly expectedRevision: number; readonly seen?: undefined }
+    | {
+        readonly expectedRevision?: undefined;
+        readonly seen: Partial<Pick<RecordProject, "name" | "line" | "status">>;
+      }
+  );
+
+/** Whether someone changed what this patch is about since its writer read it. */
+function movedOn(project: RecordProject, patch: ProjectPatch): boolean {
+  if (patch.seen === undefined) {
+    return project.revision !== patch.expectedRevision;
+  }
+  const { seen } = patch;
+  return (["name", "line", "status"] as const).some(
+    (field) =>
+      patch[field] !== undefined &&
+      // Already what they want: there is nothing of anyone's to lose.
+      project[field] !== patch[field] &&
+      project[field] !== seen[field],
+  );
+}
+
 export async function updateProject(
   db: Firestore,
   grant: ActorGrant,
   projectId: string,
-  patch: {
-    expectedRevision: number;
-    name?: string;
-    line?: string;
-    status?: RecordProject["status"];
-    visibility?: RecordProject["visibility"];
-  },
+  patch: ProjectPatch,
   now: Date,
 ): Promise<RecordProject> {
   return db.runTransaction(async (tx) => {
@@ -182,7 +215,7 @@ export async function updateProject(
         "Only a person changes a project's status; record a note saying why it should change",
       );
     }
-    if (project.revision !== patch.expectedRevision) {
+    if (movedOn(project, patch)) {
       throw new RecordRuleBroken(
         "conflict",
         "The project changed; read it again",
@@ -211,7 +244,7 @@ export async function updateProject(
             return closed ? [{ ref: doc.ref, closed }] : [];
           })
         : [];
-    const { expectedRevision: _, ...fields } = patch;
+    const { expectedRevision: _, seen: __, ...fields } = patch;
     const next = recordProjectSchema.parse({
       ...project,
       ...Object.fromEntries(
@@ -238,28 +271,77 @@ export async function updateProject(
   });
 }
 
+/**
+ * Who is on a project: any owner adds someone, anyone leaves, and only the
+ * person who started it takes someone else off. A person's act, never a key's.
+ * Someone its team keeps on it can't come off alone: whoever started it takes
+ * the project out of the team first, and when they aren't on that team, so
+ * can't see it, taking someone off takes the project out with them.
+ */
 export async function changeProjectMembers(
   db: Firestore,
   grant: ActorGrant,
   projectId: string,
-  change: { add?: Record<string, "owner" | "viewer">; remove?: string[] },
+  change: MembersChange,
   now: Date,
 ): Promise<RecordProject> {
   let ended: readonly HeldKey[] = [];
+  let outOfTeam = false;
   const changed = await db.runTransaction(async (tx) => {
+    outOfTeam = false;
     const project = await loadProject(db, projectId, tx);
-    authorize(grant, project, "members");
-    const members = changeMembers(project, change);
+    const leaving =
+      grant.actor.kind === "person" && isLeaving(change, grant.principalId);
+    authorize(grant, project, leaving ? "read" : "members");
+    const starter = await starterIn(tx, db, project);
+    assertMayChangePeople(project, change, grant.principalId, starter.uid);
+    const team = change.remove?.length
+      ? await teamPlaceIn(tx, db, projectId)
+      : null;
+    for (const uid of change.remove ?? []) {
+      if (team && project.members[uid] && (await team.has(uid))) {
+        if (!leaving && !(await team.has(grant.principalId))) {
+          outOfTeam = true;
+          break;
+        }
+        throw new RecordRuleBroken(
+          "conflict",
+          leaving
+            ? "You’re on this project’s team. Leave the team, or take the project out of it, first"
+            : "They’re on this project’s team. Take them off the team, or the project out of it, first",
+        );
+      }
+    }
+    // Out of the team, everyone it had put on the project comes off too.
+    const withTeam = outOfTeam
+      ? (team?.granted ?? []).filter(
+          (uid) => project.members[uid] === "contributor",
+        )
+      : [];
+    const remove = [...new Set([...(change.remove ?? []), ...withTeam])];
+    const members = changeMembers(project, { ...change, remove });
     const { write, held } = await prepareMembers(tx, db, project, members, [
       ...Object.keys(change.add ?? {}),
-      ...(change.remove ?? []),
+      ...remove,
     ]);
     ended = held;
+    if (outOfTeam) {
+      team?.release();
+    }
     return ownersNotes(
-      write(grant.actor, now, "Changed who is on this project"),
+      write(
+        grant.actor,
+        now,
+        leaving
+          ? "Someone left this project"
+          : "Changed who is on this project",
+      ),
     );
   });
   await endKeys(ended);
+  if (outOfTeam) {
+    await forgetTeamValues(db, projectId);
+  }
   return changed;
 }
 
@@ -282,18 +364,10 @@ export async function attachSource(
     const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "sources");
     const claimed = await tx.get(keyRef);
-    if (claimed.exists) {
-      const owner = String(claimed.get("projectId"));
-      if (owner === projectId) {
-        const existing = await tx.get(
-          child(
-            db,
-            projectId,
-            RECORD_COLLECTIONS.sources,
-            String(claimed.get("sourceId")),
-          ),
-        );
-        return recordSourceSchema.parse(existing.data());
+    const holder = await holderOfKey(db, key, tx);
+    if (holder) {
+      if (holder.projectId === projectId) {
+        return holder.source;
       }
       // Never reveal another Project's id to someone outside it.
       throw new RecordRuleBroken(
@@ -331,7 +405,13 @@ export async function attachSource(
       delete source.proof;
     }
     if (!pending) {
-      tx.create(keyRef, { key, projectId, sourceId: source.id });
+      const claim = { key, projectId, sourceId: source.id };
+      // A claim whose project or source is gone is written over.
+      if (claimed.exists) {
+        tx.set(keyRef, claim);
+      } else {
+        tx.create(keyRef, claim);
+      }
     }
     if (githubOwnerOf(key)) {
       // Waiting, it is still read each night; shown to be theirs since, it
@@ -651,6 +731,12 @@ export async function changeBrief(
   return db.runTransaction(async (tx) => {
     const project = await loadProject(db, projectId, tx);
     authorize(grant, project, "manage");
+    if (project.brief.version !== op.expectedVersion) {
+      throw new RecordRuleBroken(
+        "conflict",
+        "The notes changed since you read them; read them again",
+      );
+    }
     const { brief, summary } = applyBriefOp(
       project.brief,
       op,
@@ -775,7 +861,7 @@ export async function listEvents(
   const snap = await query.get();
   const events = snap.docs
     .slice(0, options.limit)
-    .map((d) => recordEventSchema.parse(d.data()));
+    .map((d) => storedEvent(d.data()));
   const last = events.at(-1);
   return {
     events,
@@ -836,7 +922,7 @@ export async function readChangesAfterCheck(
     .get();
   const page = snap.docs
     .slice(0, options.limit)
-    .map((d) => recordEventSchema.parse(d.data()));
+    .map((d) => storedEvent(d.data()));
   const more = snap.docs.length > options.limit;
   const last = page.at(-1);
   // Paging through a backlog moves on page by page; once caught up, the
@@ -889,6 +975,7 @@ export async function readPortfolio(
   grant: ActorGrant,
   now: Date,
 ): Promise<PortfolioRow[]> {
+  assertReads(grant);
   const snap = await db
     .collection(RECORD_COLLECTIONS.projects)
     .where("memberIds", "array-contains", grant.principalId)
@@ -1114,20 +1201,10 @@ export function systemGrant(job: string, onBehalfOf: string): ActorGrant {
   };
 }
 
-/** Whether any project holds this source, without saying whose. */
-export async function sourceIsHeld(
-  db: Firestore,
-  kind: SourceKind,
-  ref: string,
-): Promise<boolean> {
-  const claimed = await db
-    .collection(RECORD_COLLECTIONS.sourceKeys)
-    .doc(sha256(sourceKey(kind, ref)))
-    .get();
-  return claimed.exists;
-}
-
-/** The project a source belongs to, if the caller can see it. */
+/**
+ * The project a source belongs to, if the caller can see it. A key limited to
+ * other projects is told what a stranger is, never that it is its person's.
+ */
 export async function findProjectBySource(
   db: Firestore,
   grant: ActorGrant,
@@ -1135,28 +1212,20 @@ export async function findProjectBySource(
   ref: string,
 ): Promise<{ project: RecordProject; source: RecordSource } | null> {
   const key = sourceKey(kind, ref);
-  const claimed = await db
-    .collection(RECORD_COLLECTIONS.sourceKeys)
-    .doc(sha256(key))
-    .get();
-  if (!claimed.exists) {
+  const holder = await holderOfKey(db, key);
+  if (!holder) {
     return mayWait(kind, ref) ? findUnconfirmed(db, grant, key) : null;
   }
-  const projectId = String(claimed.get("projectId"));
-  const project = await findProject(db, projectId);
-  if (!project || !project.members[grant.principalId]) {
+  const project = await findProject(db, holder.projectId);
+  if (
+    !project ||
+    !project.members[grant.principalId] ||
+    !reaches(grant, project.id)
+  ) {
     return null;
   }
   authorize(grant, project, "read");
-  const source = await child(
-    db,
-    projectId,
-    RECORD_COLLECTIONS.sources,
-    String(claimed.get("sourceId")),
-  ).get();
-  return source.exists
-    ? { project, source: recordSourceSchema.parse(source.data()) }
-    : null;
+  return { project, source: holder.source };
 }
 
 /** This person's own projects waiting on proof for this address. */
@@ -1184,12 +1253,18 @@ export async function unconfirmedCopies(
   });
 }
 
+function reaches(grant: ActorGrant, projectId: string): boolean {
+  return limitedTo(grant)?.includes(projectId) ?? true;
+}
+
 async function findUnconfirmed(
   db: Firestore,
   grant: ActorGrant,
   key: string,
 ): Promise<{ project: RecordProject; source: RecordSource } | null> {
-  const [first] = await unconfirmedCopies(db, grant, key);
+  const first = (await unconfirmedCopies(db, grant, key)).find(({ project }) =>
+    reaches(grant, project.id),
+  );
   if (!first) {
     return null;
   }
@@ -1222,7 +1297,7 @@ export async function setPublished(
       if (!snap.exists) {
         continue;
       }
-      const event = recordEventSchema.parse(snap.data());
+      const event = storedEvent(snap.data());
       if (
         !EVENT_KIND_RULES[event.kind].publishable ||
         event.published === published
@@ -1326,6 +1401,7 @@ export async function leaveProjectRecords(
           .where("holderId", "==", uid),
       );
       const openHandoffs = await readOpenHandoffs(db, tx, project.id);
+      const starter = await starterIn(tx, db, project);
       await forgetBoardGrants(tx, db, project.id, [uid]);
       const kept = withoutPerson(project, uid);
       if (!kept) {
@@ -1341,6 +1417,7 @@ export async function leaveProjectRecords(
         revision: project.revision + 1,
       });
       tx.set(projectRef(db, project.id), next);
+      starter.passOn(next);
       writeInternalEvent(
         tx,
         db,
@@ -1501,19 +1578,15 @@ export async function attachedRepos(
   if (fullNames.length === 0) {
     return new Set();
   }
-  const refs = fullNames.map((name) =>
-    db
-      .collection(RECORD_COLLECTIONS.sourceKeys)
-      .doc(sha256(sourceKey("repo", name))),
-  );
-  const snaps = await db.getAll(...refs);
-  return new Set(fullNames.filter((_, index) => snaps[index]?.exists));
+  const keyOf = (name: string) => sourceKey("repo", name);
+  const held = await holdersOf(db, fullNames.map(keyOf));
+  return new Set(fullNames.filter((name) => held.has(keyOf(name))));
 }
 
 /**
- * An owner deletes a project: its sources (so they can be attached again),
+ * The person who started a project deletes it: its sources (so they can be attached again),
  * events, any open items and handed work stored before 12/12, and what any
- * source showed. A person's act, never a key's; viewers can't.
+ * source showed. A person's act, never a key's; nobody else on it can.
  */
 export async function deleteProject(
   db: Firestore,
@@ -1522,8 +1595,12 @@ export async function deleteProject(
 ): Promise<void> {
   const project = await loadProject(db, projectId);
   authorize(grant, project, "members");
-  if (project.members[grant.principalId] !== "owner") {
-    throw new RecordRuleBroken("forbidden", "Only an owner deletes a project");
+  const starters = await readStarters(db, [project]);
+  if (starters.get(projectId) !== grant.principalId) {
+    throw new RecordRuleBroken(
+      "forbidden",
+      "Only the person who started this project deletes it",
+    );
   }
   const handed = await db
     .collection(RECORD_COLLECTIONS.inbox)

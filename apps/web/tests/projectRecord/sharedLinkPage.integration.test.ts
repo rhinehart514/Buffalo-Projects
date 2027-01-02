@@ -42,6 +42,8 @@ vi.hoisted(() => {
 /** Every key a project link may send the browser, at every depth. Nothing else parses. */
 const sourceSent = z.strictObject({ kind: z.string(), label: z.string() });
 const evidenceSent = {
+  // Only that a source said it and isn't shown: never which one.
+  sourceHidden: z.boolean(),
   id: z.string(),
   at: z.string(),
   checkedAt: z.string(),

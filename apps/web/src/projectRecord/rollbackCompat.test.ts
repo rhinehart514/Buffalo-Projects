@@ -399,7 +399,7 @@ describe("records its neighbors write, read by this one", () => {
             db,
             cam,
             id,
-            { op: "write", section: "price", text: "Free" },
+            { op: "write", section: "price", text: "Free", expectedVersion: 1 },
             at(6),
           ),
       ],
@@ -719,7 +719,12 @@ describe("what this release writes", () => {
       db,
       ana,
       id,
-      { op: "write", section: "problem", text: "Pills get missed" },
+      {
+        op: "write",
+        section: "problem",
+        text: "Pills get missed",
+        expectedVersion: 1,
+      },
       at(3),
     );
     expect(

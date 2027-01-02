@@ -155,3 +155,42 @@
   color: var(--color-ink-2);
   font-size: var(--text-control);
 }
+
+/* ── Changed by someone else before it was saved ─────── */
+
+.clash {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 2);
+}
+
+.clashMoves {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+/* ── Who is on a project ─────────────────────────────── */
+
+.people {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people li {
+  display: flex;
+  min-width: 0;
+  min-height: calc(var(--spacing) * 10);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  line-height: var(--leading-ui);
+  overflow-wrap: anywhere;
+}

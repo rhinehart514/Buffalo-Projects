@@ -265,6 +265,15 @@ mise exec -- pnpm --filter @buffalo/web record:backfill-history --execute   # wr
 
 Writing is idempotent and resumable: it saves its place after each project (`recordReadCursors/history-backfill`) and carries on from there when GitHub stops it or `--limit=<n>` cuts it short. A second full run writes nothing.
 
+### What deleted projects left behind
+
+Projects deleted before 2027 left finished handoffs, handoff rules, team values and held addresses behind. This counts them, and deletes them only with `--execute`:
+
+```bash
+mise exec -- pnpm --filter @buffalo/web record:clean-deleted             # dry run: counts, writes nothing
+mise exec -- pnpm --filter @buffalo/web record:clean-deleted --execute   # delete them; safe to run again
+```
+
 ### Private repositories (GitHub App)
 
 A private repository is read as a GitHub App of ours (`projectRecord/read/githubApp.ts`), on the repositories its owner installs the app on. Until the three values below are set in production, private repositories stay unread and nothing else changes.

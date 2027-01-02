@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { personRead, personReadRefusal } from "./personRead";
+import { personRead } from "./personRead";
 
 const SITE = "https://buffaloprojects.com";
 
@@ -89,20 +89,5 @@ describe("what a person's agent reads about them", () => {
         making: [],
       }).profile,
     ).toBeNull();
-  });
-
-  it("is for the person and a key that reads all of theirs, never a key limited to some projects", () => {
-    expect(
-      personReadRefusal({ scopes: "person", projectIds: null }),
-    ).toBeNull();
-    expect(
-      personReadRefusal({ scopes: ["read", "record"], projectIds: null }),
-    ).toBeNull();
-    expect(personReadRefusal({ scopes: ["record"], projectIds: null })).toBe(
-      "This key may not read",
-    );
-    expect(personReadRefusal({ scopes: ["read"], projectIds: ["p1"] })).toMatch(
-      /some projects only/u,
-    );
   });
 });

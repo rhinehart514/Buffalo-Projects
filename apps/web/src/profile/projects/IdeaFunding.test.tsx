@@ -33,7 +33,11 @@ beforeEach(() => {
   vi.spyOn(ownerActions, "projectPeople").mockResolvedValue(notHere);
   vi.spyOn(ownerActions, "joinState").mockResolvedValue(notHere);
   vi.spyOn(ownerActions, "readYourSharing").mockResolvedValue(notHere);
-  companyFacts.mockResolvedValue({ ok: true, value: [] });
+  companyFacts.mockResolvedValue({
+    ok: true,
+    value: { rows: [], version: 1 },
+  });
+  vi.spyOn(ownerActions, "readWhatItShows").mockResolvedValue(notHere);
 });
 
 it("shows an idea's funding on its own page, and answers again when a fact is given there", async () => {
@@ -54,7 +58,10 @@ it("shows an idea's funding on its own page, and answers again when a fact is gi
     });
   changeCompanyFact.mockResolvedValue({
     ok: true,
-    value: [{ lineId: "l1", text: "place: buffalo-city" }],
+    value: {
+      rows: [{ lineId: "l1", text: "place: buffalo-city" }],
+      version: 2,
+    },
   });
   const page = projectPage(true);
   render(

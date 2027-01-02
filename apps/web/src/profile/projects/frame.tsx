@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/Input";
 import { PenLine } from "@/icons";
 import { whyFailed } from "@/lib/http/whyFailed";
 import { looksLikeAddress } from "@/profile/projectsHomeContracts";
+import { Clash } from "@/profile/public/record/Clash";
 import type {
   ProjectAgent,
   YourProject,
@@ -119,24 +120,39 @@ export function EditableName({
   onRename,
 }: {
   name: string;
-  onRename: (name: string) => Promise<boolean>;
+  /**
+   * Saves it over the name they saw. `now` is the name someone else gave it
+   * meanwhile, which refused it.
+   */
+  onRename: (
+    name: string,
+    seen: string,
+  ) => Promise<{ readonly saved: boolean; readonly now?: string }>;
 }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(name);
   const [saving, setSaving] = useState(false);
+  // The name when they started, so one given meanwhile is never undone.
+  const [seen, setSeen] = useState(name);
+  const [now, setNow] = useState<string | null>(null);
 
-  const finish = async () => {
+  const stop = () => {
+    setNow(null);
+    setEditing(false);
+  };
+  const finish = async (over: string) => {
     const next = value.trim();
-    if (!next || next === name) {
-      setValue(name);
-      setEditing(false);
+    if (!next || next === over) {
+      stop();
       return;
     }
     setSaving(true);
-    const saved = await onRename(next);
+    const done = await onRename(next, over);
     setSaving(false);
-    if (saved) {
-      setEditing(false);
+    if (done.now !== undefined) {
+      setNow(done.now);
+    } else if (done.saved) {
+      stop();
     }
   };
 
@@ -149,6 +165,7 @@ export function EditableName({
         aria-label={`${name}. Rename`}
         onClick={() => {
           setValue(name);
+          setSeen(name);
           setEditing(true);
         }}
       >
@@ -158,29 +175,43 @@ export function EditableName({
     );
   }
   return (
-    <Input
-      variant="surface"
-      className={styles["renameField"]}
-      aria-label="Project name"
-      value={value}
-      maxLength={120}
-      disabled={saving}
-      autoFocus
-      onFocus={(event) => event.currentTarget.select()}
-      onChange={(event) => setValue(event.target.value)}
-      onBlur={() => void finish()}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          void finish();
-        } else if (event.key === "Escape") {
-          // Escape leaves the name, not the sheet it sits in.
-          event.stopPropagation();
-          setValue(name);
-          setEditing(false);
-        }
-      }}
-    />
+    <>
+      <Input
+        variant="surface"
+        className={styles["renameField"]}
+        aria-label="Project name"
+        value={value}
+        maxLength={120}
+        disabled={saving}
+        autoFocus
+        onFocus={(event) => event.currentTarget.select()}
+        onChange={(event) => setValue(event.target.value)}
+        onBlur={() => {
+          // Someone else named it: leaving the field doesn't choose for them.
+          if (now === null) {
+            void finish(seen);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            void finish(now ?? seen);
+          } else if (event.key === "Escape") {
+            // Escape leaves the name, not the sheet it sits in.
+            event.stopPropagation();
+            stop();
+          }
+        }}
+      />
+      {now === null ? null : (
+        <Clash
+          now={now}
+          busy={saving}
+          onYours={() => void finish(now)}
+          onTheirs={stop}
+        />
+      )}
+    </>
   );
 }
 

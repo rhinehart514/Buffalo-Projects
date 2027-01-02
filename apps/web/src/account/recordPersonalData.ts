@@ -42,6 +42,7 @@ export const RECORD_HOLDINGS: Record<RecordCollection, RecordHolding> = {
   handoffRules: { person: "takenOut" },
   handoffRoutes: { person: "takenOut" },
   teamLinks: { person: "takenOut" },
+  starters: { person: "takenOut" },
 
   // `leaveProjectRecords` deletes most of these first, so nothing acts as the
   // person in between; an agent key it only switches off.

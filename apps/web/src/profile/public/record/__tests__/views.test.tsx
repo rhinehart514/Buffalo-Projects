@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,6 +23,9 @@ const actions = vi.hoisted(() => ({
   answerJoinAsk: vi.fn(),
   askToJoinByLink: vi.fn(),
   renameProject: vi.fn(),
+  setProjectWords: vi.fn(),
+  readWhatItShows: vi.fn(),
+  takeOffProject: vi.fn(),
   readYourSharing: vi.fn(),
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- server actions call Firestore and Firebase Auth, which jsdom cannot reach
@@ -42,6 +45,7 @@ vi.mock("@/components/patterns/Say/say", () => ({
 }));
 
 const { ProjectView } = await import("../ProjectView");
+const { sharedProject } = await import("../sharedProject");
 const { forgetOwnerReads } = await import("@/stores/ownerReads");
 const { useAuthStore } = await import("@/stores/authStore");
 const { ProjectRoom } = await import("@/profile/projects/ProjectRoom");
@@ -131,14 +135,23 @@ it("says a shared project's source isn't confirmed instead of calling it an unch
   expect(screen.queryByText("Idea")).toBeNull();
 });
 
+const shows = (description = "TruckMap, from its README") => ({
+  ...sharedProject(projectPage(false)),
+  description,
+});
+
 const nothing = { ok: false, error: "not in this test" };
 
 /** Opens the room and waits for the canvas's read of the project to land. */
 /** The room, with its settings sheet open unless `settings` is false. */
-async function room(router = recordingRouter(), settings = true) {
+async function room(
+  router = recordingRouter(),
+  settings = true,
+  page = projectPage(true),
+) {
   render(
     <NextRouterFrame pathname="/b/ada/truckmap" router={router}>
-      <ProjectRoom page={projectPage(true)} owner={{ reload }} />
+      <ProjectRoom page={page} owner={{ reload }} />
     </NextRouterFrame>,
   );
   if (!settings) {
@@ -164,6 +177,7 @@ describe("ProjectRoom", () => {
           {
             project: project("truckmap", "TruckMap", "public"),
             role: "owner",
+            canDelete: true,
             ownerName: null,
             team: null,
             people: [{ uid: "ada", name: "Ada Okafor", photo: null }],
@@ -185,6 +199,10 @@ describe("ProjectRoom", () => {
           notes: [],
         },
       ],
+    });
+    actions.readWhatItShows.mockResolvedValue({
+      ok: true,
+      value: shows(),
     });
     for (const read of [
       actions.companyFacts,
@@ -365,12 +383,301 @@ describe("ProjectRoom", () => {
       "token",
       "truckmap",
       "TruckMap for food trucks",
+      "TruckMap",
     );
     expect(
       await screen.findByRole("button", {
         name: "TruckMap for food trucks. Rename",
       }),
     ).toBeVisible();
+  });
+
+  it("keeps a typed name when someone else renamed it meanwhile, and saves it only if asked", async () => {
+    const user = userEvent.setup();
+    actions.renameProject
+      .mockResolvedValueOnce({
+        ok: false,
+        error: "The project changed; read it again",
+        conflict: { now: "Truck Finder" },
+      })
+      .mockResolvedValueOnce({ ok: true, value: { name: "Food trucks" } });
+    await room();
+    await user.click(screen.getByRole("button", { name: "TruckMap. Rename" }));
+    const field = screen.getByRole("textbox", { name: "Project name" });
+    await user.clear(field);
+    await user.type(field, "Food trucks{Enter}");
+    expect(await screen.findByText(/changed to “Truck Finder”/u)).toBeVisible();
+    expect(field).toHaveValue("Food trucks");
+    await user.click(screen.getByRole("button", { name: "Use mine" }));
+    expect(actions.renameProject).toHaveBeenLastCalledWith(
+      "token",
+      "truckmap",
+      "Food trucks",
+      "Truck Finder",
+    );
+    expect(
+      await screen.findByRole("button", { name: "Food trucks. Rename" }),
+    ).toBeVisible();
+  });
+
+  it("shows the owner what the link shows before making it, words and all, and takes the words off", async () => {
+    const user = userEvent.setup();
+    const secret = "Selling hot sauce so I can quit my job at the plant";
+    let arrives: () => void = () => undefined;
+    actions.readWhatItShows.mockReturnValueOnce(
+      new Promise((resolve) => {
+        arrives = () => resolve({ ok: true, value: shows(secret) });
+      }),
+    );
+    await room(recordingRouter(), false);
+    await user.click(await screen.findByRole("button", { name: "Share" }));
+    const make = await screen.findByRole("button", {
+      name: "Make and copy a link",
+    });
+    // Not before they've been shown what it shows.
+    expect(make).toBeDisabled();
+    arrives();
+    const seen = within(
+      await screen.findByRole("region", { name: "What the link shows" }),
+    );
+    expect(await seen.findByText(secret)).toBeVisible();
+    expect(seen.getByText("Released v1.2.0")).toBeVisible();
+    expect(seen.queryByText("Fix the menu sync")).toBeNull();
+    expect(make).toBeEnabled();
+
+    actions.setProjectWords.mockResolvedValue({
+      ok: true,
+      value: { words: "" },
+    });
+    actions.readWhatItShows.mockResolvedValue({ ok: true, value: shows("") });
+    await user.click(seen.getByRole("button", { name: "Remove description" }));
+    expect(actions.setProjectWords).toHaveBeenCalledWith(
+      "token",
+      "truckmap",
+      "",
+      secret,
+    );
+    await waitFor(() => expect(seen.queryByText(secret)).toBeNull());
+    expect(
+      seen.getByRole("button", { name: "Add a description" }),
+    ).toBeVisible();
+  });
+
+  it("shows the owner every address the link opens", async () => {
+    const user = userEvent.setup();
+    const value = shows();
+    actions.readWhatItShows.mockResolvedValue({
+      ok: true,
+      value: {
+        ...value,
+        lines: value.lines.map((line) => ({
+          ...line,
+          source: null,
+          url: "https://docs.example/private-plan?key=1",
+        })),
+      },
+    });
+    await room(recordingRouter(), false);
+    await user.click(await screen.findByRole("button", { name: "Share" }));
+    expect(
+      await screen.findByRole("link", {
+        name: "Opens docs.example/private-plan?key=1",
+      }),
+    ).toHaveAttribute("href", "https://docs.example/private-plan?key=1");
+    // No fact is a link on the page, so its address isn't sent to it.
+    expect(value.facts.every((fact) => fact.url === null)).toBe(true);
+  });
+
+  it("keeps typed words when what the link shows can't be read again after a clash", async () => {
+    const user = userEvent.setup();
+    await room(recordingRouter(), false);
+    await user.click(await screen.findByRole("button", { name: "Share" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Edit description" }),
+    );
+    const field = screen.getByRole("textbox", { name: "Description" });
+    await user.clear(field);
+    await user.type(field, "Where the trucks are");
+    actions.setProjectWords.mockResolvedValueOnce({
+      ok: false,
+      error: "The project changed; read it again",
+      conflict: { now: "Every truck in town" },
+    });
+    actions.readWhatItShows.mockRejectedValueOnce(new Error("offline"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(
+      await screen.findByText(/Couldn’t read what the link shows/u),
+    ).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Description" })).toHaveValue(
+      "Where the trucks are",
+    );
+    // What is on screen may be old, so no link is made from it.
+    expect(
+      screen.getByRole("button", { name: "Make and copy a link" }),
+    ).toBeDisabled();
+  });
+
+  it("keeps typed words when the description changed meanwhile", async () => {
+    const user = userEvent.setup();
+    await room(recordingRouter(), false);
+    await user.click(await screen.findByRole("button", { name: "Share" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Edit description" }),
+    );
+    const field = screen.getByRole("textbox", { name: "Description" });
+    await user.clear(field);
+    await user.type(field, "Where the trucks are");
+    actions.setProjectWords.mockResolvedValueOnce({
+      ok: false,
+      error: "The project changed; read it again",
+      conflict: { now: "Every truck in town" },
+    });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(
+      await screen.findByText(/changed to “Every truck in town”/u),
+    ).toBeVisible();
+    expect(field).toHaveValue("Where the trucks are");
+  });
+
+  it("gives whoever started it Remove, and hides delete from anyone else, who can leave", async () => {
+    const user = userEvent.setup();
+    const people = (starter: "ada" | "ben") => ({
+      ok: true,
+      value: {
+        asks: [],
+        people: [
+          {
+            uid: "ada",
+            name: "Ada",
+            photo: null,
+            you: true,
+            role: "owner",
+            starter: starter === "ada",
+          },
+          {
+            uid: "ben",
+            name: "Ben",
+            photo: null,
+            you: false,
+            role: "contributor",
+            starter: starter === "ben",
+          },
+        ],
+      },
+    });
+    actions.projectPeople.mockResolvedValue(people("ada"));
+    actions.takeOffProject.mockResolvedValue({
+      ok: true,
+      value: { linkOn: true },
+    });
+    await room();
+    // Someone a team put on it is listed too, by what they can do.
+    expect(await screen.findByText("Helps on it")).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: "Remove Ben" }));
+    expect(actions.takeOffProject).toHaveBeenCalledWith(
+      "token",
+      "truckmap",
+      "ben",
+    );
+    await waitFor(() => expect(screen.queryByText("Ben")).toBeNull());
+  });
+
+  it("someone who joined can leave, but isn't offered delete or remove", async () => {
+    const user = userEvent.setup();
+    const router = recordingRouter();
+    actions.projectPeople.mockResolvedValue({
+      ok: true,
+      value: {
+        asks: [],
+        people: [
+          {
+            uid: "ben",
+            name: "Ben",
+            photo: null,
+            you: false,
+            role: "owner",
+            starter: true,
+          },
+          {
+            uid: "ada",
+            name: "Ada",
+            photo: null,
+            you: true,
+            role: "owner",
+            starter: false,
+          },
+        ],
+      },
+    });
+    actions.takeOffProject.mockResolvedValue({
+      ok: true,
+      value: { linkOn: false },
+    });
+    await room(router, true, { ...projectPage(true), canDelete: false });
+    await user.click(await screen.findByRole("button", { name: "Leave" }));
+    expect(
+      screen.queryByRole("button", { name: "Delete this project" }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Remove Ben/u })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Leave project" }));
+    await waitFor(() => expect(router.visits).toEqual(["/projects"]));
+  });
+
+  it("saves one company fact over another's change, and asks when it was the same one", async () => {
+    const user = userEvent.setup();
+    const stale = { ok: false, error: "changed", conflict: { now: null } };
+    actions.companyFacts
+      .mockResolvedValueOnce({ ok: true, value: { rows: [], version: 1 } })
+      .mockResolvedValueOnce({
+        ok: true,
+        value: {
+          rows: [{ lineId: "s", text: "sector: software" }],
+          version: 2,
+        },
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        value: {
+          rows: [
+            { lineId: "s", text: "sector: software" },
+            { lineId: "t", text: "team_size: 4" },
+          ],
+          version: 4,
+        },
+      });
+    actions.changeCompanyFact
+      .mockResolvedValueOnce(stale)
+      .mockResolvedValueOnce({
+        ok: true,
+        value: {
+          rows: [
+            { lineId: "s", text: "sector: software" },
+            { lineId: "p", text: "place: buffalo-city" },
+          ],
+          version: 3,
+        },
+      })
+      .mockResolvedValueOnce(stale);
+    await room();
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Based in" }),
+      "buffalo-city",
+    );
+    await waitFor(() =>
+      expect(actions.changeCompanyFact).toHaveBeenLastCalledWith(
+        "token",
+        "truckmap",
+        "place: buffalo-city",
+        2,
+      ),
+    );
+    expect(screen.queryByRole("button", { name: "Use mine" })).toBeNull();
+    const size = screen.getByRole("spinbutton", { name: "People on it" });
+    await user.type(size, "3");
+    await user.tab();
+    expect(await screen.findByText(/changed to “4”/u)).toBeVisible();
+    expect(screen.getByText(/Yours, “3”, isn’t saved/u)).toBeVisible();
   });
 
   it("unlinks a source with an Undo that puts it back", async () => {
@@ -454,11 +761,17 @@ describe("ProjectRoom", () => {
 
   it("reads the funding again once a company fact is kept", async () => {
     const user = userEvent.setup();
-    actions.companyFacts.mockResolvedValue({ ok: true, value: [] });
+    actions.companyFacts.mockResolvedValue({
+      ok: true,
+      value: { rows: [], version: 1 },
+    });
     actions.fundingOpenTo.mockResolvedValue({ ok: true, value: [] });
     actions.changeCompanyFact.mockResolvedValueOnce({
       ok: true,
-      value: [{ lineId: "l1", text: "place: buffalo-city" }],
+      value: {
+        rows: [{ lineId: "l1", text: "place: buffalo-city" }],
+        version: 2,
+      },
     });
     await room();
     await screen.findByText("Nothing open today fits its company facts.");
@@ -514,6 +827,7 @@ describe("ProjectRoom", () => {
           {
             project: project("truckmap", "TruckMap", "public"),
             role: "contributor",
+            canDelete: false,
             ownerName: "Ada Okafor",
             team: { id: "t1", name: "Northside" },
             people: [{ uid: "sam", name: "You", photo: null }],

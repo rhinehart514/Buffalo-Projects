@@ -383,13 +383,7 @@ describe("withdrawing a key", () => {
       { add: { ben: "owner" } },
       T0,
     );
-    await changeProjectMembers(
-      db,
-      personGrant("ben"),
-      projectId,
-      { remove: ["ana"] },
-      T0,
-    );
+    await changeProjectMembers(db, ana, projectId, { remove: ["ana"] }, T0);
     expect(secretDocs(values)).toHaveLength(0);
   });
 });

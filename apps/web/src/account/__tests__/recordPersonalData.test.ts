@@ -9,6 +9,7 @@ import { RECORD_COLLECTIONS } from "@/projectRecord/collectionsStore";
 import { createHandoff, createSteps } from "@/projectRecord/handoffStore";
 import { changeSharedBoard } from "@/projectRecord/sharedBoardsStore";
 import {
+  changeProjectMembers,
   createProject,
   leaveProjectRecords,
   personGrant,
@@ -103,6 +104,16 @@ async function worldWithAna() {
     on: { quiet: { by: "ana", at: NOW.toISOString() } },
     people: ["ana"],
   });
+  // One he started and left to her, with Cy on it too.
+  const shed = await createProject(
+    db,
+    bo,
+    { name: "Shed", line: "", status: "active", clientId: "shed" },
+    NOW,
+  );
+  const add = { ana: "owner", cy: "owner" } as const;
+  await changeProjectMembers(db, bo, shed.id, { add }, NOW);
+  await changeProjectMembers(db, bo, shed.id, { remove: ["bo"] }, NOW);
 
   /** The collections whose documents name Ana, by path or in a field. */
   const naming = () => {

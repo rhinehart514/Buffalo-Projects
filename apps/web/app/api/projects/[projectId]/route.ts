@@ -16,6 +16,7 @@ import { readLineage } from "@/projectRecord/lineage";
 import { readPeople } from "@/projectRecord/people";
 import { readPhotos } from "@/projectRecord/photoStore";
 import { readProjectReadings } from "@/projectRecord/readings";
+import { readStarters } from "@/projectRecord/starterStore";
 import { deleteProject, readBrief, updateProject } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -49,6 +50,7 @@ export function GET(request: Request, context: RouteContext) {
       readPhotos(adminDb, grant, projectId),
       projectCardsOpen() ? readOwnCard(adminDb, grant, projectId) : undefined,
     ]);
+    const starters = await readStarters(adminDb, [brief.project]);
     const people = await readPeople([
       ...brief.project.memberIds,
       ...brief.recent.flatMap((event) =>
@@ -69,6 +71,8 @@ export function GET(request: Request, context: RouteContext) {
     const read = {
       ...brief,
       people,
+      // Who can take people off it and delete it.
+      starter: starters.get(projectId) ?? null,
       joinAsks,
       measures,
       lineage,
@@ -102,7 +106,7 @@ export function PATCH(request: Request, context: RouteContext) {
 }
 
 /**
- * DELETE /api/projects/:id: an owner removes the project, its sources (so
+ * DELETE /api/projects/:id: whoever started it removes the project, its sources (so
  * they can be attached again) and its events. A person's act, never a key's.
  */
 export function DELETE(request: Request, context: RouteContext) {

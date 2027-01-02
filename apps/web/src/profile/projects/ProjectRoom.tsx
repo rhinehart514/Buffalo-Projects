@@ -74,6 +74,7 @@ import {
   fundingOpenTo,
   relinkSource,
   renameProject,
+  setProjectWords,
   unlinkSource,
   type ProgramOpenToIt,
   type YourProject,
@@ -84,7 +85,9 @@ import {
   ShareButton,
   SharePanel,
   SharingChip,
+  useSharing,
 } from "@/profile/public/record/Share";
+import { ledeOf } from "@/profile/public/record/sharedProject";
 import { sourceWord } from "@/profile/public/record/words";
 import type { ProjectPage, PublicLine } from "@/projectRecord/publicRead";
 import type { ProjectReadings } from "@/projectRecord/readings";
@@ -217,15 +220,57 @@ export function ProjectRoom({
     });
   }
 
-  async function rename(name: string): Promise<boolean> {
+  const sharing = useSharing();
+
+  /**
+   * A description that only repeated the name wasn't on its link; under a new
+   * name it is, so with the link on, say what just started showing.
+   */
+  function sayIfItsLinkShowsMore(name: string) {
+    const words = ledeOf({ ...project, name });
+    const on = sharing.all?.find((each) => each.projectId === project.id)?.link;
+    if (!on || !words || ledeOf(project)) {
+      return;
+    }
+    say({
+      look: "toast",
+      text: "Its link shows its description now",
+      detail: words,
+      action: {
+        label: "Take it off",
+        onClick: () =>
+          void ownerToken()
+            .then((token) =>
+              setProjectWords(token, project.id, "", project.description),
+            )
+            .then((done) => (done.ok ? reload() : failed(done.error)))
+            .catch(() => failed("Couldn’t take it off.")),
+      },
+      irreversible: true,
+    });
+  }
+
+  async function rename(
+    name: string,
+    seen: string,
+  ): Promise<{ readonly saved: boolean; readonly now?: string }> {
     const result = await renameProject(
       await ownerToken(),
       project.id,
       name,
-    ).catch(() => ({ ok: false as const, error: "Couldn’t rename it." }));
+      seen,
+    ).catch(() => ({
+      ok: false as const,
+      error: "Couldn’t rename it.",
+      conflict: undefined,
+    }));
     if (!result.ok) {
+      if (result.conflict?.now) {
+        reload();
+        return { saved: false, now: result.conflict.now };
+      }
       failed(result.error);
-      return false;
+      return { saved: false };
     }
     setProject((current) => ({ ...current, name: result.value.name }));
     setItem((current) =>
@@ -239,8 +284,9 @@ export function ProjectRoom({
           }
         : current,
     );
+    sayIfItsLinkShowsMore(result.value.name);
     document.title = document.title.replace(project.name, result.value.name);
-    return true;
+    return { saved: true };
   }
 
   function remove() {
@@ -251,7 +297,18 @@ export function ProjectRoom({
   // The link is how people join and how anyone else reads it: one pane.
   const people = (
     <>
-      <ProjectPeople projectId={project.id} />
+      <ProjectPeople
+        projectId={project.id}
+        name={project.name}
+        onLeft={() => {
+          void readItem().catch(() => undefined);
+          router.push(PROJECTS_PATH);
+        }}
+        onTakenOff={() => {
+          void sharing.again();
+          reload();
+        }}
+      />
       <SharePanel projectId={project.id} name={project.name} />
     </>
   );
@@ -292,11 +349,13 @@ export function ProjectRoom({
   const own = (
     <>
       {idea ? null : funding}
-      <section className={styles["pane"]}>
-        <Button variant="ghost" size="xs" onClick={remove}>
-          Delete this project
-        </Button>
-      </section>
+      {page.canDelete ? (
+        <section className={styles["pane"]}>
+          <Button variant="ghost" size="xs" onClick={remove}>
+            Delete this project
+          </Button>
+        </section>
+      ) : null}
     </>
   );
   // Until the canvas's read of this project arrives, its own panes stand alone.

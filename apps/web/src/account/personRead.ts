@@ -1,7 +1,6 @@
 import type { BuilderReadModel } from "@/domain/builderContract";
 import type { Interest } from "@/interest/contracts";
 import type { PresenceMark } from "@/presence/model";
-import type { ActorGrant } from "@/projectRecord/core";
 
 /** One thing they said they're doing, and how far it has got. */
 export interface SavedThing {
@@ -64,25 +63,6 @@ export interface PersonRead {
     readonly link: string;
     readonly until: string;
   }[];
-}
-
-/**
- * Why this grant may not read its person, or null when it may: a key needs
- * the read scope and all of their projects. One limited to some projects
- * reads those and nothing else of theirs.
- */
-export function personReadRefusal(
-  grant: Pick<ActorGrant, "scopes" | "projectIds">,
-): string | null {
-  if (grant.scopes === "person") {
-    return null;
-  }
-  if (!grant.scopes.includes("read")) {
-    return "This key may not read";
-  }
-  return grant.projectIds === null
-    ? null
-    : "This key reaches some projects only, not its person";
 }
 
 function nightOf(site: string, mark: PresenceMark): PersonNight {

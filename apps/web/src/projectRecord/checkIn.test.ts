@@ -533,7 +533,8 @@ describe("leaving and deleting", () => {
       const { db, values, projectId, id } = await suggested();
       await changeProjectMembers(
         db,
-        gone === "ana" ? bo : ana,
+        // The one who started it leaves; anyone else, they take off.
+        ana,
         projectId,
         { remove: [gone] },
         at(2),

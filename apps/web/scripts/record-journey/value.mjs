@@ -134,7 +134,12 @@ await step(
       "POST",
       `/api/projects/${project.id}/brief`,
       runner,
-      { op: "write", section: "problem", text: "An agent writing notes" },
+      {
+        op: "write",
+        section: "problem",
+        text: "An agent writing notes",
+        expectedVersion: 1,
+      },
     );
     expectEqual(agentWrite.status, 403, "agent write");
     const propose = await api(
@@ -148,7 +153,12 @@ await step(
       "POST",
       `/api/projects/${project.id}/brief`,
       me,
-      { op: "write", section: "problem", text: "Kilns crack" },
+      {
+        op: "write",
+        section: "problem",
+        text: "Kilns crack",
+        expectedVersion: 1,
+      },
     );
     expectEqual(personWrite.status, 200, "person write");
   },

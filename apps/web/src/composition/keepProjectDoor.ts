@@ -11,7 +11,7 @@ import { PICKS_MAX } from "@/projectRecord/added";
 import { addToProject } from "@/projectRecord/addedStore";
 import { keepProject, keepSaidSchema } from "@/projectRecord/keep";
 import { repoFullName } from "@/projectRecord/repoName";
-import { changeBrief, personGrant } from "@/projectRecord/store";
+import { changeBrief, loadProject, personGrant } from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /**
@@ -65,23 +65,22 @@ async function finishKeepProjectDoor(
       }
     }
     kept += 1;
-    if (heading) {
-      await changeBrief(
+    const notes = [
+      ...(heading ? [{ section: "heading" as const, text: heading }] : []),
+      ...lines.map((text) => ({ section: "company" as const, text })),
+    ];
+    let version = notes.length
+      ? (await loadProject(adminDb, projectId)).brief.version
+      : 1;
+    for (const note of notes) {
+      const changed = await changeBrief(
         adminDb,
         grant,
         projectId,
-        { op: "write", section: "heading", text: heading },
+        { op: "write", ...note, expectedVersion: version },
         now,
       );
-    }
-    for (const line of lines) {
-      await changeBrief(
-        adminDb,
-        grant,
-        projectId,
-        { op: "write", section: "company", text: line },
-        now,
-      );
+      ({ version } = changed.brief);
     }
   }
   // Theirs only, and never over what their account already holds.

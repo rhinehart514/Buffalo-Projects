@@ -470,14 +470,20 @@ export function ProjectsHome({
   }, []);
 
   const moveToBackBurner = useCallback(
-    async (projectId: string, name: string, on: boolean) => {
-      const put = (paused: boolean) =>
+    async (
+      { id: projectId, name, status }: YourProject["project"],
+      on: boolean,
+    ) => {
+      const put = (paused: boolean, seen: typeof status) =>
         ownerToken()
-          .then((token) => setBackBurner(token, projectId, paused))
+          .then((token) => setBackBurner(token, projectId, paused, seen))
           .catch(() => ({ ok: false as const, error: "Couldn’t move it." }));
-      const moved = await put(on);
+      const moved = await put(on, status);
       if (!moved.ok) {
         failed(moved.error);
+        if ("conflict" in moved && moved.conflict) {
+          await load();
+        }
         return;
       }
       await load();
@@ -488,7 +494,7 @@ export function ProjectsHome({
           : `${name} is back in the table.`,
         undo: () =>
           void (async () => {
-            const back = await put(!on);
+            const back = await put(!on, moved.value.status);
             if (back.ok) {
               await load();
             } else {
@@ -502,8 +508,7 @@ export function ProjectsHome({
 
   // One function for the board's life, so its rows only draw when they change.
   const toBackBurner = useCallback(
-    (item: YourProject) =>
-      void moveToBackBurner(item.project.id, item.project.name, true),
+    (item: YourProject) => void moveToBackBurner(item.project, true),
     [moveToBackBurner],
   );
 
@@ -588,23 +593,20 @@ export function ProjectsHome({
             `${SOURCES_TAB}&connect=${intent.service}&project=${encodeURIComponent(intent.project.id)}`,
           );
           return;
-        case "backBurner":
+        case "backBurner": {
           setTyped("");
-          if (
-            yours.status === "ready" &&
-            yours.value?.projects.some(
-              (p) => p.project.id === intent.project.id && p.role !== "owner",
-            )
-          ) {
+          const moving = (
+            yours.status === "ready" && yours.value ? yours.value.projects : []
+          ).find((p) => p.project.id === intent.project.id);
+          if (moving && moving.role !== "owner") {
             failed("Only its owner moves it to the back burner.");
             return;
           }
-          void moveToBackBurner(
-            intent.project.id,
-            intent.project.name,
-            intent.on,
-          );
+          if (moving) {
+            void moveToBackBurner(moving.project, intent.on);
+          }
           return;
+        }
         case "open": {
           setTyped("");
           const item = (

@@ -11,8 +11,9 @@ import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { readStoredBuilder, savePlaceEvidence } from "../accountStore";
-import { RecordRuleBroken, sha256, sourceKey } from "../core";
+import { RecordRuleBroken, sourceKey } from "../core";
 import { attachOrRelease, releaseTakenCopies } from "../sourceClaimStore";
+import { sourceIsHeld } from "../sourceHolderStore";
 import {
   attachSource,
   attachedRepos,
@@ -20,7 +21,6 @@ import {
   findProjectBySource,
   loadRepoCandidates,
   personGrant,
-  RECORD_COLLECTIONS,
   saveRepoCandidates,
   type RepoCandidate,
 } from "../store";
@@ -211,7 +211,11 @@ async function ensureRepoProject(
   return { projectId: project.id, limited: repo.limited };
 }
 
-/** Attach a site to a project and read it now; the nightly read keeps it current. */
+/**
+ * Attach a site to a project and read it now; the nightly read keeps it
+ * current. One that is someone else's, or that names no page of anyone's (a
+ * repository whose homepage is npmjs.com), is left off and stops nothing.
+ */
 async function ensureSite(
   db: Firestore,
   uid: string,
@@ -231,7 +235,10 @@ async function ensureSite(
       now,
     );
   } catch (error) {
-    if (error instanceof RecordRuleBroken && error.code === "taken") {
+    if (
+      error instanceof RecordRuleBroken &&
+      (error.code === "taken" || error.code === "invalid")
+    ) {
       return;
     }
     throw error;
@@ -259,7 +266,8 @@ async function ensureSiteProject(
       name: url.hostname.replace(/^www\./u, "").slice(0, 120),
       line: "",
       status: "active",
-      clientId: `site:${url.hostname.replace(/^www\./u, "").toLowerCase()}`,
+      // One project per site, or per page on a host many people share.
+      clientId: sourceKey("site", url.href).slice(0, 120),
     },
     now,
   );
@@ -298,11 +306,7 @@ async function ensurePublicProject(
         : null,
     };
   }
-  const held = await db
-    .collection(RECORD_COLLECTIONS.sourceKeys)
-    .doc(sha256(sourceKey(known.kind, known.ref)))
-    .get();
-  if (held.exists) {
+  if (await sourceIsHeld(db, known.kind, known.ref)) {
     // Someone's project confirmed it: any copy of this person's is taken off.
     await releaseTakenCopies(db, grant, known.kind, known.ref, now);
     return null;

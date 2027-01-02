@@ -60,6 +60,8 @@ export const RECORD_COLLECTIONS = Object.freeze({
   sourceSecrets: "recordSourceSecrets",
   /** Where a forked project came from, one document per fork, keyed by the fork's id. */
   lineage: "recordLineage",
+  /** Who a project's removals and deletion passed to once its starter left, by the project's id. */
+  starters: "recordStarters",
   /** An owner's opt-in card for a project, behind PROJECT_CARDS_OPEN. */
   cards: "recordCards",
   /** A project's order page, by the project's id, behind ORDER_PAGES_OPEN. Server-only. */

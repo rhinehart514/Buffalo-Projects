@@ -171,7 +171,12 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
         db,
         agentB,
         id,
-        { op: "write", section: "company", text: "place: buffalo-city" },
+        {
+          op: "write",
+          section: "company",
+          text: "place: buffalo-city",
+          expectedVersion: 1,
+        },
         at(5),
       ),
     ).rejects.toMatchObject({ code: "forbidden" });
@@ -181,10 +186,16 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
         db,
         nia,
         id,
-        { op: "write", section: "company", text: "place: buffalo" },
+        {
+          op: "write",
+          section: "company",
+          text: "place: buffalo",
+          expectedVersion: 1,
+        },
         at(5),
       ),
     ).rejects.toThrow(/place takes one of buffalo-city/u);
+    let expectedVersion = 1;
     for (const text of [
       "place: buffalo-city",
       "founded: 2025-03",
@@ -193,20 +204,26 @@ describe("a team's agents, from a shipped change to a funding submission", () =>
       "sector: software",
       "certifications: none",
     ]) {
-      await changeBrief(
+      const { brief } = await changeBrief(
         db,
         jo,
         id,
-        { op: "write", section: "company", text },
+        { op: "write", section: "company", text, expectedVersion },
         at(6),
       );
+      expectedVersion = brief.version;
     }
     // A person corrects one fact: one line per key, the newer one stands.
     await changeBrief(
       db,
       nia,
       id,
-      { op: "write", section: "company", text: "team_size: 4" },
+      {
+        op: "write",
+        section: "company",
+        text: "team_size: 4",
+        expectedVersion,
+      },
       at(7),
     );
     const company = companyFactsOf((await loadProject(db, id)).brief);

@@ -308,23 +308,38 @@ class Keeper {
       return;
     }
     try {
-      this.names.set(id, await this.nameAt(id, name, known.revision));
+      this.names.set(id, await this.nameAt(id, name, known));
     } catch (error) {
       this.refuse(error instanceof Error ? error : new Error("No"), key);
     }
   }
 
   /** Its own page or a tool may have moved the project on since it was read. */
-  private async nameAt(id: string, name: string, revision: number) {
+  private async nameAt(
+    id: string,
+    name: string,
+    known: { readonly name: string; readonly revision: number },
+  ) {
     try {
-      return await nameProject(id, name, revision);
+      return await nameProject(id, name, known.revision);
     } catch (error) {
       if (!(error instanceof ClientRequestError) || error.status !== 409) {
         throw error;
       }
       const { projects } = await readMine();
       const now = projects.find((p) => p.id === id);
-      return nameProject(id, name, now?.revision ?? revision);
+      if (!now) {
+        throw error;
+      }
+      if (now.name !== known.name && now.name !== name) {
+        // Renamed somewhere else meanwhile: that name isn't this one's to undo.
+        this.refused.add(`${id}/${name}`);
+        failed(
+          `It was renamed “${now.name}” somewhere else, so “${name}” wasn’t saved. Change the name again to replace it.`,
+        );
+        return { name: now.name, revision: now.revision };
+      }
+      return nameProject(id, name, now.revision);
     }
   }
 

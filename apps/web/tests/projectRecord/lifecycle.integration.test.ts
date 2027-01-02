@@ -84,7 +84,12 @@ async function madeProject(name: string) {
     db,
     ada,
     project.id,
-    { op: "write", section: "problem", text: "Barns lose feed to rats" },
+    {
+      op: "write",
+      section: "problem",
+      text: "Barns lose feed to rats",
+      expectedVersion: 1,
+    },
     at(1),
   );
   const repo = await attachSource(
@@ -198,7 +203,7 @@ describe("forking", () => {
     expect(sources).toEqual([]);
     const { events } = await listEvents(db, ada, fork.id, { limit: 50 });
     expect(events.map((e) => e.kind)).toEqual(["project"]);
-    expect(events[0]?.title).toBe("Forked from Trapline");
+    expect(events[0]?.title).toBe("Forked from another project");
 
     expect(await readLineage(db, ada, fork.id)).toEqual({
       from: { id: parent.id, name: "Trapline", at: at(10).toISOString() },

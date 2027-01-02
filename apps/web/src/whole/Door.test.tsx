@@ -492,6 +492,24 @@ describe("the project behind it", () => {
     expect(mine.state?.things[0]?.name).toBe("Bubbles");
   });
 
+  it("doesn't undo a name given somewhere else, and keeps the one typed here", async () => {
+    mine = { ...mine, projects: [project("p1", "soap")] };
+    await opened();
+    mine = {
+      ...mine,
+      projects: [{ ...project("p1", "Oat soap"), revision: 5 }],
+    };
+    rename("Suds");
+    await settle(20_000);
+    expect(mine.projects[0]).toMatchObject({ name: "Oat soap", revision: 5 });
+    expect(say).toHaveBeenCalledTimes(1);
+    expect(say.mock.calls[0]?.[0].text).toContain("“Oat soap”");
+    expect(list.things[0]?.name).toBe("Suds");
+    rename("Suds and co");
+    await settle();
+    expect(mine.projects[0]?.name).toBe("Suds and co");
+  });
+
   it("taken off the list while it was being made, it stays off and is kept", async () => {
     let made: (() => void) | undefined;
     await opened();

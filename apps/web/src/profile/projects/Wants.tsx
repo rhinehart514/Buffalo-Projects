@@ -734,7 +734,7 @@ function useSavedAnswers(
             projectId,
             answers: result.ok
               ? answersOfCompanyLines(
-                  result.value.map((row) => row.text),
+                  result.value.rows.map((row) => row.text),
                   today,
                 )
               : {},

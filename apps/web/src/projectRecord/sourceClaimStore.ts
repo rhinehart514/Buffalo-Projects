@@ -15,6 +15,7 @@ import {
 } from "./core";
 import { writeInternalEvent } from "./eventLogStore";
 import { evidenceWriter } from "./evidenceStore";
+import { holderOfKey } from "./sourceHolderStore";
 import { mayWait, waitingRepoRef } from "./sourceProofStore";
 import { attachSource, loadProject, unconfirmedCopies } from "./store";
 
@@ -115,8 +116,8 @@ async function settleSource(
     const keyRef = db
       .collection(RECORD_COLLECTIONS.sourceKeys)
       .doc(sha256(source.key));
-    const claimed = await tx.get(keyRef);
-    if (claimed.exists && claimed.get("projectId") !== projectId) {
+    const holder = await holderOfKey(db, source.key, tx);
+    if (holder && holder.projectId !== projectId) {
       evidenceWriter(tx, db, projectId).delete("sources", sourceId);
       tx.delete(waitingRepoRef(db, source.key, projectId));
       writeInternalEvent(

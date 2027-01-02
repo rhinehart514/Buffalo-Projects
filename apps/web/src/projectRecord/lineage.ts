@@ -14,7 +14,7 @@ import {
   findProject,
 } from "./collectionsStore";
 import { authorize, RecordRuleBroken, sha256, type ActorGrant } from "./core";
-import { writeInternalEvent } from "./eventLogStore";
+import { FORKED_FROM, FORKED_INTO, writeInternalEvent } from "./eventLogStore";
 import { loadProject } from "./store";
 
 // Back burner and fork (docs/product.md). A project on the back burner
@@ -118,7 +118,7 @@ export async function forkProject(
       grant.actor,
       now,
       "project",
-      `Forked from ${parent.name}`,
+      FORKED_FROM,
       `fork-of:${parent.id}`,
     );
     writeInternalEvent(
@@ -128,7 +128,7 @@ export async function forkProject(
       grant.actor,
       now,
       "project",
-      `Forked into ${fork.name}`,
+      FORKED_INTO,
       `fork:${id}`,
     );
     return fork;

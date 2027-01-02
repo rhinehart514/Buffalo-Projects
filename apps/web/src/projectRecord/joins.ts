@@ -1,6 +1,10 @@
 import "server-only";
 
-import { recordProjectSchema, type RecordProject } from "@buffalo/schema";
+import {
+  recordProjectSchema,
+  type MemberRole,
+  type RecordProject,
+} from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
@@ -8,6 +12,7 @@ import { RECORD_COLLECTIONS } from "./collectionsStore";
 import {
   authorize,
   changeMembers,
+  memberIdsOf,
   RecordRuleBroken,
   type ActorGrant,
 } from "./core";
@@ -15,12 +20,14 @@ import { writeInternalEvent } from "./eventLogStore";
 import { readPeople } from "./people";
 import { projectForShareLink } from "./shareLinks";
 import { signalJoin } from "./signalStore";
+import { readStarters } from "./starterStore";
 import { loadProject, projectRef } from "./store";
 
 /*
  * Joining a project takes two yeses. Someone an owner sent the project's link
- * to says they work on it; any owner says yes and they're on it, as an equal
- * owner. Nobody is added without asking, and nobody asks without the link.
+ * to says they work on it; any owner says yes and they're on it, as an owner.
+ * Nobody is added without asking, and nobody asks without the link. Anyone may
+ * leave; only whoever started it takes someone else off (`starterOf`).
  */
 
 const askSchema = z.object({
@@ -41,6 +48,10 @@ export interface ProjectPerson {
   readonly name: string;
   readonly photo: string | null;
   readonly you: boolean;
+  /** Everyone who can read it is listed, whoever put them on it. */
+  readonly role: MemberRole;
+  /** Started it, or took that over: the one who takes others off it and deletes it. */
+  readonly starter: boolean;
 }
 
 /** Where someone who opened a project's link stands with it. */
@@ -147,19 +158,25 @@ export async function readJoinAsks(
     const ask = askSchema.safeParse(doc.data()).data;
     return ask && !project.members[ask.uid] ? [ask] : [];
   });
-  const owners = project.memberIds.filter(
-    (uid) => project.members[uid] === "owner",
-  );
-  const names = await readPeople([...owners, ...asks.map((a) => a.uid)]);
+  const members = project.memberIds.flatMap((uid) => {
+    const role = project.members[uid];
+    return role ? [{ uid, role }] : [];
+  });
+  const [names, starters] = await Promise.all([
+    readPeople([...members.map(({ uid }) => uid), ...asks.map((a) => a.uid)]),
+    readStarters(db, [project]),
+  ]);
   const person = (uid: string) => ({
     uid,
     name: names[uid]?.name ?? "Someone",
     photo: names[uid]?.photo ?? null,
   });
   return {
-    people: owners.map((uid) => ({
+    people: members.map(({ uid, role }) => ({
       ...person(uid),
+      role,
       you: uid === grant.principalId,
+      starter: uid === starters.get(project.id),
     })),
     asks: asks
       .sort((a, b) => a.askedAt.localeCompare(b.askedAt))
@@ -167,7 +184,7 @@ export async function readJoinAsks(
   };
 }
 
-/** An owner's answer. Yes puts them on the project as an equal owner. */
+/** An owner's answer. Yes puts them on the project as an owner. */
 export async function answerJoin(
   db: Firestore,
   grant: ActorGrant,
@@ -193,7 +210,7 @@ export async function answerJoin(
     const next = recordProjectSchema.parse({
       ...project,
       members,
-      memberIds: Object.keys(members),
+      memberIds: memberIdsOf(project, members),
       updatedAt: now.toISOString(),
       revision: project.revision + 1,
     });

@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { readWants } from "@/builders/wantsStore";
 import { buildJson } from "@/lib/http/response";
-import { RecordRuleBroken } from "@/projectRecord/core";
+import { assertReads, personWideRefusal } from "@/projectRecord/core";
 import { readRecordBody, recordRoute } from "@/projectRecord/http";
 import { planStart } from "@/projectRecord/read/start";
 import { projectsOf } from "@/projectRecord/store";
@@ -63,9 +63,7 @@ async function eachLimited<T, R>(
  */
 export function POST(request: Request) {
   return recordRoute(request, async (grant) => {
-    if (grant.scopes !== "person" && !grant.scopes.includes("read")) {
-      throw new RecordRuleBroken("forbidden", "This key cannot read");
-    }
+    assertReads(grant);
     const { candidates } = await readRecordBody(request, planBodySchema);
     const uid = grant.principalId;
     const [planned, all, teams, wants] = await Promise.all([
@@ -74,21 +72,19 @@ export function POST(request: Request) {
         return {
           ...candidate,
           status: plan.status,
-          projectId:
-            plan.status === "yours" ? (plan.project?.id ?? null) : null,
+          projectId: plan.status === "yours" ? plan.project.id : null,
           note:
             plan.status === "invalid" || plan.status === "taken"
               ? plan.note
               : plan.status === "yours"
-                ? plan.project
-                  ? `Already your person's project ${plan.project.name}`
-                  : "Already one of your person's projects, outside this key's reach"
+                ? `Already your person's project ${plan.project.name}`
                 : "Not on Buffalo Projects yet",
         };
       }),
       projectsOf(adminDb, uid),
       listTeams(adminDb, grant).catch(() => []),
-      readWants(adminDb, uid),
+      // What they want is their own: a key limited to some projects gets none.
+      personWideRefusal(grant) ? [] : readWants(adminDb, uid),
     ]);
     const own = all.filter(
       (project) =>

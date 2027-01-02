@@ -10,6 +10,7 @@ import * as photoStore from "@/projectRecord/photoStore";
 import * as write from "@/projectRecord/read/write";
 import * as readings from "@/projectRecord/readings";
 import * as sourceClaims from "@/projectRecord/sourceClaimStore";
+import * as starters from "@/projectRecord/starterStore";
 import * as store from "@/projectRecord/store";
 import * as teamLinks from "@/projectRecord/teamLinksStore";
 import * as teams from "@/teams/store";
@@ -67,6 +68,9 @@ const addedItem = {
 };
 
 const spies = {
+  starters: vi
+    .spyOn(starters, "readStarters")
+    .mockResolvedValue(new Map([[project.id, "builder-1"]])),
   inTeam: vi
     .spyOn(teamLinks, "teamOfProjects")
     .mockResolvedValue(new Map([["p1", "t1"]])),
@@ -246,6 +250,8 @@ describe("project record routes", () => {
       added: [addedItem],
       photos: [photo],
       joinAsks: [],
+      // Who takes people off it and deletes it.
+      starter: "builder-1",
       measures: {
         connected: [],
         focus: "No source is connected, so nothing has been read yet.",
@@ -349,7 +355,12 @@ describe("project record routes", () => {
     const posted = await briefRoute.POST(
       jsonRequest(
         `${base}/projects/p1/brief`,
-        JSON.stringify({ op: "write", section: "problem", text: "Doses" }),
+        JSON.stringify({
+          op: "write",
+          section: "problem",
+          text: "Doses",
+          expectedVersion: 1,
+        }),
       ),
       params({ projectId: "p1" }),
     );
@@ -358,7 +369,7 @@ describe("project record routes", () => {
       expect.anything(),
       expect.anything(),
       "p1",
-      { op: "write", section: "problem", text: "Doses" },
+      { op: "write", section: "problem", text: "Doses", expectedVersion: 1 },
       expect.any(Date),
     );
     const boundary = await briefRoute.POST(

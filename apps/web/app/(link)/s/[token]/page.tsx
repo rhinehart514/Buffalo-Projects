@@ -4,14 +4,9 @@ import { cache } from "react";
 import { LinkOff } from "./LinkOff";
 
 import { NoteView } from "@/profile/public/record/NoteView";
-import {
-  ProjectView,
-  type SharedProject,
-} from "@/profile/public/record/ProjectView";
-import {
-  readSharedProject,
-  type ProjectPage,
-} from "@/projectRecord/publicRead";
+import { ProjectView } from "@/profile/public/record/ProjectView";
+import { sharedProject } from "@/profile/public/record/sharedProject";
+import { readSharedProject } from "@/projectRecord/publicRead";
 import {
   noteForShareLink,
   projectForShareLink,
@@ -40,25 +35,6 @@ export async function generateMetadata({
         : "Link turned off",
     robots: { index: false, follow: false, nocache: true },
     referrer: "no-referrer",
-  };
-}
-
-/**
- * Only the project's own evidence crosses to the browser. The owner's name,
- * handle, contact and page address stay here, so nothing in the page or its
- * payload says who anyone is.
- */
-function sharedProject({ project }: ProjectPage): SharedProject {
-  return {
-    name: project.name,
-    description: project.description,
-    stage: project.stage,
-    picture: project.picture,
-    lastSourcedAt: project.lastSourcedAt,
-    sources: project.sources,
-    facts: project.facts,
-    lines: project.lines.filter((line) => line.published),
-    unconfirmed: project.unconfirmed ?? false,
   };
 }
 

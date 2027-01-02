@@ -8,6 +8,7 @@ import * as lineage from "@/projectRecord/lineage";
 import * as people from "@/projectRecord/people";
 import * as photoStore from "@/projectRecord/photoStore";
 import * as readings from "@/projectRecord/readings";
+import * as starters from "@/projectRecord/starterStore";
 import * as store from "@/projectRecord/store";
 import { adminDb } from "@/services/firebaseAdmin";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
@@ -56,6 +57,9 @@ const card = {
 };
 
 const spies = {
+  starters: vi
+    .spyOn(starters, "readStarters")
+    .mockResolvedValue(new Map([[project.id, "builder-1"]])),
   added: vi.spyOn(addedStore, "readAdded").mockResolvedValue([]),
   photos: vi.spyOn(photoStore, "readPhotos").mockResolvedValue([]),
   brief: vi.spyOn(store, "readBrief").mockResolvedValue({
