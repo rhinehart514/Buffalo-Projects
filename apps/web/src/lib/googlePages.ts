@@ -81,6 +81,45 @@ const GOOGLE_PAGES: ReadonlySet<string> = new Set([
   "/events/holidays/tree-lightings",
   "/events/holidays/valentines-day",
 
+  // Employers based or long rooted here with enough open at once to say what
+  // kinds of work they hire for, what they post for each and how fast postings
+  // close. Their own careers sites list openings one at a time.
+  "/organizations/aspire-of-wny",
+  "/organizations/brooks-tlc-hospital-system",
+  "/organizations/buffalo-biodiesel",
+  "/organizations/catholic-health",
+  "/organizations/d-youville-university",
+  "/organizations/delaware-north-patina-group",
+  "/organizations/dent-neurologic-institute",
+  "/organizations/erie-2-boces",
+  "/organizations/graham-corporation",
+  "/organizations/kaleida-health",
+  "/organizations/lactalis-usa-buffalo-plant",
+  "/organizations/m-and-t-bank",
+  "/organizations/rich-products",
+  "/organizations/seneca-buffalo-creek-casino-seneca-gaming-corporation",
+  "/organizations/tcc-health",
+  "/organizations/tops-friendly-markets",
+  "/organizations/university-at-buffalo",
+  "/organizations/wegmans-food-markets",
+  "/organizations/west-herr-automotive-group",
+
+  // Venues with months of dates ahead and a record of what already played.
+  "/organizations/buffalo-and-erie-county-public-library",
+  "/organizations/buffalo-history-museum",
+  "/organizations/buffalo-iron-works",
+  "/organizations/buffalo-philharmonic-orchestra",
+  "/organizations/buffalo-riverworks",
+  "/organizations/d-youville-kavinoky-theatre",
+  "/organizations/explore-and-more-children-s-museum",
+  "/organizations/irish-classical-theatre-company",
+  "/organizations/kleinhans-music-hall",
+  "/organizations/riviera-theatre",
+  "/organizations/shea-s-performing-arts-center",
+  "/organizations/sportsmen-s-tavern",
+  "/organizations/town-ballroom",
+  "/organizations/wny-book-arts-center",
+
   // Guides
   "/guides/learn-ai-buffalo",
 ]);

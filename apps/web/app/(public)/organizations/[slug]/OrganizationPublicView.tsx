@@ -24,6 +24,7 @@ import {
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";
 import { instantClaimDomain, isClaimable } from "@/organizations/claimRules";
+import { eventShows, laterDates } from "@/organizations/eventShows";
 import { organizationMark } from "@/organizations/marks";
 import {
   undatedOpenRoles,
@@ -347,8 +348,14 @@ export function OrganizationPublicView({
   aroundTheReader = false,
   alsoComing = [],
   funding = [],
+  work = null,
+  seriesHrefs = {},
   children = null,
 }: {
+  /** What it hires for and pays, above its openings. */
+  readonly work?: ReactNode;
+  /** The page with every date of a repeated event, by each date's record id. */
+  readonly seriesHrefs?: Readonly<Record<string, string>>;
   /** Funding programs it runs, matched by its own website; open ones only. */
   readonly funding?: readonly RunsFunding[];
   /** More of this page, after its own sections. */
@@ -628,6 +635,8 @@ export function OrganizationPublicView({
         </DetailSection>
       )}
 
+      {work}
+
       <TeamRoles roles={rolesRead.roles}>
         {jobs.length > 0 ? (
           <OpenRoles read={rolesRead} moreHref={employerJobsHref} />
@@ -665,7 +674,7 @@ export function OrganizationPublicView({
             ) : null}
             <EventMonths months={eventMonths} />
             <ul className={styles["eventRows"]}>
-              {datedEvents.map(({ event, date }) => {
+              {eventShows(datedEvents).map(({ event, date, later }) => {
                 const venue = venueLabel(event.venueLabel);
                 const host = displayHost(event.sourceUrl);
                 const day = calendarTile(date);
@@ -693,7 +702,14 @@ export function OrganizationPublicView({
                       </span>
                     )}
                     <div className={styles["eventBody"]}>
-                      <Link className={styles["eventName"]} href={event.href}>
+                      <Link
+                        className={styles["eventName"]}
+                        href={
+                          (later.length > 0
+                            ? seriesHrefs[event.recordId]
+                            : undefined) ?? event.href
+                        }
+                      >
                         {event.name}
                       </Link>
                       <p className={styles["relationMeta"]}>
@@ -701,6 +717,11 @@ export function OrganizationPublicView({
                         {date && cover ? eventDateLabel(date) : day.weekday}
                         {venue ? ` · ${venue}` : ""}
                       </p>
+                      {later.length > 0 ? (
+                        <p className={styles["relationMeta"]}>
+                          Also {laterDates(later)}
+                        </p>
+                      ) : null}
                       {!eventSite && host && event.sourceUrl ? (
                         <a
                           className={styles["sourceOut"]}
