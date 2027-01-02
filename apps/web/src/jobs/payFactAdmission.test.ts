@@ -13,6 +13,10 @@ describe("quotesNonBasePay", () => {
     "Hourly rate: $19.00. Benefits include an annual bonus.",
     "Starting wage: $17.50\nTips are extra",
     "Pay range: $74,000 - $93,000 per year. Our total compensation also includes a bonus.",
+    "Base salary: $60,000 per year. This position includes an annual bonus in addition to base salary.",
+    "Base salary: $60,000 per year as part of our total compensation package. You may also earn a bonus.",
+    "As part of our total compensation package, base salary is $60,000. You may also earn a bonus.",
+    "Hourly rate: $20.00. This role includes commission.",
     "The total compensation for this role is $60,000 - $70,000.",
   ])("keeps base pay: %s", (quote) => {
     expect(quotesNonBasePay(quote)).toBe(false);
@@ -37,6 +41,8 @@ describe("quotesNonBasePay", () => {
     "Total Target Cash Pay Range: $57,600 - $100,900, inclusive of target incentives",
     "Guaranteed Base Salary + Commission. Typical first year earnings $40,000 - $52,000",
     "The anticipated gross pay compensation range is $74,000 to $93,000 per year ($58K-$72K base annual salary, plus commission)",
+    "The annual salary range is $60,000 - $90,000 in total compensation. Eligible for bonuses.",
+    "Salary: $60,000. This includes base pay in addition to commission.",
     "Starting wage $18. Average tips bring it to $25.",
   ])("drops other money: %s", (quote) => {
     expect(quotesNonBasePay(quote)).toBe(true);

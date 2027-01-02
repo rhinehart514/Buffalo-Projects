@@ -674,7 +674,7 @@ export function OrganizationPublicView({
             ) : null}
             <EventMonths months={eventMonths} />
             <ul className={styles["eventRows"]}>
-              {eventShows(datedEvents).map(({ event, date, later }) => {
+              {eventShows(datedEvents).map(({ event, date, later, folded }) => {
                 const venue = venueLabel(event.venueLabel);
                 const host = displayHost(event.sourceUrl);
                 const day = calendarTile(date);
@@ -705,9 +705,8 @@ export function OrganizationPublicView({
                       <Link
                         className={styles["eventName"]}
                         href={
-                          (later.length > 0
-                            ? seriesHrefs[event.recordId]
-                            : undefined) ?? event.href
+                          (folded ? seriesHrefs[event.recordId] : undefined) ??
+                          event.href
                         }
                       >
                         {event.name}
