@@ -29,27 +29,76 @@ const NAMES_BASE_PAY =
   /\b(?:(?:starting|base|hourly|pay|salary|wage) (?:pay|rate|range|wage|salary)|rate of pay|salary|wages?)\b/iu;
 
 /**
+ * An amount named as everything someone might make, not the base: "total
+ * compensation ranges between $45,000 - $90,000 and is a combination of base
+ * salary plus earned commissions", "Total Potential Annual Earnings".
+ */
+const TOTAL_EARNINGS =
+  /\b(?:total (?:[a-z]+ ){0,3}?(?:compensation|earnings|cash|pay|income)|gross pay|(?:first[- ]year|potential|typical|annual) (?:[a-z]+ ){0,2}?earnings)\b/iu;
+const EXTRA_MONEY =
+  /\b(?:commissions?|bonus(?:es)?|tips|gratuit(?:y|ies)|incentives?)\b/iu;
+
+/**
+ * A sentence with no amount of its own that says what the quoted amount is
+ * made of: "This includes commission.", "Commission included.", "The range
+ * reflects average tips.", "Pay is commission based."
+ */
+const MADE_OF_OTHER_MONEY = [
+  /(?:^|\b(?:this|that|these|it|which|figures?|amounts?|ranges?|rates?|pay|salary|salaries|wages?|earnings|(?<!total )compensation)\b[^.!?]*?)\W*\b(?:includ(?:es?|ing)|inclusive of|made up of|consists? of|comprise[sd]?|combin(?:es?|ing|ation)|reflects?|assum(?:es?|ing)|factors? in|based on|depends? on|(?:is|are) (?:an? |the )?(?:estimated )?(?:average|on[- ]target|OTE))\b/iu,
+  /\b(?:commissions?|bonus(?:es)?|tips|gratuit(?:y|ies))(?: (?:is|are))?[- ](?:based|included|only)\b/iu,
+];
+const LEAVES_IT_OUT =
+  /\b(?:not|n['’]t|never|without|exclud(?:es?|ing))\b[^.!?]*\b(?:includ|inclusive|commission|bonus|tips|gratuit)|\bexclusive of\b/iu;
+
+const STATES_AMOUNT = /\$\s?\d/u;
+
+function sentencesOf(text: string): readonly string[] {
+  return text.split(/\n+|(?<=[.!?])\s+(?=[A-Z*•(])/u);
+}
+
+function saysAmountIsOtherMoney(sentence: string): boolean {
+  return (
+    NOT_BASE_PAY.test(sentence) &&
+    !LEAVES_IT_OUT.test(sentence) &&
+    MADE_OF_OTHER_MONEY.some((pattern) => pattern.test(sentence))
+  );
+}
+
+/**
  * True when pay wording describes commission, averages, OTE, bonus or tips.
  *
  * A quote often carries the sentences around the amount. When the amount's own
  * sentence names it as base pay, the others don't count against it: Aldi's
  * "Average Hours: 38 hours per week / Starting Wage: $27.50 per hour" is a
  * wage, and Andersen's "This position earns commission in addition to base
- * pay. Your hourly rate will be $18/hr" is an hourly rate.
+ * pay. Your hourly rate will be $18/hr" is an hourly rate. They do when they
+ * say what the amount is made of: "Salary: $60,000. This includes commission."
  */
 export function quotesNonBasePay(text: string | null | undefined): boolean {
   if (!text) {
     return false;
   }
+  if (
+    EXTRA_MONEY.test(text) &&
+    sentencesOf(text).some(
+      (sentence) =>
+        STATES_AMOUNT.test(sentence) && TOTAL_EARNINGS.test(sentence),
+    )
+  ) {
+    return true;
+  }
   const words = text.replace(ON_TOP_OF_BASE, "");
   if (!NOT_BASE_PAY.test(words)) {
     return false;
   }
-  const amounts = words
-    .split(/\n+|(?<=[.!?])\s+(?=[A-Z*•])/u)
-    .filter((sentence) => /\$\s?\d/u.test(sentence));
+  const sentences = sentencesOf(words);
+  const amounts = sentences.filter((sentence) => STATES_AMOUNT.test(sentence));
   return (
     amounts.length === 0 ||
+    sentences.some(
+      (sentence) =>
+        !amounts.includes(sentence) && saysAmountIsOtherMoney(sentence),
+    ) ||
     amounts.some(
       (sentence) =>
         NOT_BASE_PAY.test(sentence) || !NAMES_BASE_PAY.test(sentence),
